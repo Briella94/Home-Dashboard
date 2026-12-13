@@ -495,7 +495,7 @@ nav #clock{margin-bottom:0}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="connectGoogle(true)">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.62</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.63</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <details id="googleIds"><summary>Client-ID en agenda-ID</summary>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
@@ -1610,7 +1610,8 @@ function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand
 let menuDay=0
 const storageKey=n=>'thuis.menu.v1.'+key(n)
 // Keep last Monday's week, this week and all future meals.
-function firstMealDay(){return -7-(base.getDay()+6)%7}
+function currentMonday(){return -((base.getDay()+6)%7)}
+function firstMealDay(){return currentMonday()-7}
 function expiredMeal(k,threshold){
  return /^thuis\.menu\.v1\.\d{4}-\d\d-\d\d$/.test(k)&&k<threshold
 }
@@ -1753,7 +1754,7 @@ function recipeLinks(raw,name){
 }
 function meal(n,compact=false){
  const x=readMeal(n)
- if(!x)return compact?mealPlus(n):''
+ if(!x)return compact?(n<currentMonday()?'<div></div>':mealPlus(n)):''
  const recipe=recipeLinks(x.url,x.name)
  return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;flex:1;min-width:0" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:16)+'px">'+esc(x.name)+'</strong></button>'+recipe+'</div>'
 }
@@ -2184,7 +2185,7 @@ head.innerHTML='<div class="dateInfo">'+todayButton+'<h1>'+(w?fmt(mon,short)+' �
 dinner.innerHTML='';board.className=w?'grid week':'grid timeline'
 const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
 if(!w){board.innerHTML=timeline(n,headers);markTime();renderWeather(n);return}
-const meals=mon>=firstMealDay()
+const meals=mon>=currentMonday()||(mon===firstMealDay()&&Array.from({length:7},(_,i)=>mon+i).some(d=>readMeal(d)))
 if(!meals)board.className+=' noMeals'
 let html='<div aria-hidden="true"></div>'+headers+(meals?'<h2 class="meal" aria-label="Avondeten">'+dish+'<span>Avondeten</span></h2>':'')
 for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button></div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
@@ -2294,7 +2295,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.62')}
+  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.63')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false;refreshButton.disabled=false}
 }
