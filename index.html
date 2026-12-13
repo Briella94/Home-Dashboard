@@ -127,8 +127,10 @@ button.card{font-weight:inherit}
 .block.workItem.ride{padding:0 4px;align-items:center;font-size:12px;min-height:14px;z-index:1}
 .block.ride time{font-size:10px}.block.ride .workIcon{width:14px;height:14px}
 .track:after{z-index:2}
+.mealPlus{justify-self:center;align-self:center;display:grid;place-items:center;background:#ffedc5;color:#644515;border-radius:50%;width:36px;height:36px;min-height:0;padding:0;font-size:23px}
+.meal a.recipe{display:inline-flex;align-items:center;min-height:34px;white-space:nowrap;padding:4px 6px}
 .careOpen{background:#dce7fe;color:#244b71}
-.week .careOpen{font-size:12px;width:100%;padding:4px;min-height:34px}
+.week .careOpen{overflow-wrap:anywhere;line-height:1.15;font-size:11px;width:100%;padding:4px;min-height:34px}
 .weekDay{align-self:center}
 #careEdit{width:min(670px,96vw);padding:22px}
 #careEdit h2{margin:5px 0}
@@ -193,12 +195,12 @@ button.card{font-weight:inherit}
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
-<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppas. Daar maak je een aparte, lokale dagplanning. Profielen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte, lokale dagplanning. Profielen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
 <form id="careForm">
-<small>OPPAS · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
+<small>OPPASWEERGAVE · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
 <p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Je aanpassingen blijven op dit apparaat.</p>
 <div id="careChoices"></div>
 <label for="careNoteInput"><strong>Bijzonderheden</strong> (alleen deze dag)</label>
@@ -208,7 +210,7 @@ button.card{font-weight:inherit}
 </form>
 </dialog>
 <dialog id="careView" aria-labelledby="viewDate">
-<header><div><small>OPPAS · DAGPLANNING</small><h1 id="viewDate"></h1></div><div class="row"><button class="border" onclick="careView.close();editCare(careOffset)">Aanpassen</button><button class="add" onclick="careView.close()">Terug naar agenda</button></div></header>
+<header><div><small>OPPASWEERGAVE · DAGPLANNING</small><h1 id="viewDate"></h1></div><div class="row"><button class="border" onclick="careView.close();editCare(careOffset)">Aanpassen</button><button class="add" onclick="careView.close()">Terug naar agenda</button></div></header>
 <div id="careNotice" hidden><strong>Bijzonderheden</strong><div id="careNoteText"></div></div>
 <div id="careCanvas"></div>
 </dialog>
@@ -219,7 +221,7 @@ button.card{font-weight:inherit}
 <label id="repeatChoice">Wijzigen voor<select id="titleRange" onchange="updateRange()"><option value="one">Alleen deze keer</option><option value="all">Hele reeks</option></select></label>
 <small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Lokale titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
 <dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
-<label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
+<h3 id="mealAction"></h3><label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <p><small>Alleen opgeslagen in deze browser op dit apparaat.</small></p><p id="warning" role="alert"></p>
 <div class="row"><button id="clearMeal" type="button" onclick="saveMeal(null)">Wissen</button><button type="button" onclick="menuDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
 <dialog id="ahDialog"><h2>AH-maaltijdplanner</h2><label for="pasteAH">Plak de gedeelde tekst uit de AH-app.</label>
@@ -848,6 +850,7 @@ function editMeal(n){
  menuDay=n
  const x=readMeal(n)
  menuDate.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long'})
+ mealAction.textContent=x?'Gerecht wijzigen':'Voeg gerecht toe'
  food.value=x?.name||''
  warning.textContent=''
  clearMeal.hidden=!x
@@ -864,13 +867,19 @@ function saveMeal(value){
 menuForm.onsubmit=e=>{
  e.preventDefault()
  if(!food.value.trim()){warning.textContent='Vul een gerecht in.';return}
- saveMeal({name:food.value.trim()})
+ const name=food.value.trim(),old=readMeal(menuDay)
+ saveMeal(old?.name===name?old:{name})
 }
 const dish='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h26q-1 10-13 10T3 16M11 28h10M10 12c-5-5 4-5 0-9M16 12c-5-5 4-5 0-9M22 12c-5-5 4-5 0-9"/></svg>'
+function mealPlus(n){
+ return '<button class="mealPlus" aria-label="Voeg gerecht toe" title="Voeg gerecht toe" onclick="editMeal('+n+')">＋</button>'
+}
 function meal(n,compact=false){
  const x=readMeal(n)
- const title=x?esc(x.name):'＋ Kies gerecht'
- return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;width:100%" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:18)+'px">'+title+'</strong></button></div>'
+ if(!x)return compact?mealPlus(n):''
+ const url=validLink(x.url)
+ const recipe=url&&['ah.nl','www.ah.nl'].includes(new URL(url).hostname)?'<a class="recipe" href="'+esc(url).replaceAll('"','&quot;')+'" target="_blank" rel="noopener noreferrer">AH-recept ↗</a>':''
+ return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;flex:1;min-width:0" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:18)+'px">'+esc(x.name)+'</strong></button>'+recipe+'</div>'
 }
 function cards(n,i,compact=false){return list(n,i).map(x=>{
  const title=(x.col==null?'':workIcon(x.place))+esc(x.t)
@@ -932,7 +941,7 @@ function timeline(n,headers){
  const d=key(n),j=workIndex(d)
  const free=j>=5?'':people.map((_,i)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">'+(childProfiles[i]?'Opvang herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
  const top=bands(n)+(free?'<div class="freeWork">'+free+'</div>':'')
- return '<div></div>'+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
+ return (readMeal(n)?'<div></div>':mealPlus(n))+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
 }
 function markTime(){
  const now=new Date(),m=now.getHours()*60+now.getMinutes()
@@ -944,7 +953,7 @@ function hasCare(d){
  return items.some(x=>x.date===d&&!hiddenEvent(x.notes)&&/(?:^|[^#\p{L}\p{N}_])#oppas(?![\p{L}\p{N}_-])/iu.test(x.notes||''))
 }
 function careButton(n){
- return hasCare(key(n))?'<button class="careOpen" onclick="editCare('+n+')">Oppas</button>':''
+ return hasCare(key(n))?'<button class="careOpen" onclick="editCare('+n+')">Oppasweergave</button>':''
 }
 const partnerKey='thuis.oppas.partnerName'
 function partnerName(){
@@ -1094,7 +1103,7 @@ let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
 for(let d=mon;d<mon+7;d++)html+='<div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+careButton(d)+'</div>'+trio(d,true)+meal(d,true)
 board.innerHTML=html
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+careButton(0)+'<button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
+function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+(readMeal(0)?'':mealPlus(0))+careButton(0)+'<button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
@@ -1116,7 +1125,7 @@ function parseAH(raw){
   const name=line.slice(1,link?link.index:undefined).trim()
   const url=link?validLink(link[1]):''
   if(!name||/https?:\/\//i.test(name)||(link&&(!url||!['ah.nl','www.ah.nl'].includes(new URL(url).hostname)))){errors.push('Controleer gerecht en AH-link: '+line);continue}
-  rows.push({n,name})
+  rows.push({n,name,url})
  }
  return {rows,errors}
 }
@@ -1140,7 +1149,7 @@ function applyAH(){
  if(!chosen.length){problemAH.textContent='Vink eerst een gerecht aan.';return}
  if(new Set(chosen.map(x=>x.n)).size!==chosen.length){problemAH.textContent='Kies één avondmaaltijd per dag.';return}
  try{
-  for(const {n,name} of chosen)localStorage.setItem(storageKey(n),JSON.stringify({name}))
+  for(const {n,name,url} of chosen)localStorage.setItem(storageKey(n),JSON.stringify({name,url}))
  }catch{previewAH();problemAH.textContent='Opslaan is niet volledig gelukt. Controleer de lokale opslag in je browser.';return}
  ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
