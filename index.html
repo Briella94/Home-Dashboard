@@ -572,6 +572,31 @@ nav #clock{margin-bottom:0}
 .week .weekDay .date:has(+.holidayBadges){flex:1}
 .week .holidayBadges .holidayBadge{padding:4px;min-width:22px;min-height:22px}
 .week .holidayBadge>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+#board .todayHome{max-width:1120px;margin:auto;background:transparent;padding:0}
+.todayTop,.todayHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.todayTop{background:#204f43;color:#fffaf0;border-radius:22px;padding:clamp(16px,3vw,32px);font-size:clamp(14px,1.6vw,19px)}
+.todayTop .border{background:white;color:#204f43}
+#homeTime{display:block;font:600 clamp(48px,7vw,86px)/1.1 system-ui;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.todayForecast{display:grid;gap:6px;overflow-wrap:anywhere}
+.todayTop #dayWeather,.todayTop #dayWeather .rain{color:inherit;font-size:clamp(16px,2vw,24px);gap:8px}
+.todayTop #dayWeather svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor}
+.todayTop #dayWeather .rain svg{width:.9em}
+.todayHeading{margin:18px 0 10px}
+.todayHeading h2,#todayProfiles h3{margin:0}
+#todayProfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+#todayProfiles section{min-width:0;padding:14px;border-radius:18px;overflow-wrap:anywhere}
+#todayProfiles h3{margin-bottom:10px;font-size:18px}
+#todayProfiles p{margin:0;font-size:14px}
+.todayEntry .card{display:flex;flex-direction:column-reverse;gap:3px;padding:10px 12px;margin:0}
+.todayEntry+.todayEntry{margin-top:8px}
+.todayEntry .card strong{font-size:16px;margin:0}
+.todayEntry .card time{font-size:14px}
+.todayEntry{position:relative}
+.todayEntry>b{position:absolute;right:7px;top:7px;background:#204f43;color:white;font-size:12px;padding:2px 7px;border-radius:12px;pointer-events:none}
+.todayEntry>b+.card time{padding-right:36px}
+.moreToday{background:transparent;text-decoration:underline;padding:8px 0 0}
+body:has(#homeTime) nav #clock{display:none}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -599,7 +624,7 @@ nav #clock{margin-bottom:0}
 <select id="zoneChoice" aria-label="Extra tijdzone" onchange="saveZone(this.value)"></select>
 <button type="button" class="border" onclick="saveZone('')">Uitzetten</button></div>
 <p id="zoneStatus" role="status"></p><small>−1 is de vorige dag, +1 de volgende dag. Je keuze wordt direct opgeslagen.</small></details>
-<details class="settingsBox" id="weatherPanel"><summary>Weer in de dagweergave</summary>
+<details class="settingsBox" id="weatherPanel"><summary>Weer op het dashboard en in de dagweergave</summary>
 <p id="weatherCurrent" role="status"></p><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
 <div id="weatherResults" aria-live="polite"></div><button id="weatherOff" type="button" onclick="selectPlace(null)">Weer uitzetten</button>
 <p><small>Vandaag en de komende zeven dagen. Het percentage is de hoogste neerslagkans per uur. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> ontvangt de zoekterm en de coördinaten van de gekozen plaats. Je keuze wordt direct opgeslagen.</small></p></details>
@@ -1916,7 +1941,7 @@ function meal(n,compact=false){
  const recipe=recipeLinks(x.url,x.name)
  return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;flex:1;min-width:0" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:16)+'px">'+esc(x.name)+'</strong></button>'+recipe+'</div>'
 }
-function cards(n,i,compact=false){return list(n,i).filter(x=>!compact||(x.place!=='car'&&!taggedRide(x))).map(x=>{
+function cards(n,i,compact=false,rows=list(n,i)){return rows.filter(x=>!compact||(x.place!=='car'&&!taggedRide(x))).map(x=>{
  const title=(taggedRide(x)?workIcon('car'):x.col==null?'':workIcon(x.place))+caption(x)
  const body='<strong>'+title+'</strong><time>'+x.a+'–'+x.b+'</time>'
  return x.col==null?'<button class="card'+(x.trip?' workItem ride':'')+'" style="'+(compact?'':eventPaint(x,i))+'" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button style="'+(compact?'':eventPaint(x,i))+'" class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
@@ -2338,7 +2363,8 @@ function weatherHTML(d,day){
 }
 let forecastCache
 async function renderWeather(n){
- if(n<0||n>7||week||isHome)return
+ if(isHome)n=0
+ else if(n<0||n>7||week)return
  const p=weatherPlace()
  if(!p)return
  const target=document.getElementById('dayWeather')
@@ -2407,7 +2433,33 @@ let html='<div aria-hidden="true"></div>'+headers+(meals?'<h2 class="meal" aria-
 for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button>'+highlights(d,true,true)+'</div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
 target.innerHTML=html
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+highlights(0,false,true)+'</div>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
+function todayProfiles(now){
+ const m=now.getHours()*60+now.getMinutes()
+ return people.map(([name],i)=>{
+  const rows=list(0,i).filter(x=>x.b==='00:00'||minutes(x.b)>m)
+  const shown=rows.slice(0,3).map(x=>'<div class="todayEntry">'+(minutes(x.a)<=m?'<b>Nu</b>':'')+cards(0,i,false,[x])+'</div>').join('')
+  return '<section style="background:'+columnTint(i)+'"><h3>'+esc(name)+'</h3>'+(shown||'<p>Geen afspraken meer</p>')+(rows.length>3?'<button class="moreToday" onclick="showDay(0)">Nog '+(rows.length-3)+' →</button>':'')+'</section>'
+ }).join('')
+}
+function updateToday(now){
+ const time=document.getElementById('homeTime'),profiles=document.getElementById('todayProfiles')
+ if(!time||!profiles)return
+ const value=now.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})
+ if(time.textContent===value)return
+ time.textContent=value
+ const html=todayProfiles(now)
+ if(profiles.lastSummary!==html){profiles.innerHTML=html;profiles.lastSummary=html}
+}
+function home(){
+ isHome=true;syncCalendar();overview.className='on';agenda.className=''
+ dinner.innerHTML=meal(0)
+ head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+highlights(0,false,true)+'</div>'+careButton(0)
+ board.className=''
+ const place=weatherPlace()
+ const forecast=place?'<div class="todayForecast"><strong>'+esc(place.name)+'</strong><a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weer ophalen…</a></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="todayHeading"><h2>Agenda</h2><button class="border" onclick="showDay(0)">Open agenda →</button></div>'+highlights(0)+bands(0,false,true)+'<div id="todayProfiles"></div></section>'
+ updateToday(new Date());renderWeather(0)
+}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
@@ -2463,6 +2515,7 @@ function applyAH(){
 scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
 function tick(){
+ if(isHome)updateToday(new Date())
  careClock();markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 // Snapshot static markup before rendering, so edits need no manual version bump.
 const snapshot=doc=>['#thuisStyle','#thuisCode','nav'].map(sel=>doc.querySelector(sel)?.outerHTML).join('')
