@@ -280,12 +280,45 @@ nav #clock{margin-bottom:0}
 #board.week button.band.allDay{min-height:22px;padding:2px 6px;grid-template-columns:14px minmax(0,1fr) 14px}
 .workTextures{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;font-weight:600}
 .workTextures .textureTrigger{margin-top:3px}
+#board .block,#board .card,.careWork,.careEvent{
+ font-size:14px;font-weight:600;line-height:1.1;text-align:left
+}
+#board .block,.careEvent{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ padding:0 6px;gap:1px;container-type:size
+}
+#board .block{min-height:14px}
+#board .block>span,.careEvent strong{
+ display:block;flex:none;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ line-height:15px;font-weight:600
+}
+#board .block .workIcon{width:1em;height:1em;vertical-align:-.12em}
+#board .card strong,.careWork strong{font:inherit;margin:0}
+#board .block time,#board .card time,.careEvent time,.careWork time,.highlights time,.band time{
+ display:block;font:500 11px/12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;
+ max-width:100%;overflow:hidden;text-overflow:ellipsis
+}
+#board .block time,.careEvent time{flex:none}
+#board .card time,.careWork time{margin-top:2px}
+#board.week .card{font-size:13px;padding:3px 5px}
+#board.week .card time{margin-top:1px}
+@container (height >= 36px){
+ #board .block>span,.careEvent strong{margin-top:4px}
+}
+@container (height < 28px){
+ #board .block>span,.careEvent strong{font-size:12px;line-height:13px}
+ #board .block time,.careEvent time{font-size:10px;line-height:10px}
+}
+@container (height < 24px){
+ #board .block>span{line-height:100cqh}
+ #board .block time{display:none}
+}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.20</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.21</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -799,7 +832,7 @@ function highlights(n){
  return '<div class="highlights">'+rows.map(x=>{
   const icons=(isWaste(x)?binIcon:'')+(isBirthday(x)?balloons:'')+(isWedding(x)?rings:'')
   const kind=(isWaste(x)?'Afval ':'')+(isBirthday(x)?'Verjaardag ':'')+(isWedding(x)?'Trouwdag ':'')
-  return '<button class="'+(isWedding(x)?'wedding':isBirthday(x)?'birthday':'collection')+'" style="'+(labels.has(x.category)?eventPaint(x):'')+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+(!x.allDay&&x.a?esc(x.a)+' · ':'')+caption(x,anniversaryTitle(x))+'</span></button>'
+  return '<button class="'+(isWedding(x)?'wedding':isBirthday(x)?'birthday':'collection')+'" style="'+(labels.has(x.category)?eventPaint(x):'')+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+caption(x,anniversaryTitle(x))+bandTime(x)+'</span></button>'
  }).join('')+'</div>'
 }
 const hiddenEvent=notes=>/#verberg(?![\p{L}\p{N}_-])/iu.test(notes||'')
@@ -1121,10 +1154,11 @@ function displayTitle(x,map){
  return manualTitle(x,map)||x.taggedTitle||x.original
 }
 function editEvent(index){
- if(items[index]?.trip){
+ const trip=items[index]?.trip?items[index]:null
+ if(trip){
   const source=items[index].source
   index=items.findIndex(item=>source&&item.id===source)
-  if(index<0){notice('De afspraak valt buiten deze week.');return}
+  if(index<0){notice('Onderweg · '+trip.a+'–'+trip.b);return}
  }
  const x=items[index]
  if(!x)return
@@ -1134,6 +1168,7 @@ function editEvent(index){
  const source=entry?.single?.['id:'+x.id]?'Handmatige titel voor deze afspraak':entry?.all?'Handmatige titel voor de hele reeks':''
  titleSource.textContent=!x.id?'':(x.taggedTitle?'Tag gevonden · '+x.taggedTitle:'Geen #titel: gevonden in de ontvangen beschrijving.')+(source?' · '+source+' heeft voorrang.':'')
  eventTime.textContent=x.date.split('-').reverse().join('-')+' · '+(x.allDay?'Hele dag':x.a+' – '+x.b)
+ if(trip)eventTime.textContent+=' · Onderweg '+trip.a+'–'+trip.b
  titleControls.hidden=!x.id
  localTitle.value=x.t
  repeatChoice.hidden=!x.series
@@ -1355,10 +1390,11 @@ function meal(n,compact=false){
 }
 function cards(n,i,compact=false){return list(n,i).map(x=>{
  const title=(taggedRide(x)?workIcon('car'):x.col==null?'':workIcon(x.place))+caption(x)
- const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
+ const body='<strong>'+title+'</strong><time>'+x.a+'–'+x.b+'</time>'
  return x.col==null?'<button class="card'+(x.trip?' workItem ride':'')+'" style="'+eventPaint(x,i)+'" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button style="'+eventPaint(x,i)+'" class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
+function bandTime(x){return !x.allDay&&x.a?'<time>'+esc(x.a)+(x.b?'–'+esc(x.b):'')+'</time>':''}
 function bands(n,compact=false,overviewMode=false){
  const day=key(n)
  const all=items.filter(x=>x.date===day&&isBand(x)&&!featured(x)&&group(x).length)
@@ -1368,7 +1404,7 @@ function bands(n,compact=false,overviewMode=false){
   const ids=group(x), names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
   const split=ids.at(-1)-ids[0]+1!==ids.length
   const label=ids.length===people.length?'Iedereen':names
-  const title=(!x.allDay&&x.a?esc(x.a)+' · ':'')+caption(x)+(split&&!overviewMode?' · '+names:'')
+  const title=caption(x)+(split&&!overviewMode?' · '+names:'')+bandTime(x)
   const solo=ids.length===1
   const badge=overviewMode?label:compact||!x.allDay?'':'Hele dag'
   const start=split?1:ids[0]+1, width=split?people.length:ids.length
@@ -1397,7 +1433,7 @@ function track(n,i){
  }
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
   const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='daycare'||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
-  const click=x.col==null?'editEvent('+items.indexOf(x)+')':x.place==='office'||x.place==='home'||x.place==='daycare'?'openShift('+n+','+i+')':''
+  const click=x.col==null?'editEvent('+items.indexOf(x)+')':x.place==='office'||x.place==='home'||x.place==='daycare'?'openShift('+n+','+i+')':'notice(this.title)'
   return '<button class="block'+(x.trip?' workItem ride':x.col==null?'':x.place==='daycare'?' workItem daycareItem':x.place==='car'?' workItem ride':' workItem')+'" '+(click?'onclick="'+click+'"':'disabled')+' title="'+label+'" style="'+eventPaint(x,i)+'top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(taggedRide(x)?workIcon('car'):x.col==null?'':workIcon(x.place))+caption(x)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
 }
@@ -1547,7 +1583,7 @@ function showCare(p){
  careNoteText.textContent=p.note||''
  careNotice.hidden=!careNoteText.textContent.trim()
  viewDate.textContent=careHeading.textContent
- const minHeight=Math.max(42*(last-first)/60,...blocks.map(x=>Math.ceil(28*(last-first)/(x.end-x.start))))
+ const minHeight=Math.max(42*(last-first)/60,...blocks.map(x=>Math.ceil(32*(last-first)/(x.end-x.start))))
  let html='<div class="careTrack" style="min-height:'+Math.min(2400,minHeight)+'px">'
  for(let i=first;i<=last;i+=60)html+='<div class="careHour" style="top:'+at(i)+'%"><time>'+String(i/60%24).padStart(2,'0')+':00</time></div>'
  html+='<div class="careWork" style="'+span(begin,end)+'"><strong>Werk</strong><time>'+p.work.join('–')+'</time></div>'
@@ -1663,7 +1699,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.20')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.21')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
