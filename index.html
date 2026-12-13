@@ -343,7 +343,7 @@ nav #clock{margin-bottom:0}
 }
 #board.week .weekRow{display:grid;grid-column:1/-1;grid-template-columns:inherit;column-gap:inherit;min-width:0;position:relative}
 #board.week .weekDay{grid-column:1;align-self:center;min-width:0}
-#board.week .weekDay .date{display:block;width:100%;padding:3px 0;min-height:38px;line-height:1.2;font-size:14px;border-radius:10px}
+#board.week .weekDay .date{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;padding:3px 0;min-height:38px;line-height:1.2;font-size:14px;border-radius:10px}
 #board.week .weekDay .date:not(.selected){color:#264c41}
 #board.week .weekRow+.weekRow::before{content:"";position:absolute;inset:calc(-1 * var(--week-gap) / 2) 0 auto;height:1px;background:#95aba3;pointer-events:none}
 @supports(grid-template-columns:subgrid){#board.week .weekRow{grid-template-columns:subgrid}}
@@ -358,7 +358,7 @@ nav #clock{margin-bottom:0}
 #board.week .card time{flex:none;margin:0;font:500 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
 @media (orientation:landscape){
  #board.week{--week-gap:8px}
- #board.week .weekDay .date{min-height:21px;padding:1px 12px}
+ #board.week .weekDay .date{min-height:21px;padding:1px 0}
  #board.week .card{font-size:clamp(12px,1.65vh,14px)}
  #board.week .meal a.recipe{min-height:21px;padding:1px 4px}
  #board.week.compactWeek{--week-gap:6px}
@@ -392,20 +392,41 @@ nav #clock{margin-bottom:0}
 #board .card.workItem,#board .band.solo{position:relative}
 #board .band.allDay.solo{box-shadow:none;border-left-color:var(--accent)}
 #board :is(.block,.card.workItem,.band.solo),#careCanvas :is(.careWork,.careEvent){
- border-left-width:0;padding-left:11px
+ border-left-width:0;padding-left:14px
 }
-#board.week .card.workItem,#board.week button.band.solo{padding-left:10px;border-radius:6px}
+#board.week .card.workItem,#board.week button.band.solo{padding-left:14px;border-radius:6px}
 #board :is(.block,.card.workItem,.band.solo)::before,#careCanvas :is(.careWork,.careEvent)::before{
- content:"";position:absolute;left:4px;inset-block:clamp(2px,10%,4px);border-left:2px solid;
+ content:"";position:absolute;left:4px;top:3px;bottom:3px;border-left:3px solid;
  border-left-color:inherit;pointer-events:none
 }
 #board.week.noMeals{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr));min-width:calc(60px + var(--count,3) * 138px)}
+#board.timeline{
+ --zone:0px;--axis:48px;column-gap:var(--axis);
+ grid-template-columns:var(--zone) repeat(var(--count),minmax(0,1fr));
+ min-width:calc(var(--zone) + var(--count) * 188px)
+}
+#board.timeline:has(.awayHours){--zone:76px}
+.timeline .day-bands,.timeline .freeWork{column-gap:var(--axis)}
+.timeline .highlights{margin-left:calc(var(--axis) + var(--zone))}
+.timeline .lane{position:relative;min-width:0}
+.lane .track{position:absolute;inset:0}
+.lane .hours{position:absolute;inset:0 100% 0 auto;width:var(--axis);color:#516960}
+.lane .hours time{right:6px}
+.axisHeader{display:flex;align-items:center;width:calc(var(--zone) + var(--axis))}
+.axisHeader .mealPlus{margin:auto}
+.zoneHeading,.awayHours{background:#e5efee;color:#275955;border-radius:8px;width:var(--zone)}
+.zoneHeading{text-align:center;font-size:11px;line-height:15px;flex:none}
+.zoneHeading strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoneHeading time{font-weight:650;font-size:13px}
+.awayHours time{left:10px;right:auto;white-space:nowrap}
+.awayHours small{font-size:9px;margin-left:3px}
+#zonePanel select,#zonePanel input{padding:9px;max-width:100%;font:inherit;border:1px solid #b7cbc4;border-radius:8px;background:white}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.40</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.41</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -413,7 +434,13 @@ nav #clock{margin-bottom:0}
 <p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
 <p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels en oppasnotities blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
-</details><details class="settingsBox" id="weatherPanel"><summary>Weer in de dagweergave</summary>
+</details><details class="settingsBox" id="zonePanel"><summary>Extra tijdzone</summary>
+<p>Toon links in de dagweergave de tijd op een andere plek. Kies een stad in dezelfde tijdzone als je bestemming.</p>
+<div class="row"><input type="search" id="zoneFilter" aria-label="Zoek een stad" placeholder="Zoek een stad" oninput="zoneOptions()">
+<select id="zoneChoice" aria-label="Extra tijdzone" onchange="saveZone(this.value)"></select>
+<button type="button" class="border" onclick="saveZone('')">Uitzetten</button></div>
+<p id="zoneStatus" role="status"></p><small>−1 is de vorige dag, +1 de volgende dag. Je keuze wordt direct opgeslagen.</small></details>
+<details class="settingsBox" id="weatherPanel"><summary>Weer in de dagweergave</summary>
 <p id="weatherCurrent" role="status"></p><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
 <div id="weatherResults" aria-live="polite"></div><button id="weatherOff" type="button" onclick="selectPlace(null)">Weer uitzetten</button>
 <p><small>Vandaag en de komende zeven dagen. Het percentage is de hoogste neerslagkans per uur. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> ontvangt de zoekterm en de coördinaten van de gekozen plaats. Je keuze wordt direct opgeslagen.</small></p></details>
@@ -855,7 +882,7 @@ function editNames(i=0){
  commonPattern.updateTexture?.()
  fillRows(currentRows())
  document.getElementById("connection").open=!token
- weatherSettings();prepareGoogle();window.scrollTo(0,0)
+ zoneFilter.value='';zoneOptions();weatherSettings();prepareGoogle();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
@@ -1666,13 +1693,63 @@ function restoreWork(n,col){
   saveShift('reset')
  }
 }
+const zoneKey='thuis.zone.v1'
+function selectedZone(){
+ try{
+  const id=JSON.parse(localStorage.getItem(zoneKey))?.id
+  if(typeof id==='string'&&/^[A-Za-z_+0-9/-]+$/.test(id)){
+   new Intl.DateTimeFormat('nl-NL',{timeZone:id})
+   return id
+  }
+ }catch{}
+ return ''
+}
+function zoneCity(id){return id.split('/').pop().replaceAll('_',' ')}
+function zoneOptions(){
+ const current=selectedZone(),filter=zoneFilter.value.trim().toLowerCase()
+ const zones=Intl.supportedValuesOf?.('timeZone')||['Europe/Amsterdam','Europe/London','Europe/Athens','America/New_York','America/Los_Angeles','Asia/Tokyo','Asia/Bangkok','Australia/Sydney']
+ const choices=[...new Set([...zones,'UTC',current])].filter(id=>id&&id.replaceAll('_',' ').toLowerCase().includes(filter)).sort((a,b)=>zoneCity(a).localeCompare(zoneCity(b)))
+ zoneChoice.replaceChildren(new Option(choices.length?'Kies een stad':'Geen steden gevonden',''))
+ for(const id of choices)zoneChoice.add(new Option(zoneCity(id)+' · '+id.split('/')[0],id))
+ zoneChoice.value=choices.includes(current)?current:''
+ zoneStatus.textContent=current?'Actief: '+zoneCity(current):'Extra tijdzone staat uit.'
+}
+function saveZone(id){
+ try{
+  if(id)localStorage.setItem(zoneKey,JSON.stringify({id}))
+  else localStorage.removeItem(zoneKey)
+ }catch{zoneStatus.textContent='Opslaan is niet gelukt.';return}
+ zoneFilter.value='';zoneOptions();scheduleCloud()
+}
+function zoneClock(id){
+ return new Intl.DateTimeFormat('nl-NL',{timeZone:id,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())
+}
+function hourLabels(n,id){
+ const fmt=id&&new Intl.DateTimeFormat('sv-SE',{timeZone:id,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ const day=key(n)
+ return Array.from({length:19},(_,i)=>{
+  let label=String((i+6)%24).padStart(2,'0')+':00'
+  if(fmt){
+   const instant=date(n)
+   instant.setHours(i+6,0,0,0)
+   const p=Object.fromEntries(fmt.formatToParts(instant).map(x=>[x.type,x.value]))
+   const there=[p.year,p.month,p.day].join('-')
+   label=p.hour+':'+p.minute+(there===day?'':'<small>'+(there<day?'−1':'+1')+'</small>')
+  }
+  return '<time style="top:'+i*100/18+'%">'+label+'</time>'
+ }).join('')
+}
 function timeline(n,headers){
- const hours=Array.from({length:19},(_,i)=>'<time style="top:'+i*100/18+'%">'+String((i+6)%24).padStart(2,'0')+':00</time>').join('')
+ const hours=hourLabels(n),zone=selectedZone()
+ const heading=zone?'<div class="zoneHeading"><strong title="'+zone+'">'+zoneCity(zone)+'</strong><time id="awayNow" data-zone="'+zone+'">'+zoneClock(zone)+'</time></div>':''
+ const extra=zone?'<div class="hours awayHours">'+hourLabels(n,zone)+'</div>':'<div></div>'
  const d=key(n),j=workIndex(d)
  const free=j>=5?'':people.map((_,i)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">'+(childProfiles[i]?careName(daycare[i])+' herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
  const top=bands(n)+(free?'<div class="freeWork">'+free+'</div>':'')
  const foodRow=readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':''
- return foodRow+highlights(n)+(readMeal(n)?'<div></div>':mealPlus(n))+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
+ const axes='<div class="axisHeader">'+heading+(readMeal(n)?'':mealPlus(n))+'</div>'
+ const lanes=people.map((_,i)=>'<div class="lane"><div class="hours"'+(i?' aria-hidden="true"':'')+'>'+hours+'</div>'+track(n,i)+'</div>').join('')
+ return foodRow+highlights(n)+axes+headers+(top?'<div class="day-bands">'+top+'</div>':'')+extra+lanes
 }
 function markTime(){
  const now=new Date(),m=now.getHours()*60+now.getMinutes()
@@ -2043,7 +2120,10 @@ function applyAH(){
  }catch{previewAH();problemAH.textContent='Opslaan is niet volledig gelukt. Controleer de lokale opslag in je browser.';return}
 scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
-function tick(){careClock();markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
+function tick(){
+ const away=document.getElementById?.('awayNow')
+ if(away?.dataset?.zone)away.textContent=zoneClock(away.dataset.zone)
+ careClock();markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 // Snapshot static markup before rendering, so edits need no manual version bump.
 const snapshot=doc=>['#thuisStyle','#thuisCode','nav'].map(sel=>doc.querySelector(sel)?.outerHTML).join('')
 const original=snapshot(document)
@@ -2082,7 +2162,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.40')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.41')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -2108,7 +2188,7 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k===weatherKey||k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
+ return k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
 }
 function localData(){
  const data={calendar:config.calendar,categories:!!config.categories}
