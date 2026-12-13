@@ -203,7 +203,7 @@ button.card{font-weight:inherit}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><div id="googlePanel"><h2>Google Agenda</h2>
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.1</small><div id="googlePanel"><h2>Google Agenda</h2>
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -1325,10 +1325,11 @@ function notice(text){
 function busy(){return careView.open||careEdit.open||workDialog.open||detail.open||!namesDialog.hidden||menuDialog.open||ahDialog.open}
 function redraw(){isHome?home():showDay(offset,week)}
 async function checkUpdate(manual=false){
- if(manual){resumeSync();syncCloud()}
+ if(manual)resumeSync()
  if(busy()||document.hidden||checking)return
  if(location.protocol==='file:'){if(manual)location.reload();return}
  checking=true
+ if(manual){notice('Controleren op updates…');syncCloud()}
  try{
   const url=new URL(location.href)
   url.searchParams.set('check',Date.now())
@@ -1338,7 +1339,11 @@ async function checkUpdate(manual=false){
   if(!page.querySelector('#board'))throw Error()
   if(busy()||document.hidden)return
   if(snapshot(page)!==original){
-   if(cloudRunning){notice("Wacht even tot de synchronisatie klaar is.");return}
+   if(manual&&cloudRunning){
+    notice('Update gevonden. Wachten op synchronisatie…')
+    while(cloudRunning)await cloudDone
+    if(busy()||document.hidden){notice('Update klaar. Tik opnieuw op Verversen.');return}
+   }
    if(token&&!manual){notice('Nieuwe versie beschikbaar. Tik op Verversen om opnieuw te koppelen.');return}
    const target=new URL(location.href)
    target.searchParams.set('update',Date.now())
@@ -1346,7 +1351,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual&&!config){redraw();notice('Vernieuwd · Je hebt de nieuwste versie')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.1')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -1357,6 +1362,7 @@ function checkDay(){
 }
 const driveScope='https://www.googleapis.com/auth/drive.appdata'
 const syncBase='thuis.cloud.base'
+let cloudDone=Promise.resolve()
 let driveOn=false,cloudRunning=false,cloudTimer,cloudAgain=false
 function cloudMessage(t){
  cloudStatus.textContent=t
@@ -1436,6 +1442,8 @@ async function syncCloud(){
  if(!driveOn||!token||Date.now()>=until)return
  if(cloudRunning){cloudAgain=true;return}
  cloudRunning=true
+ let finishCloud
+ cloudDone=new Promise(resolve=>{finishCloud=resolve})
  const session=loginNo
  const active=()=>session===loginNo&&driveOn
  const file='home-dashboard-v1.json'
@@ -1501,6 +1509,7 @@ async function syncCloud(){
   if(active())cloudMessage('Synchronisatie mislukt. Controleer je verbinding, Drive API en toestemming. Je lokale gegevens blijven bewaard.')
  }finally{
   cloudRunning=false
+  finishCloud()
   if(cloudAgain){cloudAgain=false;scheduleCloud()}
  }
 }
