@@ -156,7 +156,10 @@ button.card{font-weight:inherit}
 #careNoteInput{display:block;width:100%;margin-top:6px;border:1px solid #c7d4cb;border-radius:9px;padding:10px;font:inherit;color:inherit;resize:vertical}
 #careMeal{overflow-wrap:anywhere}
 #careMeal,#careNotice{width:min(100%,1080px);margin:0 auto 10px;background:#fff1cf;border-radius:12px;padding:10px 14px;color:#66451b}
-#careNoteText{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+#careNotice{background:#ffebe3;color:#632c1d;border:1px solid #e8ad96;border-left:6px solid #b94a28;padding:13px 18px;flex-shrink:0;margin-bottom:14px}
+#careNotice strong{display:flex;align-items:center;gap:8px;font-size:18px;color:#903619}
+#careNotice svg{width:21px;height:21px}
+#careNoteText{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;font-size:clamp(17px,1.55vw,21px);line-height:1.4;font-weight:550}
 #careEdit input{color:inherit;font:inherit;width:auto;border:1px solid #c7d4cb;border-radius:9px;padding:8px;margin:0;background:white;max-width:100%}
 #careEdit input[type=checkbox]{width:21px;height:21px;accent-color:#215646}
 #careEdit input:disabled{opacity:.5}
@@ -319,7 +322,7 @@ nav #clock{margin-bottom:0}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.25</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.26</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -361,7 +364,7 @@ nav #clock{margin-bottom:0}
 <dialog id="careView" aria-labelledby="viewDate">
 <header><div><small>OPPASWEERGAVE · DAGPLANNING</small><h1 id="viewDate"></h1></div><div class="row"><button class="border" onclick="careView.close();editCare(careOffset)">Aanpassen</button><button class="add" onclick="careView.close()">Terug naar agenda</button></div></header>
 <div id="careMeal" hidden><strong>Avondeten</strong> · <span id="careMealName"></span></div>
-<div id="careNotice" hidden><strong>Bijzonderheden</strong><div id="careNoteText"></div></div>
+<div id="careNotice" hidden><strong><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6m0 4v-.4" stroke-width="2.3"/></svg>Bijzonderheden</strong><div id="careNoteText"></div></div>
 <div id="careCanvas"></div>
 </dialog>
 <dialog id="workDialog"><h2 id="shiftTitle">Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
@@ -1547,7 +1550,7 @@ function editCare(n){
  careOffset=n;careDay=key(n)
  careHeading.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
  const p=careSettings(careDay)
- careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon eindtijd partner')+'<div class="careOption"><label for="partnerNameInput">Naam partner (alle dagen)</label><input id="partnerNameInput" type="text" maxlength="32" placeholder="Partner"></div>'
+ careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon wanneer partner thuis is')+'<div class="careOption"><label for="partnerNameInput">Naam partner (alle dagen)</label><input id="partnerNameInput" type="text" maxlength="32" placeholder="Partner"></div>'
  careChoices.querySelector('#partnerNameInput').value=partnerName()
  showCareMeal.checked=p.show.meal!==false
  careNoteInput.value=p.note||''
@@ -1560,7 +1563,7 @@ const careEndMin=b=>b==='00:00'?1440:minutes(b)
 function validateCare(p){
  const intervals=[p.work,...['stand','food'].filter(k=>p.show[k]).map(k=>p[k]),...(p.show.meetings?p.meetings.map(m=>[m.a,m.b]):[])]
  if(intervals.some(([a,b])=>!a||!b||minutes(a)>=careEndMin(b)))return 'Vul voor elk blok een eindtijd na de begintijd in.'
- if(p.show.partner&&!p.partner[0])return 'Vul de eindtijd van je partner in.'
+ if(p.show.partner&&!p.partner[0])return 'Vul in hoe laat je partner thuis is.'
  return ''
 }
 careForm.onsubmit=e=>{
@@ -1642,7 +1645,7 @@ function showCare(p){
   const area='(100% - '+(partner===null?120:277)+'px)'
   html+='<div class="careEvent '+x.kind+'" style="'+span(x.start,x.end)+'left:calc(116px + '+area+' * '+(x.col/x.group.width)+');width:calc('+area+' / '+x.group.width+' - 4px)"><strong>'+esc(x.title)+'</strong><time>'+x.a+'–'+x.b+'</time></div>'
  }
- if(partner!==null)html+='<div class="careEnd" style="top:'+at(partner)+'%"><span>'+esc(partnerName()||'Partner')+' klaar · '+p.partner[0]+'</span></div>'
+ if(partner!==null)html+='<div class="careEnd" style="top:'+at(partner)+'%"><span>'+esc(partnerName()||'Partner')+' thuis · '+p.partner[0]+'</span></div>'
  careCanvas.innerHTML=html+'<div class="careNow" id="careNow" hidden></div></div>'
  careView.showModal()
  careView.scrollTop=0;careView.scrollLeft=0;careClock()
@@ -1772,7 +1775,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.25')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.26')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
