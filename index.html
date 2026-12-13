@@ -136,6 +136,9 @@ button.card{font-weight:inherit}
 .careOption,.careActions,.careMeeting{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .careOption{padding:9px 0;border-top:1px solid #dfe6de}
 .careOption>label{flex:1;min-width:170px;font-size:15px;display:flex;align-items:center;gap:9px;font-weight:600;min-height:38px}
+#careNoteInput{display:block;width:100%;margin-top:6px;border:1px solid #c7d4cb;border-radius:9px;padding:10px;font:inherit;color:inherit;resize:vertical}
+#careNotice{width:min(100%,1080px);margin:0 auto 10px;background:#fff1cf;border-radius:12px;padding:10px 14px;color:#66451b}
+#careNoteText{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
 #careEdit input{color:inherit;font:inherit;width:auto;border:1px solid #c7d4cb;border-radius:9px;padding:8px;margin:0;background:white;max-width:100%}
 #careEdit input[type=checkbox]{width:21px;height:21px;accent-color:#215646}
 #careEdit input:disabled{opacity:.5}
@@ -198,12 +201,15 @@ button.card{font-weight:inherit}
 <small>OPPAS · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
 <p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Je aanpassingen blijven op dit apparaat.</p>
 <div id="careChoices"></div>
+<label for="careNoteInput"><strong>Bijzonderheden</strong> (alleen deze dag)</label>
+<textarea id="careNoteInput" rows="3" placeholder="Wat moet de oppas vandaag weten?"></textarea>
 <p id="careError" role="alert"></p>
 <div class="careActions"><button type="button" onclick="careEdit.close()">Annuleren</button><button type="submit" value="save" class="border">Opslaan</button><button type="submit" value="view" class="add">Opslaan en tonen</button></div>
 </form>
 </dialog>
 <dialog id="careView" aria-labelledby="viewDate">
 <header><div><small>OPPAS · DAGPLANNING</small><h1 id="viewDate"></h1></div><div class="row"><button class="border" onclick="careView.close();editCare(careOffset)">Aanpassen</button><button class="add" onclick="careView.close()">Terug naar agenda</button></div></header>
+<div id="careNotice" hidden><strong>Bijzonderheden</strong><div id="careNoteText"></div></div>
 <div id="careCanvas"></div>
 </dialog>
 <dialog id="workDialog"><h2 id="shiftTitle">Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
@@ -982,6 +988,7 @@ function editCare(n){
  const p=careSettings(careDay)
  careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon eindtijd partner')+'<div class="careOption"><label for="partnerNameInput">Naam partner (alle dagen)</label><input id="partnerNameInput" type="text" maxlength="32" placeholder="Partner"></div>'
  careChoices.querySelector('#partnerNameInput').value=partnerName()
+ careNoteInput.value=p.note||''
  p.meetings.forEach(addMeeting)
  updateCareFields()
  careError.textContent=''
@@ -1010,6 +1017,7 @@ careForm.onsubmit=e=>{
   return {title:name.value.trim()||'Meeting',a:a.value,b:b.value}
  })
  careError.textContent=validateCare(p)
+ p.note=careNoteInput.value.trim()
  if(careError.textContent)return
  try{
   localStorage.setItem(partnerKey,careChoices.querySelector('#partnerNameInput').value.trim())
@@ -1055,6 +1063,8 @@ function showCare(p){
  const at=m=>100*(m-first)/(last-first)
  const span=(a,b)=>'top:'+at(a)+'%;height:'+(at(b)-at(a))+'%;'
  careScale={at,first,last}
+ careNoteText.textContent=p.note||''
+ careNotice.hidden=!careNoteText.textContent.trim()
  viewDate.textContent=careHeading.textContent
  const minHeight=Math.max(42*(last-first)/60,...blocks.map(x=>Math.ceil(28*(last-first)/(x.end-x.start))))
  let html='<div class="careTrack" style="min-height:'+Math.min(2400,minHeight)+'px">'
