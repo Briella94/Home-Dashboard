@@ -556,6 +556,15 @@ nav #clock{margin-bottom:0}
  #head .agendaActions .careOpen{position:static}
  #head .agendaActions .dailyMeal{flex:0 1 auto}
 }
+
+.holidayBadges{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%;margin:2px 0}
+#head .refreshTitle:has(.holidayBadges){flex-wrap:wrap}
+.holidayBadges .holidayBadge{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:14px;padding:3px 9px;font:600 12px/1.25 system-ui;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.holidayBadge svg{width:14px;height:14px;flex:none;fill:currentColor;stroke:currentColor;stroke-width:1.5}
+.week .weekDay:has(.holidayBadges){flex-direction:column}
+.week .weekDay .date:has(+.holidayBadges){flex:1}
+.week .holidayBadges .holidayBadge{padding:4px;min-width:22px;min-height:22px}
+.week .holidayBadge>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -1131,13 +1140,14 @@ function highlightPaint(x,compact){
  const tint=cat?googleShade(cat.color,76):isBirthday(x)?'#f8e4ee':'#e1efd5'
  return 'background-color:'+tint
 }
-function highlights(n,compact=false){
+function highlights(n,compact=false,holidays=false){
  const day=key(n)
- const rows=items.filter(x=>x.date===day&&featured(x)&&!hiddenEvent(x.notes))
+ const rows=items.filter(x=>x.date===day&&!!x.holiday===holidays&&featured(x)&&!hiddenEvent(x.notes))
  if(!rows.length)return ''
- return '<div class="highlights">'+rows.map(x=>{
+ return '<div class="'+(holidays?'holidayBadges':'highlights')+'">'+rows.map(x=>{
   const icons=(x.holiday?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14"/></svg>':'')+(isWaste(x)?binIcon:'')+(isBirthday(x)?balloons:'')+(isWedding(x)?rings:'')
   const kind=(x.holiday?'Feestdag ':'')+(isWaste(x)?'Afval ':'')+(isBirthday(x)?'Verjaardag ':'')+(isWedding(x)?'Trouwdag ':'')
+  if(holidays)return '<button type="button" class="holidayBadge" style="'+highlightPaint(x,compact)+'" title="'+esc(x.t).replaceAll('"','&quot;')+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">Feestdag </span>'+esc(x.t)+'</span></button>'
   return '<button class="'+(isWedding(x)?'wedding':isBirthday(x)?'birthday':'collection')+'" style="'+highlightPaint(x,compact)+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+caption(x,anniversaryTitle(x))+bandTime(x)+'</span></button>'
  }).join('')+'</div>'
 }
@@ -2372,7 +2382,7 @@ offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.class
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 const mealControl=w?'':readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':mealPlus(n)
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
-head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+refreshIcon+'</div>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row agendaActions">'+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
+head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+refreshIcon+'</div>'+(w?'':highlights(n,false,true))+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row agendaActions">'+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML=''
 fillCalendar(board,n,w)
 if(w)fitWeek()
@@ -2387,10 +2397,10 @@ if(!w){target.innerHTML=timeline(n,headers);return}
 const meals=mon>=currentMonday()||(mon===firstMealDay()&&Array.from({length:7},(_,i)=>mon+i).some(d=>readMeal(d)))
 if(!meals)target.className+=' noMeals'
 let html='<div aria-hidden="true"></div>'+headers+(meals?'<h2 class="meal" aria-label="Avondeten">'+dish+'<span>Avondeten</span></h2>':'')
-for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button></div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
+for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button>'+highlights(d,true,true)+'</div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
 target.innerHTML=html
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+'</div>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
+function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+highlights(0,false,true)+'</div>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
