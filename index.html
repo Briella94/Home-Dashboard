@@ -73,12 +73,24 @@ nav{overflow-y:auto}nav button{font-size:11px}
 #board.week .meal strong{font-size:12px!important}
 @media(max-height:700px){#dashboard header small{display:none}#dinner .meal .editMeal{min-height:34px}.timeline .band{padding:2px 6px;font-size:12px}.block time{font-size:10px}}
 @media(max-width:680px){#dashboard:has(.grid){height:calc(100dvh - 64px);padding:6px}nav{gap:3px}#dashboard header button{font-size:12px;padding:5px}}
+#googlePanel{max-width:620px;padding:20px 24px;background:#e4efe6;border-radius:20px;margin-top:16px}
+#googlePanel input{display:block;width:100%;margin:4px 0 12px;border:1px solid #b7ccc2;border-radius:9px;padding:10px;font:inherit;color:inherit}
+#googlePanel .row{margin-top:14px;flex-wrap:wrap}
+#googlePanel small{display:block;line-height:1.55}
+#syncStrip{font-size:13px;font-weight:600;color:#285b4a;margin-bottom:4px}
+#syncStrip button{background:#d9ebd0;min-height:32px;padding:4px 12px}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
-<div id="message" role="status"></div><main id="dashboard"><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Demo · Fictieve afspraken · Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><form id="namesForm">
+<div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
+<main id="namesDialog" hidden><h1>Instellingen</h1><div id="googlePanel"><h2>Google Agenda</h2>
+<p id="googleInfo" role="status"></p>
+<label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
+<label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
+<small>Gebruik alleen voor een aparte gedeelde agenda de agenda-ID. Vul nooit een Client secret in. Alleen de twee instellingen blijven in deze browser bewaard. Google geeft tijdelijk leestoegang tot afspraken op je agenda’s. Dit dashboard haalt één agenda op.</small>
+<div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
+<form id="namesForm">
 <h2 id="namesTitle">Kolommen</h2>
 <p>Gebruik de tag onder elke naam in de beschrijving van een afspraak. Hoofdletters maken niet uit.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Kolom toevoegen</button>
@@ -144,7 +156,7 @@ function editNames(i=0){
  namesDialog.hidden=false;dashboard.hidden=true;settingsTab.className='on'
  refreshButton.disabled=true;agenda.className='';overview.className=''
  fillRows(people.map(p=>p[0]))
- window.scrollTo(0,0)
+ prepareGoogle();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
@@ -163,7 +175,7 @@ namesForm.onsubmit=e=>{
 const style=i=>'style="--bg:'+people[i][1]+';--accent:'+people[i][2]+'"'
 function esc(s){let e=document.createElement('span');e.textContent=s;return e.innerHTML}
 const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_])/iu.test(x.notes)
-const isBand=x=>x.allDay||isWaste(x)
+const isBand=x=>x.allDay||x.early||isWaste(x)
 const binIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg>'
 function group(x){
  if(isWaste(x))return people.length===1?[0]:[0,1]
@@ -198,6 +210,158 @@ add('14:30','15:30',['Op bezoek bij oma','Bibliotheek','Boodschappen'][Math.abs(
 add('17:00','17:45','Koken','#papa')
 
 }
+const configKey='thuis.google.v1'
+const scope='https://www.googleapis.com/auth/calendar.events.readonly'
+const demoItems=items
+let config=null,token='',until=0,requestNo=0,loginNo=0,loaded='',pending='',statusText='',expiryTimer
+try{
+ const saved=JSON.parse(localStorage.getItem(configKey))
+ if(saved?.id&&typeof saved.calendar==='string')config=saved
+}catch{}
+if(config){items=[];statusText='Opnieuw verbinden om je agenda te zien.'}
+function googleStatus(value){
+ statusText=value
+ googleInfo.textContent=value
+ syncText.textContent=value
+ syncStrip.hidden=!config
+ connectAgain.hidden=!!token
+ disconnectBtn.hidden=!config
+}
+function prepareGoogle(){
+ clientField.value=config?.id||''
+ calendarField.value=config?.calendar||''
+ googleStatus(statusText||'Nog niet verbonden. Je ziet nu voorbeeldafspraken.')
+ if(window.google?.accounts?.oauth2||document.getElementById('identityScript'))return
+ const script=document.createElement('script')
+ script.id='identityScript'
+ script.src='https://accounts.google.com/gsi/client'
+ script.async=true
+ script.onerror=()=>{script.remove();googleStatus('Google kon niet laden. Controleer je verbinding en open Instellingen opnieuw.')}
+ document.head.appendChild(script)
+}
+function clearAccess(){
+ clearTimeout(expiryTimer)
+ token='';until=0;loaded='';pending='';requestNo++;loginNo++
+ items=[]
+ detailText.textContent=''
+ if(detail.open)detail.close()
+}
+function repaint(){if(namesDialog.hidden)redraw()}
+function expireAccess(){
+ clearAccess()
+ googleStatus('Toegang verlopen. Verbind opnieuw met Google.')
+ repaint()
+}
+function disconnectGoogle(){
+ try{localStorage.removeItem(configKey)}catch{googleStatus('Lokale instellingen konden niet worden verwijderd.');return}
+ clearAccess()
+ config=null;items=demoItems
+ clientField.value='';calendarField.value=''
+ googleStatus('Lokaal losgekoppeld. De demo is weer actief.')
+ repaint()
+}
+function connectGoogle(){
+ if(JSON.stringify(inputs().map(el=>el.value))!==JSON.stringify(people.map(p=>p[0]))){googleStatus('Sla de gewijzigde kolomnamen eerst op.');return}
+ const id=clientField.value.trim(),calendar=calendarField.value.trim()
+ if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)){
+  googleStatus('Vul de volledige Client ID in die eindigt op .apps.googleusercontent.com.');return
+ }
+ if(calendar&&(!calendar.includes('@')||/[\s/:]/.test(calendar))){
+  googleStatus('Gebruik een agenda-ID met @, geen link. Laat leeg voor je primaire agenda.');return
+ }
+ if(!window.google?.accounts?.oauth2){prepareGoogle();googleStatus('Google wordt geladen. Tik zo nog eens op Verbinden.');return}
+ try{localStorage.setItem(configKey,JSON.stringify({id,calendar}))}
+ catch{googleStatus('Sta lokale opslag in deze browser toe om te koppelen.');return}
+ clearAccess()
+ config={id,calendar}
+ const attempt=loginNo
+ googleStatus('Geef toestemming in het Google-venster.')
+ function failed(){if(attempt===loginNo)googleStatus('Niet verbonden. Controleer je Client ID, testgebruiker en pop-upinstellingen.')}
+ try{
+  const oauth=window.google.accounts.oauth2
+  const client=oauth.initTokenClient({
+   client_id:id,scope,include_granted_scopes:false,error_callback:failed,
+   callback:response=>{
+    if(attempt!==loginNo)return
+    if(!response.access_token||!oauth.hasGrantedAllScopes(response,scope)){failed();return}
+    token=response.access_token
+    const ttl=Math.max(1,Number(response.expires_in||3600)-30)*1000
+    until=Date.now()+ttl
+    expiryTimer=setTimeout(expireAccess,ttl)
+    googleStatus('Agenda ophalen…')
+    if(!namesDialog.hidden)cancelNames()
+    else redraw()
+   }
+  })
+  client.requestAccessToken({prompt:'select_account'})
+ }catch{failed()}
+}
+const midnight=n=>{const d=date(n);d.setHours(0,0,0,0);return d}
+const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
+function calendarRows(events,first){
+ const rows=[]
+ for(const event of events){
+  if(event.status==='cancelled'||!event.start||!event.end)continue
+  const allDay=!!event.start.date
+  const start=new Date(event.start.dateTime),end=new Date(event.end.dateTime)
+  const t=event.summary||'Zonder titel'
+  const notes=(event.description||'').replace(/<[^>]*>|&nbsp;/gi,' ')
+  for(let n=first;n<first+7;n++){
+   const day=key(n)
+   if(allDay){
+    if(event.start.date<=day&&day<event.end.date)rows.push({date:day,t,notes,allDay:true})
+   }else{
+    const lo=midnight(n),hi=midnight(n+1)
+    if(!(start<hi&&end>lo))continue
+    const a=start<lo?'00:00':hhmm(start),b=end>=hi?'00:00':hhmm(end)
+    rows.push({date:day,t,notes,a,b,early:b!=='00:00'&&b<='06:00'})
+   }
+  }
+ }
+ return rows
+}
+function syncCalendar(force=false){
+ if(!config||!token)return
+ if(Date.now()>=until){expireAccess();return}
+ const n=isHome?0:offset,first=n-(date(n).getDay()+6)%7
+ const stamp=key(first)
+ if(pending===stamp)return
+ if(loaded===stamp&&!force){
+  if(pending){requestNo++;pending='';googleStatus('Google Agenda · verbonden')}
+  return
+ }
+ const serial=++requestNo
+ pending=stamp
+ if(loaded!==stamp){items=[];loaded=''}
+ googleStatus('Agenda ophalen…')
+ async function retrieve(){
+  const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(config.calendar||'primary')+'/events')
+  url.search=new URLSearchParams({timeMin:midnight(first).toISOString(),timeMax:midnight(first+7).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',fields:'nextPageToken,items(status,summary,description,start,end)'})
+  const events=[]
+  do{
+   const response=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)})
+   if(serial!==requestNo)return
+   if(response.status===401){expireAccess();return}
+   if(!response.ok)throw response.status
+   const data=await response.json()
+   if(serial!==requestNo)return
+   events.push(...(data.items||[]))
+   if(!data.nextPageToken)break
+   url.searchParams.set('pageToken',data.nextPageToken)
+  }while(true)
+  items=calendarRows(events,first);loaded=stamp;pending=''
+  googleStatus('Google Agenda · bijgewerkt om '+hhmm(new Date()))
+  repaint()
+ }
+ retrieve().catch(code=>{
+  if(serial!==requestNo)return
+  pending=''
+  const reason=code===403?'Controleer de Calendar API en leesrechten.':code===404?'Agenda niet gevonden. Controleer de agenda-ID.':'Controleer de verbinding.'
+  googleStatus((loaded?'Verouderde gegevens. ':'Agenda niet geladen. ')+reason)
+ })
+}
+function resumeSync(){if(!document.hidden){if(token&&Date.now()>=until)expireAccess();else syncCalendar(true)}}
+
 function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand(x)&&group(x).length&&(i==null||group(x).includes(i))).sort((a,b)=>a.a.localeCompare(b.a))}
 let menuDay=0
 const storageKey=n=>'thuis.menu.v1.'+key(n)
@@ -246,7 +410,7 @@ function bands(n,compact=false,overviewMode=false){
   const ids=group(x), names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
   const split=ids.at(-1)-ids[0]+1!==ids.length
   const label=ids.length===people.length?'Iedereen':names
-  const title=(isWaste(x)&&!x.allDay&&x.a?esc(x.a)+' · ':'')+esc(x.t)+(split&&!overviewMode?' · '+names:'')
+  const title=(!x.allDay&&x.a?esc(x.a)+' · ':'')+esc(x.t)+(split&&!overviewMode?' · '+names:'')
   const solo=ids.length===1
   const badge=overviewMode?label:compact||!x.allDay?'':'Hele dag'
   const start=split?1:ids[0]+1, width=split?people.length:ids.length
@@ -288,9 +452,9 @@ function markTime(){
  board.style.setProperty('--now',offset===0&&m>=360?((m-360)/10.8)+'%':'-5px')
 }
 function showDay(n,w=false){
-board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;agenda.className='on';overview.className=''
+board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-head.innerHTML='<div><small>DEMO &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
+head.innerHTML='<div><small>'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
 dinner.innerHTML=w?'':meal(n);board.className=w?'grid week':'grid timeline'
 const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
 if(!w){board.innerHTML=timeline(n,headers);markTime();return}
@@ -298,7 +462,7 @@ let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
 for(let d=mon;d<mon+7;d++)html+='<button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+trio(d,true)+meal(d,true)
 board.innerHTML=html
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1><button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
+function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1><button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
@@ -361,6 +525,7 @@ function notice(text){
 function busy(){return detail.open||!namesDialog.hidden||menuDialog.open||ahDialog.open}
 function redraw(){isHome?home():showDay(offset,week)}
 async function checkUpdate(manual=false){
+ if(manual)resumeSync()
  if(busy()||document.hidden||checking)return
  if(location.protocol==='file:'){if(manual)location.reload();return}
  checking=true
@@ -373,13 +538,14 @@ async function checkUpdate(manual=false){
   if(!page.querySelector('#board'))throw Error()
   if(busy()||document.hidden)return
   if(snapshot(page)!==original){
+   if(token&&!manual){notice('Nieuwe versie beschikbaar. Tik op Verversen om opnieuw te koppelen.');return}
    const target=new URL(location.href)
    target.searchParams.set('update',Date.now())
    try{sessionStorage.setItem('thuis.view',JSON.stringify({offset,week,isHome}))}catch{}
    location.replace(target.href)
    return
   }
-  if(manual){redraw();notice('Vernieuwd · Je hebt de nieuwste versie')}
+  if(manual&&!config){redraw();notice('Vernieuwd · Je hebt de nieuwste versie')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -388,9 +554,10 @@ function checkDay(){
   base.setTime(Date.now());base.setHours(12,0,0,0);redraw()
  }
 }
-function resumeDashboard(){if(!document.hidden){checkDay();checkUpdate()}}
+function resumeDashboard(){if(!document.hidden){checkDay();resumeSync();checkUpdate()}}
 tick();setInterval(()=>{tick();checkDay()},10000)
-setInterval(()=>checkUpdate(),300000)
+setInterval(()=>{resumeSync();checkUpdate()},300000)
+if(config)googleStatus(statusText)
 document.addEventListener('visibilitychange',resumeDashboard)
 window.addEventListener('online',resumeDashboard)
 let view
