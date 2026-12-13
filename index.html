@@ -624,19 +624,22 @@ function renderLabels(){
  for(const cat of labels.values()){
   const row=document.createElement('div')
   row.className='categoryRow'
-  row.innerHTML='<strong></strong><input type="color" aria-label="Kleur categorie"><select aria-label="Patroon">'+Object.entries(patterns).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><button type="button">Herstel</button>'
-  const [sample,color,pattern,reset]=row.children
-  sample.textContent=cat.name||'Zonder naam'
+  row.innerHTML='<strong></strong><input type="text" maxlength="50" aria-label="Categorienaam op dashboard" style="flex:1;min-width:145px;padding:9px"><input type="color" aria-label="Kleur categorie"><select aria-label="Patroon">'+Object.entries(patterns).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><button type="button">Herstel</button>'
+  const [sample,alias,color,pattern,reset]=row.children
+  alias.placeholder=cat.original||'Vul een naam in'
   function preview(){
+   alias.value=cat.alias
+   sample.textContent=cat.name||'Kleur '+cat.base.toUpperCase()
    color.value=cat.color;pattern.value=cat.pattern
    sample.style.cssText=paint(cat.color,cat.pattern)
   }
   row.onchange=()=>{
-   try{localStorage.setItem(cat.key,JSON.stringify({color:color.value===cat.base?null:color.value,pattern:pattern.value}))}
+   try{localStorage.setItem(cat.key,JSON.stringify({alias:alias.value.trim(),color:color.value===cat.base?null:color.value,pattern:pattern.value}))}
    catch{notice('Opslaan mislukt');preview();return}
+   cat.alias=alias.value.trim();cat.name=cat.alias||cat.original
    scheduleCloud();cat.color=color.value;cat.pattern=pattern.value;preview()
   }
-  reset.onclick=()=>{color.value=cat.base;pattern.value='plain';row.onchange()}
+  reset.onclick=()=>{alias.value='';color.value=cat.base;pattern.value='plain';row.onchange()}
   preview();categoryRows.appendChild(row)
  }
 }
@@ -646,8 +649,11 @@ async function loadLabels(){
  labelStatus='Categorieën ophalen…'
  try{
   const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(config.calendar||'primary'))
-  url.searchParams.set('fields','id,labelProperties(eventLabels(id,name,backgroundColor))')
-  const response=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})
+  url.searchParams.set('eventLabelVersion','1')
+  url.searchParams.set('fields','id,summary,labelProperties(eventLabels(id,name,backgroundColor))')
+  const request=()=>fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})
+  let response=await request()
+  if(response.status===400&&login===loginNo){url.searchParams.delete('eventLabelVersion');response=await request()}
   if(!response.ok)throw Error()
   const data=await response.json()
   if(login!==loginNo||calendarAtStart!==config?.calendar)return
@@ -658,10 +664,13 @@ async function loadLabels(){
    let value
    try{value=JSON.parse(localStorage.getItem(key))}catch{}
    const base=entry.backgroundColor.toLowerCase()
-   next.set(entry.id,{key,base,name:entry.name||'',color:hexColor(value?.color)?value.color:base,pattern:Object.hasOwn(patterns,value?.pattern)?value.pattern:'plain'})
+   const alias=typeof value?.alias==='string'?value.alias.trim().slice(0,50):''
+   const original=entry.name?.trim()||''
+   next.set(entry.id,{key,base,alias,original,name:alias||original,color:hexColor(value?.color)?value.color:base,pattern:Object.hasOwn(patterns,value?.pattern)?value.pattern:'plain'})
   }
   labels=next
-  labelStatus=labels.size?'Kleur en patroon worden direct opgeslagen.':'Google heeft geen categorieën voor deze agenda teruggegeven.'
+  const count=[...labels.values()].filter(c=>c.original).length
+  labelStatus=(data.summary||'Gekoppelde agenda')+' · '+(labels.size?count+' van '+labels.size+' kleuren met een naam van Google. Een eigen naam geldt alleen voor het dashboard.':'Google geeft geen categorieën door.')
  }catch{
   if(login!==loginNo||calendarAtStart!==config?.calendar)return
   labelStatus='Categorieën ophalen mislukt. Controleer de leesrechten voor agenda’s.'
@@ -861,12 +870,14 @@ function syncCalendar(force=false){
   const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(config.calendar||'primary')+'/events')
   url.search=new URLSearchParams({timeMin:midnight(first).toISOString(),timeMax:midnight(first+7).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',fields:'nextPageToken,items(id,recurringEventId,status,summary,description,start,end)'})
   const fields=url.searchParams.get('fields')
+  if(labelAccess)url.searchParams.set('eventLabelVersion','1')
   if(labelAccess)url.searchParams.set('fields',fields.replace('items(','items(eventLabelId,'))
   const events=[]
   do{
    const response=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)})
    if(serial!==requestNo)return
    if(response.status===401){expireAccess();return}
+   if(response.status===400&&url.searchParams.has('eventLabelVersion')){url.searchParams.delete('eventLabelVersion');continue}
    if(response.status===400&&url.searchParams.get('fields')!==fields){url.searchParams.set('fields',fields);continue}
    if(!response.ok)throw response.status
    const data=await response.json()
