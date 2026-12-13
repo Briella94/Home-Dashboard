@@ -561,6 +561,13 @@ nav #clock{margin-bottom:0}
 #head .refreshTitle:has(.holidayBadges){flex-wrap:wrap}
 .holidayBadges .holidayBadge{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:14px;padding:3px 9px;font:600 12px/1.25 system-ui;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .holidayBadge svg{width:14px;height:14px;flex:none;fill:currentColor;stroke:currentColor;stroke-width:1.5}
+#head .dayMeta{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;max-width:100%}
+#head .dayMeta:not(:has(.holidayBadges,#dayWeather:not(:empty))){display:none}
+#head .dayMeta #dayWeather{flex:none}
+#head .dayMeta .holidayBadges{min-width:0;margin:0;flex-wrap:nowrap}
+#dashboard #head .holidayBadge{min-width:0;min-height:0;height:18px;padding:0 5px;gap:3px;font:600 11px/1 system-ui;border-radius:9px;white-space:nowrap}
+#head .holidayBadge svg{width:11px;height:11px}
+#head .holidayBadge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .week .weekDay:has(.holidayBadges){flex-direction:column}
 .week .weekDay .date:has(+.holidayBadges){flex:1}
 .week .holidayBadges .holidayBadge{padding:4px;min-width:22px;min-height:22px}
@@ -2382,7 +2389,7 @@ offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.class
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 const mealControl=w?'':readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':mealPlus(n)
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
-head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+refreshIcon+'</div>'+(w?'':highlights(n,false,true))+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row agendaActions">'+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
+head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+refreshIcon+'</div>'+'<div class="dayMeta">'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+(w?'':highlights(n,false,true))+'</div></div><div class="row agendaActions">'+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML=''
 fillCalendar(board,n,w)
 if(w)fitWeek()
