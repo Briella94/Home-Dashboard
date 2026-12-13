@@ -203,7 +203,7 @@ button.card{font-weight:inherit}
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
-<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte dagplanning. Profielen en tags worden bij ingeschakelde synchronisatie ook in Google Drive opgeslagen. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>Zet <b>#titel: Zwemles</b> op een eigen regel in de beschrijving voor een andere titel op het dashboard. Een handmatig aangepaste titel gaat voor. Zonder herkende profieltag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte dagplanning. Profielen en tags worden bij ingeschakelde synchronisatie ook in Google Drive opgeslagen. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -227,7 +227,7 @@ button.card{font-weight:inherit}
 <p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
 <dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
 <label id="repeatChoice">Wijzigen voor<select id="titleRange" onchange="updateRange()"><option value="one">Alleen deze keer</option><option value="all">Hele reeks</option></select></label>
-<small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Lokale titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
+<small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Handmatige titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
 <dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
 <h3 id="mealAction"></h3><label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <p><small>Opgeslagen in deze browser en bij ingeschakelde synchronisatie ook in Google Drive.</small></p><p id="warning" role="alert"></p>
@@ -784,9 +784,22 @@ function titleKey(){return 'thuis.titles.v1.'+encodeURIComponent(config?.calenda
 function titleMap(){
  try{return JSON.parse(localStorage.getItem(titleKey())||'{}')||{}}catch{return {}}
 }
+function dashboardDescription(raw){
+ const notes=(raw||'').replace(/<\s*(?:br\b|\/?(?:div|p|li|h[1-6])\b)[^>]*>/gi,'\n')
+  .replace(/<\/?[a-z][^>]*>/gi,'').replace(/&nbsp;|\u00a0/gi,' ')
+  .replace(/&(amp|quot|apos|lt|gt|#39);/gi,(_,code)=>({amp:'&',quot:'"',apos:"'",lt:'<',gt:'>','#39':"'"})[code.toLowerCase()])
+ let taggedTitle=''
+ const clean=notes.replace(/(^|[ \t])#titel[ \t]*:([^\r\n]*)/gim,(_,space,rest)=>{
+  const boundary=rest.search(/(?:^|\s)#[\p{L}_]/u)
+  const title=(boundary<0?rest:rest.slice(0,boundary)).trim()
+  if(title&&!taggedTitle)taggedTitle=title
+  return space+(boundary<0?'':rest.slice(boundary))
+ })
+ return {notes:clean,taggedTitle,hidden:hiddenEvent(notes)}
+}
 function displayTitle(x,map){
  const entry=map['id:'+(x.series||x.id)]
- return entry?.single?.['id:'+x.id]||entry?.all||x.original
+ return entry?.single?.['id:'+x.id]||entry?.all||x.taggedTitle||x.original
 }
 function editEvent(index){
  const x=items[index]
@@ -834,10 +847,10 @@ function calendarRows(events,first){
   if(event.status==='cancelled'||!event.start||!event.end)continue
   const allDay=!!event.start.date
   const start=new Date(event.start.dateTime),end=new Date(event.end.dateTime)
-  const meta={category:event.eventLabelId,id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
+  const {notes,taggedTitle,hidden}=dashboardDescription(event.description)
+  if(hidden)continue
+  const meta={taggedTitle,category:event.eventLabelId,id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
   const t=displayTitle(meta,titles)
-  const notes=(event.description||'').replace(/<[^>]*>|&nbsp;/gi,' ')
-  if(hiddenEvent(notes))continue
   for(let n=first;n<first+7;n++){
    const day=key(n)
    if(allDay){
