@@ -35,11 +35,21 @@ header{flex-wrap:wrap}
 .choice{display:flex;align-items:center;gap:12px;padding:14px;background:#eff5eb;border-radius:12px;margin:6px 0;overflow-wrap:anywhere}
 .choice input{width:22px;height:22px;accent-color:#225547;flex:none;margin:0}.choice a{color:#196455}#problemAH{white-space:pre-line;color:#943e18;overflow-wrap:anywhere}button:disabled{opacity:.5}
 .band.waste{background:#dcebbf;color:#314d24}#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:14px;background:#183f37;color:white;padding:12px 18px;z-index:5}#message:empty{display:none}
+#namesDialog input{margin-bottom:3px}#namesDialog output{display:block;color:#286454;font-weight:650;margin-bottom:14px}#namesError{color:#953d1a}.person h2{overflow-wrap:anywhere;min-width:0}.person .avatar{flex-shrink:0}.person button{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0;font:inherit}.person button:hover{background:transparent;text-decoration:underline}nav button{max-width:100%;padding-inline:3px}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="home()"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
-<button id="agenda" onclick="showDay(offset)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
+<button id="agenda" onclick="showDay(offset)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button onclick="editNames()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg>Kolommen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
 <div id="message" role="status"></div><main><header id="head"></header><div id="dinner"></div><div id="board"></div><footer><small>Demo · Fictieve afspraken · Menu op dit apparaat</small></footer></main>
+<dialog id="namesDialog" aria-labelledby="namesTitle"><form id="namesForm">
+<h2 id="namesTitle">Kolomnamen</h2>
+<p>Gebruik de tag onder elke naam in de beschrijving van een afspraak. Hoofdletters maken niet uit.</p>
+<label>Kolom 1<input id="person0" maxlength="32" required autocomplete="off"></label><output id="hint0" for="person0"></output>
+<label>Kolom 2<input id="person1" maxlength="32" required autocomplete="off"></label><output id="hint1" for="person1"></output>
+<label>Kolom 3<input id="person2" maxlength="32" required autocomplete="off"></label><output id="hint2" for="person2"></output>
+<small>De namen blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen.</small>
+<p role="alert" id="namesError"></p>
+<div class="row"><button type="button" onclick="namesDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
 <dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
 <label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <p><small>Alleen opgeslagen in deze browser op dit apparaat.</small></p><p id="warning" role="alert"></p>
@@ -54,12 +64,55 @@ let offset=0,week=false,items=[],isHome=false
 const base=new Date();base.setHours(12,0,0,0)
 function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
-const tag=i=>'#'+people[i][0].toLowerCase(), style=i=>'style="--bg:'+people[i][1]+';--accent:'+people[i][2]+'"'
+const namesKey='thuis.columns.v1'
+const defaults=people.map(p=>p[0])
+const tagFor=name=>'#'+name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'')
+const tag=i=>tagFor(people[i][0])
+function nameError(names){
+ if(!Array.isArray(names)||names.length!==3||names.some(n=>typeof n!=='string'||n.length>32||tagFor(n)==='#'))return 'Geef elke kolom een naam met letters of cijfers.'
+ const tags=names.map(tagFor)
+ if(tags.includes('#afval'))return 'De tag #afval is gereserveerd. Kies een andere naam.'
+ if(new Set(tags).size!==3)return 'Kies namen met drie verschillende tags.'
+ return ''
+}
+function useNames(names){people.forEach((p,i)=>p[0]=names[i])}
+try{const names=JSON.parse(localStorage.getItem(namesKey));if(!nameError(names))useNames(names)}catch{}
+const fields=[person0,person1,person2]
+function editNames(i=0){
+ fields.forEach((field,j)=>field.value=people[j][0])
+ namesForm.oninput()
+ namesDialog.showModal()
+ fields[i].focus()
+ fields[i].select()
+}
+namesForm.oninput=()=>{
+ namesError.textContent=''
+ ;[hint0,hint1,hint2].forEach((el,i)=>el.textContent=tagFor(fields[i].value))
+}
+namesForm.onsubmit=e=>{
+ e.preventDefault()
+ const names=fields.map(f=>f.value.trim())
+ const error=nameError(names)
+ if(error){namesError.textContent=error;return}
+ try{localStorage.setItem(namesKey,JSON.stringify(names))}
+ catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
+ useNames(names)
+ namesDialog.close()
+ redraw()
+}
+const style=i=>'style="--bg:'+people[i][1]+';--accent:'+people[i][2]+'"'
 function esc(s){let e=document.createElement('span');e.textContent=s;return e.innerHTML}
 const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_])/iu.test(x.notes)
 const isBand=x=>x.allDay||isWaste(x)
 const binIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg>'
-function group(x){if(isWaste(x))return [0,1];let ids=people.map((_,i)=>i).filter(i=>x.notes.toLowerCase().split(/[^#\p{L}\d_]+/u).includes(tag(i)));return ids.length?ids:[0,1,2]}
+function group(x){
+ if(isWaste(x))return [0,1]
+ // Demo events keep their original column when a user renames it.
+ const notes=x.demoNotes===undefined?(x.notes||''):x.demoNotes.replace(/#(mama|papa|kind)\b/gi,m=>tag(defaults.findIndex(n=>tagFor(n)===m.toLowerCase())))
+ const tags=notes.normalize('NFC').toLowerCase().split(/[^#\p{L}\p{N}_]+/u)
+ const ids=people.map((_,i)=>i).filter(i=>tags.includes(tag(i)))
+ return ids.length?ids:[0,1,2]
+}
 for(let n=-14;n<=14;n++){
 const examples=[
  [['Oma is jarig',''],['Vrije dag','#papa'],['Gft-container buitenzetten','#afval']],
@@ -69,9 +122,9 @@ const examples=[
  [['Dagje uit','#mama #kind']],
  [['Weekendje weg','']],
  []]
-for(const [t,notes] of examples[(n%7+7)%7])items.push({date:key(n),t,notes,allDay:true})
+for(const [t,notes] of examples[(n%7+7)%7])items.push({date:key(n),t,notes,demoNotes:notes,allDay:true})
 let free=[0,6].includes(date(n).getDay())
-function add(a,b,t,s){items.push({date:key(n),a,b,t,notes:s})}
+function add(a,b,t,s){items.push({date:key(n),a,b,t,notes:s,demoNotes:s})}
 add('08:00','08:30','Samen ontbijten','#mama #papa #kind')
 add('09:30','10:30',free?'Naar de markt':'Teamoverleg','#mama')
 add('10:00','11:30',free?'Babyzwemmen':'Wandelen','#papa #kind')
@@ -125,7 +178,7 @@ function bands(n,compact=false,overviewMode=false){
  all.sort((a,b)=>group(b).length-group(a).length)
  const rows=[]
  return all.map(x=>{
-  const ids=group(x), names=ids.map(i=>people[i][0]).join(' &amp; ')
+  const ids=group(x), names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
   const split=ids.at(-1)-ids[0]+1!==ids.length
   const label=ids.length===3?'Iedereen':names
   const title=(isWaste(x)&&!x.allDay&&x.a?esc(x.a)+' · ':'')+esc(x.t)+(split&&!overviewMode?' · '+names:'')
@@ -149,7 +202,7 @@ offset=n;week=w;isHome=false;agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 head.innerHTML='<div><small>AGENDA &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
 dinner.innerHTML=w?'':meal(n);board.className=w?'grid week':'grid'
-const headers=people.map(([name,,,path],i)=>'<section class="person" '+style(i)+'><h2><span class="avatar"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>'+name+'</h2></section>').join('')
+const headers=people.map(([name,,,path],i)=>'<section class="person" '+style(i)+'><h2><span class="avatar"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span><button onclick="editNames('+i+')">'+esc(name)+'</button></h2></section>').join('')
 if(!w){board.innerHTML=headers+trio(n,false);return}
 let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
 for(let d=mon;d<mon+7;d++)html+='<button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+trio(d,true)+meal(d,true)
@@ -215,7 +268,7 @@ function notice(text){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>message.textContent='',4000)
 }
-function busy(){return menuDialog.open||ahDialog.open}
+function busy(){return namesDialog.open||menuDialog.open||ahDialog.open}
 function redraw(){isHome?home():showDay(offset,week)}
 async function checkUpdate(manual=false){
  if(busy()||document.hidden||checking)return
