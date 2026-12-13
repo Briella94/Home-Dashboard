@@ -94,6 +94,29 @@ details.roster{margin-top:12px;background:#f1f5ee;padding:0 12px;border-radius:1
 .card.workItem,.week .card.workItem{background:#e2f1e8;color:#184337;cursor:pointer;min-height:0;border-left:3px solid #4f876e}
 .block.workItem{background:repeating-linear-gradient(135deg,#dceee4,#dceee4 8px,#e6f4ea 8px,#e6f4ea 16px);border-left-color:#478066;align-items:flex-start;padding-top:3px}
 #workDialog .row{flex-wrap:wrap}#workDialog p{overflow-wrap:anywhere}
+.roster .shiftLine{display:block}
+#columnRows .shiftLine .times label,.times label{display:block;font-size:12px}
+.segment,.times,.places,.dateChoice{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.segment{background:white;border-radius:12px;padding:8px;margin-bottom:6px;gap:10px}
+.times{flex:1;min-width:175px}
+.times label{flex:1;min-width:0}
+.times input,.dateChoice input,#detail input,#detail select{font:inherit;border:1px solid #becfc8;border-radius:9px;padding:9px;width:100%;color:inherit;background:white}
+#detail input,#detail select{display:block;margin:6px 0 15px}
+.places button,.cut,.plusPart{font-size:13px;padding:6px;min-height:40px}
+.places button[aria-pressed=true]{background:#205548;color:white}
+.workIcon{width:16px;height:16px;margin-right:4px;vertical-align:middle;flex-shrink:0}
+.block .workIcon{width:1em;height:1em}
+#workDialog{width:min(580px,96vw)}
+#workDialog .segment{background:#eef4ec}
+.dateChoice{padding:10px 0}
+#workDialog .row,#detail .row{justify-content:flex-end;flex-wrap:wrap}
+#detailText,#rangeHint,#shiftInfo{overflow-wrap:anywhere}
+#shiftError,#titleError,.cut{color:#913718}
+.cut{font-size:22px;min-width:34px}
+button.band,button.card{min-height:0;text-align:left}
+button.band:hover{background:#235346;color:white}
+button.card{font-weight:inherit}
+#dateHint{font-size:14px}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -112,8 +135,13 @@ details.roster{margin-top:12px;background:#f1f5ee;padding:0 12px;border-radius:1
 <p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
-<dialog id="workDialog"><h2>Werk</h2><p id="shiftInfo"></p><p>Alleen dit werkblok vervalt. Je vaste werktijden blijven hetzelfde.</p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" onclick="skipShift()">Alleen deze dag verwijderen</button></div><p id="shiftError" role="alert"></p></dialog>
-<dialog id="detail"><p id="detailText"></p><button class="add" onclick="detail.close()">Sluiten</button></dialog><dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
+<dialog id="workDialog"><h2>Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
+<button onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
+<p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
+<dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
+<label id="repeatChoice">Wijzigen voor<select id="titleRange" onchange="updateRange()"><option value="one">Alleen deze keer</option><option value="all">Hele reeks</option></select></label>
+<small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Lokale titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
+<dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
 <label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <p><small>Alleen opgeslagen in deze browser op dit apparaat.</small></p><p id="warning" role="alert"></p>
 <div class="row"><button id="clearMeal" type="button" onclick="saveMeal(null)">Wissen</button><button type="button" onclick="menuDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
@@ -131,7 +159,7 @@ const reserved=new Set(['#afval','#verberg'])
 const namesKey='thuis.columns.v2'
 let extras=people.map(()=>[])
 const workDays=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag']
-const blankWork=()=>({days:Array(7).fill(null),skip:[]})
+const blankWork=()=>({days:Array(7).fill(null),changes:{}})
 let work=people.map(blankWork),workDraft=[],selectedShift
 const defaults=people.map(p=>p[0])
 const tagFor=name=>'#'+name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'')
@@ -165,39 +193,85 @@ try{
   extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  }
 }catch{}
+const workIcon=place=>'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(place==='office'?'M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5':'M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7')+'"/></svg>'
+const placeName=x=>x.place==='office'?'Kantoor':'Thuis'
+function shiftErrorText(parts){
+ let last=0
+ for(const [a,b] of parts||[]){
+  if(!a||!b||a<'06:00'||(b!=='00:00'&&b<=a))return 'Kies een begintijd vanaf 06.00 en een latere eindtijd. Gebruik 00.00 voor middernacht.'
+  if(minutes(a)<last)return 'Laat het tweede blok beginnen na afloop van het eerste blok.'
+  last=b==='00:00'?1440:minutes(b)
+ }
+ return ''
+}
 function readWork(value){
  const row=blankWork()
- if(Array.isArray(value?.days))row.days=row.days.map((_,i)=>{
-  const pair=value.days[i]
-  return Array.isArray(pair)&&pair.length===2&&pair.every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))?pair:null
- })
- if(Array.isArray(value?.skip))row.skip=value.skip.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d))
+ function clean(data){
+  if(!Array.isArray(data))return []
+  const parts=typeof data[0]==='string'?[data]:data
+  return parts.slice(0,2).filter(p=>Array.isArray(p)&&[p[0],p[1]].every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))).map(([a,b,place])=>[a,b,place==='office'?'office':'home'])
+ }
+ const validDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)
+ row.days=row.days.map((_,j)=>{const parts=clean(value?.days?.[j]);return parts.length?parts:null})
+ for(const [d,parts] of Object.entries(value?.changes||{}))if(validDate(d))row.changes[d]=clean(parts)
+ if(Array.isArray(value?.skip))for(const d of value.skip)if(validDate(d))row.changes[d]=[]
  return row
 }
+function segments(parts,name){
+ return parts.map(([a,b,place],k)=>{
+  const label=name+' blok '+(k+1)
+  return '<div class="segment"><div class="times">'+[a,b].map((t,j)=>'<label>'+(j?'Tot':'Van')+'<input type="time" aria-label="'+label+(j?' tot':' van')+'" value="'+t+'"></label>').join('')+'</div><div class="places">'+['home','office'].map(p=>'<button type="button" aria-pressed="'+(place===p)+'" onclick="pickPlace(this,\''+p+'\')">'+workIcon(p)+(p==='home'?'Thuis':'Kantoor')+'</button>').join('')+'</div>'+(parts.length===2?'<button type="button" class="cut" aria-label="Verwijder '+label+'" onclick="alterParts(this,'+k+')">×</button>':'')+'</div>'
+ }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Werkblok')+'</button>':'')
+}
+function getParts(box){
+ return [...box.querySelectorAll('.segment')].map(el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),el.querySelector('.places button').getAttribute('aria-pressed')==='true'?'home':'office'])
+}
+function pickPlace(button,place){
+ const box=button.closest('.parts')
+ const buttons=button.parentElement.querySelectorAll('button')
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String((k===0)===(place==='home'))))
+ syncParts(box)
+}
+function alterParts(button,index){
+ const box=button.closest('.parts'),parts=getParts(box)
+ if(index>=0)parts.splice(index,1)
+ else if(!parts.length)parts.push(['09:00','17:00','home'])
+ else{
+  const end=parts[0][1]
+  parts.push([end==='00:00'?'':end,end<'17:00'?'17:00':end<'21:00'?'21:00':'00:00',parts[0][2]==='home'?'office':'home'])
+ }
+ box.innerHTML=segments(parts,box.dataset.name)
+ syncParts(box)
+}
+function syncParts(box){
+ if(box===dateParts){shiftError.textContent='';return}
+ const {col,day}=box.dataset
+ workDraft[col].days[day]=box.hidden?null:getParts(box)
+ const count=workDraft[col].days.filter(Boolean).length
+ box.closest('details').querySelector('summary').textContent='Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')
+ namesError.textContent=''
+}
+function toggleDay(el){
+ const box=el.closest('.shiftLine').querySelector('.parts')
+ box.hidden=!el.checked
+ if(!box.hidden&&!box.innerHTML)box.innerHTML=segments([['09:00','17:00','home']],box.dataset.name)
+ syncParts(box)
+}
 function workFields(i){
- const plan=workDraft[i]
- const count=plan.days.filter(Boolean).length
+ const plan=workDraft[i],count=plan.days.filter(Boolean).length
  const lines=workDays.map((name,j)=>{
-  const pair=plan.days[j]
-  const [a,b]=pair||['09:00','17:00']
-  return '<div class="shiftLine" oninput="changeWork(this,'+i+','+j+')"><label><input type="checkbox" '+(pair?'checked':'')+'>'+name+'</label>'+[a,b].map((time,k)=>'<input type="time" aria-label="'+name+(k?' tot':' van')+'" value="'+time+'" '+(pair?'':'disabled')+'>').join('')+'</div>'
+  const parts=plan.days[j]
+  return '<div class="shiftLine"><label><input type="checkbox" '+(parts?'checked':'')+' onchange="toggleDay(this)">'+name+'</label><div class="parts" data-col="'+i+'" data-day="'+j+'" data-name="'+name+'" oninput="syncParts(this)" '+(parts?'':'hidden')+'>'+(parts?segments(parts,name):'')+'</div></div>'
  }).join('')
- return '<details class="roster"><summary>Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Vink je vaste werkdagen aan en kies de tijden van 06.00 tot middernacht. Tik in de agenda op Werk om één datum over te slaan.</small>'+lines+'<div class="exceptions">'+exceptions(i)+'</div></details>'
+ return '<details class="roster"><summary>Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Maximaal twee blokken per dag tussen 06.00 en middernacht. Tik op een werkblok in de agenda om alleen die datum te wijzigen.</small>'+lines+'<div class="exceptions">'+exceptions(i)+'</div><div class="dateChoice"><label>Losse datum<input type="date" value="'+key(isHome?0:offset)+'"></label><button type="button" class="border" onclick="editDate(this,'+i+')">Aanpassen</button></div></details>'
 }
 function exceptions(i){
- const days=workDraft[i].skip
- return days.length?'<small>Overgeslagen werkdagen</small>'+days.map((d,k)=>'<button type="button" class="undoDay" onclick="restoreShift(this,'+i+','+k+')">Herstel '+d.split('-').reverse().join('-')+'</button>').join(''):''
+ const days=Object.keys(workDraft[i].changes).sort()
+ return days.length?'<small>Afwijkende werkdagen · tik om het weekschema te herstellen</small>'+days.map(d=>'<button type="button" class="undoDay" onclick="restoreShift(this,'+i+',\''+d+'\')">Herstel '+d.split('-').reverse().join('-')+(workDraft[i].changes[d].length?'':' (vrij)')+'</button>').join(''):''
 }
-function restoreShift(btn,i,k){
- workDraft[i].skip.splice(k,1)
+function restoreShift(btn,i,d){
+ delete workDraft[i].changes[d]
  btn.parentElement.innerHTML=exceptions(i)
-}
-function changeWork(line,i,j){
- const [on,start,end]=line.querySelectorAll('input')
- start.disabled=end.disabled=!on.checked
- workDraft[i].days[j]=on.checked?[start.value,end.value]:null
- const count=workDraft[i].days.filter(Boolean).length
- line.parentElement.querySelector('summary').textContent='Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')
 }
 function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
 function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
@@ -250,9 +324,9 @@ namesForm.onsubmit=e=>{
  if(!tags.flat().every(validExtra)){namesError.textContent='Gebruik letters, cijfers, streepjes of underscores in een tag.';return}
  const plans=draft().map(r=>r[2])
  for(const [i,plan] of plans.entries()){
-  const bad=plan.days.findIndex(p=>p&&(!p[0]||!p[1]||p[0]<'06:00'||(p[1]!=='00:00'&&p[1]<=p[0])))
+  const bad=plan.days.findIndex(p=>shiftErrorText(p))
   if(bad!==-1){
-   namesError.textContent=names[i]+' · '+workDays[bad]+': kies een begintijd vanaf 06.00 en een latere eindtijd. Gebruik 00.00 voor middernacht.'
+   namesError.textContent=names[i]+' · '+workDays[bad]+' · '+shiftErrorText(plan.days[bad])
    columnRows.querySelectorAll('details')[i].open=true
    return
   }
@@ -392,24 +466,74 @@ function connectGoogle(){
 }
 const midnight=n=>{const d=date(n);d.setHours(0,0,0,0);return d}
 const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
+let editingEvent=null
+function titleKey(){return 'thuis.titles.v1.'+encodeURIComponent(config?.calendar||'primary')}
+function titleMap(){
+ try{return JSON.parse(localStorage.getItem(titleKey())||'{}')||{}}catch{return {}}
+}
+function displayTitle(x,map){
+ const entry=map['id:'+(x.series||x.id)]
+ return entry?.single?.['id:'+x.id]||entry?.all||x.original
+}
+function editEvent(index){
+ const x=items[index]
+ if(!x)return
+ editingEvent=x
+ detailText.textContent=x.original||x.t
+ eventTime.textContent=x.date.split('-').reverse().join('-')+' · '+(x.allDay?'Hele dag':x.a+' – '+x.b)
+ titleControls.hidden=!x.id
+ localTitle.value=x.t
+ repeatChoice.hidden=!x.series
+ titleRange.value='one'
+ titleError.textContent=''
+ updateRange()
+ detail.showModal()
+}
+function updateRange(){
+ rangeHint.textContent=titleRange.value==='all'?'Dit vervangt ook losse titels voor deze reeks. Herstellen wist alle lokale titels van de reeks.':'Alleen in deze browser. Google Agenda blijft ongewijzigd.'
+}
+function saveTitle(reset){
+ const x=editingEvent
+ if(!x?.id)return
+ const value=localTitle.value.trim()
+ if(!reset&&!value){titleError.textContent='Vul een titel in of herstel de oorspronkelijke titel.';return}
+ const map=titleMap(),id='id:'+(x.series||x.id),single='id:'+x.id
+ if(x.series&&titleRange.value==='all'){
+  if(reset)delete map[id]
+  else map[id]={all:value}
+ }else{
+  const entry=map[id]||={}
+  entry.single||={}
+  if(reset)delete entry.single[single]
+  else entry.single[single]=value
+  if(!Object.keys(entry.single).length&&!entry.all)delete map[id]
+ }
+ try{localStorage.setItem(titleKey(),JSON.stringify(map))}
+ catch{titleError.textContent='Opslaan is niet gelukt.';return}
+ for(const item of items)if(item.id)item.t=displayTitle(item,map)
+ detail.close();redraw()
+}
+detail.onclose=()=>{editingEvent=null;localTitle.value='';detailText.textContent='';eventTime.textContent=''}
 function calendarRows(events,first){
+ const titles=titleMap()
  const rows=[]
  for(const event of events){
   if(event.status==='cancelled'||!event.start||!event.end)continue
   const allDay=!!event.start.date
   const start=new Date(event.start.dateTime),end=new Date(event.end.dateTime)
-  const t=event.summary||'Zonder titel'
+  const meta={id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
+  const t=displayTitle(meta,titles)
   const notes=(event.description||'').replace(/<[^>]*>|&nbsp;/gi,' ')
   if(hiddenEvent(notes))continue
   for(let n=first;n<first+7;n++){
    const day=key(n)
    if(allDay){
-    if(event.start.date<=day&&day<event.end.date)rows.push({date:day,t,notes,allDay:true})
+    if(event.start.date<=day&&day<event.end.date)rows.push({...meta,date:day,t,notes,allDay:true})
    }else{
     const lo=midnight(n),hi=midnight(n+1)
     if(!(start<hi&&end>lo))continue
     const a=start<lo?'00:00':hhmm(start),b=end>=hi?'00:00':hhmm(end)
-    rows.push({date:day,t,notes,a,b,early:b!=='00:00'&&b<='06:00'})
+    rows.push({...meta,date:day,t,notes,a,b,early:b!=='00:00'&&b<='06:00'})
    }
   }
  }
@@ -431,7 +555,7 @@ function syncCalendar(force=false){
  googleStatus('Agenda ophalen…')
  async function retrieve(){
   const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(config.calendar||'primary')+'/events')
-  url.search=new URLSearchParams({timeMin:midnight(first).toISOString(),timeMax:midnight(first+7).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',fields:'nextPageToken,items(status,summary,description,start,end)'})
+  url.search=new URLSearchParams({timeMin:midnight(first).toISOString(),timeMax:midnight(first+7).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',fields:'nextPageToken,items(id,recurringEventId,status,summary,description,start,end)'})
   const events=[]
   do{
    const response=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)})
@@ -457,30 +581,47 @@ function syncCalendar(force=false){
 }
 function resumeSync(){if(!document.hidden){if(token&&Date.now()>=until)expireAccess();else syncCalendar(true)}}
 
-function workItems(n,i){
- const d=key(n),weekday=(date(n).getDay()+6)%7
- return people.flatMap(([name],col)=>{
-  const plan=work[col],pair=plan?.days[weekday]
-  if(!pair||plan.skip.includes(d)||(i!=null&&i!==col))return []
-  return [{date:d,a:pair[0],b:pair[1],t:i==null?'Werk · '+name:'Werk',col}]
- })
+function partsFor(plan,d){
+ return plan?.changes?.[d]??plan?.days[(new Date(d+'T12:00').getDay()+6)%7]??[]
 }
-function openShift(n,i){
- const x=workItems(n,i)[0]
- if(!x)return
- selectedShift=x
- shiftInfo.textContent=people[i][0]+' · '+fmt(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+x.a+' – '+x.b
+function workItems(n,i){
+ const d=key(n)
+ return people.flatMap(([name],col)=>i!=null&&i!==col?[]:partsFor(work[col],d).map(([a,b,place])=>({date:d,a,b,place,t:i==null?'Werk · '+name:'Werk',col})))
+}
+function editDate(button,i){
+ const field=button.parentElement.querySelector('input')
+ if(!field.value){field.focus();return}
+ showShift(field.value,i,true)
+}
+function openShift(n,i){showShift(key(n),i,false)}
+function showShift(d,col,draftMode){
+ selectedShift={date:d,col,draftMode}
+ const plan=(draftMode?workDraft:work)[col]
+ const label=draftMode?inputs()[col].value:people[col][0]
+ shiftInfo.textContent=label+' · '+new Date(d+'T12:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+ dateParts.innerHTML=segments(partsFor(plan,d),'Werk')
+ resetDay.hidden=!Object.hasOwn(plan.changes,d)
+ saveDay.textContent=draftMode?'Toepassen':'Opslaan'
+ dateHint.textContent=draftMode?'Alleen voor deze datum. Sla daarna de instellingen op.':'Alleen voor deze datum. Je vaste weekschema blijft hetzelfde.'
  shiftError.textContent=''
  workDialog.showModal()
 }
-function skipShift(){
- const {col,date:day}=selectedShift
- const plans=work.map(readWork)
- plans[col].skip.push(day)
+function saveShift(mode){
+ const {date:d,col,draftMode}=selectedShift
+ const plans=draftMode?workDraft:work.map(readWork)
+ const parts=mode==='save'?getParts(dateParts):[]
+ const error=shiftErrorText(parts)
+ if(error){shiftError.textContent=error;return}
+ if(mode==='reset')delete plans[col].changes[d]
+ else plans[col].changes[d]=parts
+ if(draftMode){
+  columnRows.querySelectorAll('.exceptions')[col].innerHTML=exceptions(col)
+  workDialog.close();return
+ }
  try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),extras,work:plans}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  work=plans
- workDialog.close();redraw();notice('Werkblok voor deze dag verwijderd')
+ workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':'Werkdag aangepast')
 }
 function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand(x)&&group(x).length&&(i==null||group(x).includes(i))).concat(workItems(n,i)).sort((a,b)=>a.a.localeCompare(b.a))}
 let menuDay=0
@@ -520,8 +661,9 @@ function meal(n,compact=false){
  return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;width:100%" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:18)+'px">'+title+'</strong></button></div>'
 }
 function cards(n,i,compact=false){return list(n,i).map(x=>{
- const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?esc(x.t):'<strong>'+esc(x.t)+'</strong>')
- return x.col==null?'<article class="card">'+body+'</article>':'<button class="card workItem" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
+ const title=(x.col==null?'':workIcon(x.place))+esc(x.t)
+ const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
+ return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
@@ -541,7 +683,7 @@ function bands(n,compact=false,overviewMode=false){
   let row=0
   while((rows[row]||0n)&mask)row++
   rows[row]=(rows[row]||0n)|mask
-  return '<div class="band '+(isWaste(x)?'waste':solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+(isWaste(x)?binIcon:dayIcon)+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</div>'
+  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(isWaste(x)?'waste':solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+(isWaste(x)?binIcon:dayIcon)+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
  }).join('')
 }
 function trio(n,compact){
@@ -561,9 +703,9 @@ function track(n,i){
   cluster.width=ends.length;event.col=col;event.cluster=cluster
  }
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
-  const label=esc(x.a+' – '+x.b+' · '+x.t).replaceAll('"','&quot;')
-  const click=x.col==null?'detailText.textContent=this.title;detail.showModal()':'openShift('+n+','+i+')'
-  return '<button class="block'+(x.col==null?'':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+  const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null?'':' · '+placeName(x))).replaceAll('"','&quot;')
+  const click=x.col==null?'editEvent('+items.indexOf(x)+')':'openShift('+n+','+i+')'
+  return '<button class="block'+(x.col==null?'':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
 }
 function timeline(n,headers){
@@ -694,4 +836,5 @@ try{
 if(view?.isHome)home()
 else showDay(Number.isInteger(view?.offset)?view.offset:0,view?.week===true)
 </script></html>
+
 
