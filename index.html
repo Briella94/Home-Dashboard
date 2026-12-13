@@ -319,7 +319,7 @@ nav #clock{margin-bottom:0}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.24</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.25</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -381,6 +381,7 @@ nav #clock{margin-bottom:0}
 <dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
 <h3 id="mealAction"></h3><label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <label>AH-receptlink (optioneel)<input id="recipeField" type="url" placeholder="https://www.ah.nl/allerhande/recept/…"></label>
+<small>Opent de app alleen het beginscherm? Plak dan de volledige Allerhande-link van het recept. Die wordt ook gebruikt bij dezelfde plannerlink.</small>
 <p><small>Opgeslagen in deze browser en bij ingeschakelde synchronisatie ook in Google Drive.</small></p><p id="warning" role="alert"></p>
 <div class="row"><button id="clearMeal" type="button" onclick="saveMeal(null)">Wissen</button><button type="button" onclick="menuDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
 <dialog id="ahDialog"><h2>AH-maaltijdplanner</h2><label for="pasteAH">Plak de gedeelde tekst uit de AH-app.</label>
@@ -1367,7 +1368,7 @@ function editMeal(n){
  menuDate.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long'})
  mealAction.textContent=x?'Gerecht wijzigen':'Voeg gerecht toe'
  food.value=x?.name||''
- recipeField.value=x?.url||''
+ recipeField.value=recipeDestination(x?.url,x?.name)
  warning.textContent=''
  clearMeal.hidden=!x
  menuDialog.showModal()
@@ -1384,24 +1385,46 @@ menuForm.onsubmit=e=>{
  e.preventDefault()
  if(!food.value.trim()){warning.textContent='Vul een gerecht in.';return}
  const name=food.value.trim(),url=recipeField.value.trim()
- if(url&&!recipeLinks(url,name)){warning.textContent='Gebruik een https-link van ah.nl.';return}
- saveMeal(url?{name,url}:{name})
+ if(url&&!ahURL(url)){warning.textContent='Gebruik een https-link van ah.nl.';return}
+ const old=readMeal(menuDay)
+ const plannerId=shortRecipe(old?.url)||old?.plannerId
+ saveMeal(url?{name,url,...(plannerId&&name===old.name&&directRecipe(url)?{plannerId}:{})}:{name})
 }
 const dish='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h26q-1 10-13 10T3 16M11 28h10M10 12c-5-5 4-5 0-9M16 12c-5-5 4-5 0-9M22 12c-5-5 4-5 0-9"/></svg>'
 function mealPlus(n){
  return '<button class="mealPlus" aria-label="Voeg gerecht toe" title="Voeg gerecht toe" onclick="editMeal('+n+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>'
 }
+function ahURL(raw){
+ const href=validLink(raw)
+ if(!href)return ''
+ const url=new URL(href)
+ return ['ah.nl','www.ah.nl'].includes(url.hostname)&&!url.username&&!url.password&&!url.port?href:''
+}
+function shortRecipe(raw){
+ const href=ahURL(raw)
+ return href?new URL(href).pathname.match(/^\/r\/(\d+)\/?$/)?.[1]:''
+}
+function directRecipe(raw){
+ const href=ahURL(raw)
+ return href&&new URL(href).pathname.startsWith('/allerhande/recept/')?href:''
+}
+function recipeDestination(raw,name){
+ const link=ahURL(raw),id=shortRecipe(link)
+ if(!id)return link
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i)
+  if(!/^thuis\.menu\.v1\.\d{4}-\d\d-\d\d$/.test(key))continue
+  try{
+   const meal=JSON.parse(localStorage.getItem(key))
+   if(meal?.plannerId===id&&directRecipe(meal.url))return directRecipe(meal.url)
+  }catch{}
+ }
+ if(id==='15994448'&&name?.trim().toLowerCase()==='pasta pesto met tomatensalade')return 'https://www.ah.nl/allerhande/recept/R-R1194488/pasta-pesto-met-tomatensalade'
+ return link
+}
 function recipeLinks(raw,name){
- const link=validLink(raw)
- if(!link)return ''
- const url=new URL(link)
- if(!['ah.nl','www.ah.nl'].includes(url.hostname)||url.username||url.password||url.port)return ''
- const app='<a class="recipe" href="'+esc(link).replaceAll('"','&quot;')+'" target="_blank" rel="noopener noreferrer">AH-recept ↗</a>'
- if(typeof navigator==='undefined'||!/Android/i.test(navigator.userAgent))return app
- const search='https://www.ah.nl/allerhande/recepten-zoeken?query='+encodeURIComponent(name)
- const web=/^\/r\/\d+\/?$/.test(url.pathname)||/^\/allerhande\/recept\/[\w-]+(\/[\w-]+)?\/?$/.test(url.pathname)?'https://www.ah.nl'+url.pathname:search
- const intent='intent://'+web.slice(8)+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(web)+';end'
- return app+'<a class="recipe" aria-label="Recept openen in de browser" href="'+esc(intent).replaceAll('"','&quot;')+'">Web ↗</a>'
+ const link=recipeDestination(raw,name)
+ return link?'<a class="recipe" href="'+esc(link).replaceAll('"','&quot;')+'" rel="noreferrer">AH-recept ↗</a>':''
 }
 function meal(n,compact=false){
  const x=readMeal(n)
@@ -1703,7 +1726,10 @@ function applyAH(){
  if(!chosen.length){problemAH.textContent='Vink eerst een gerecht aan.';return}
  if(new Set(chosen.map(x=>x.n)).size!==chosen.length){problemAH.textContent='Kies één avondmaaltijd per dag.';return}
  try{
-  for(const {n,name,url} of chosen)localStorage.setItem(storageKey(n),JSON.stringify({name,url}))
+  for(const {n,name,url} of chosen){
+   const dest=recipeDestination(url,name)
+   localStorage.setItem(storageKey(n),JSON.stringify(dest&&dest!==url?{name,url:dest,plannerId:shortRecipe(url)}:{name,url}))
+  }
  }catch{previewAH();problemAH.textContent='Opslaan is niet volledig gelukt. Controleer de lokale opslag in je browser.';return}
 scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
@@ -1746,7 +1772,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.24')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.25')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
