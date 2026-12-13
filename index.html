@@ -225,7 +225,7 @@ button.card{font-weight:inherit}
 <dialog id="workDialog"><h2 id="shiftTitle">Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
 <button id="skipDay" onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
 <p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
-<dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
+<dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><p id="titleSource"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
 <label id="repeatChoice">Wijzigen voor<select id="titleRange" onchange="updateRange()"><option value="one">Alleen deze keer</option><option value="all">Hele reeks</option></select></label>
 <small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Handmatige titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
 <dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
@@ -788,8 +788,9 @@ function dashboardDescription(raw){
  const notes=(raw||'').replace(/<\s*(?:br\b|\/?(?:div|p|li|h[1-6])\b)[^>]*>/gi,'\n')
   .replace(/<\/?[a-z][^>]*>/gi,'').replace(/&nbsp;|\u00a0/gi,' ')
   .replace(/&(amp|quot|apos|lt|gt|#39);/gi,(_,code)=>({amp:'&',quot:'"',apos:"'",lt:'<',gt:'>','#39':"'"})[code.toLowerCase()])
+  .replace(/[\u200b\u200e\u200f\u2060\ufeff]/g,'')
  let taggedTitle=''
- const clean=notes.replace(/(^|[ \t])#titel[ \t]*:([^\r\n]*)/gim,(_,space,rest)=>{
+ const clean=notes.replace(/(^|[\s,;])#titel[^\S\r\n]*[:：]([^\r\n]*)/gim,(_,space,rest)=>{
   const boundary=rest.search(/(?:^|\s)#[\p{L}_]/u)
   const title=(boundary<0?rest:rest.slice(0,boundary)).trim()
   if(title&&!taggedTitle)taggedTitle=title
@@ -797,15 +798,21 @@ function dashboardDescription(raw){
  })
  return {notes:clean,taggedTitle,hidden:hiddenEvent(notes)}
 }
-function displayTitle(x,map){
+function manualTitle(x,map){
  const entry=map['id:'+(x.series||x.id)]
- return entry?.single?.['id:'+x.id]||entry?.all||x.taggedTitle||x.original
+ return entry?.single?.['id:'+x.id]||entry?.all
+}
+function displayTitle(x,map){
+ return manualTitle(x,map)||x.taggedTitle||x.original
 }
 function editEvent(index){
  const x=items[index]
  if(!x)return
  editingEvent=x
  detailText.textContent=(x.original||x.t)+(labels.get(x.category)?.name?' · '+labels.get(x.category).name:'')
+ const entry=titleMap()['id:'+(x.series||x.id)]
+ const source=entry?.single?.['id:'+x.id]?'Handmatige titel voor deze afspraak':entry?.all?'Handmatige titel voor de hele reeks':''
+ titleSource.textContent=!x.id?'':(x.taggedTitle?'Tag gevonden · '+x.taggedTitle:'Geen #titel: gevonden in de ontvangen beschrijving.')+(source?' · '+source+' heeft voorrang.':'')
  eventTime.textContent=x.date.split('-').reverse().join('-')+' · '+(x.allDay?'Hele dag':x.a+' – '+x.b)
  titleControls.hidden=!x.id
  localTitle.value=x.t
@@ -839,7 +846,7 @@ function saveTitle(reset){
 scheduleCloud(); for(const item of items)if(item.id)item.t=displayTitle(item,map)
  detail.close();redraw()
 }
-detail.onclose=()=>{editingEvent=null;localTitle.value='';detailText.textContent='';eventTime.textContent=''}
+detail.onclose=()=>{editingEvent=null;titleSource.textContent='';localTitle.value='';detailText.textContent='';eventTime.textContent=''}
 function calendarRows(events,first){
  const titles=titleMap()
  const rows=[]
