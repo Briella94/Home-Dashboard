@@ -38,15 +38,15 @@ header{flex-wrap:wrap}
 #board.timeline:has(.highlights):has(.day-bands){grid-template-rows:auto auto auto minmax(335px,1fr)}
 .highlights{display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
 .timeline .highlights{margin-left:54px}
-.highlights button{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;gap:9px;padding:5px 12px;font-size:16px;font-weight:650;line-height:1.15;overflow-wrap:anywhere;border-radius:13px}
+.highlights button{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;min-height:32px;gap:6px;padding:3px 10px;font-size:16px;font-weight:650;line-height:1.15;overflow-wrap:anywhere;border-radius:13px}
 .highlights .collection{background:#e1efd5;color:#244b32}
 .highlights .wedding{background:#ffefc9;color:#795013}
 .highlights .birthday{background:#f8e4ee;color:#692d56}
-.highlights svg{stroke-width:2.1;width:34px;height:34px;flex:none}
+.highlights svg{stroke-width:2.35;width:22px;height:22px;flex:none}
 .srKind{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .week .highlights{gap:4px}
-.week .highlights button{min-height:26px;font-size:12px;padding:2px 6px;gap:5px;flex-basis:110px}
-.week .highlights svg{width:22px;height:22px}
+.week .highlights button{min-height:22px;font-size:12px;padding:2px 6px;gap:5px;flex-basis:110px}
+.week .highlights svg{width:17px;height:17px}
 .home .highlights{margin-bottom:8px}
 #message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:14px;background:#183f37;color:white;padding:12px 18px;z-index:5}#message:empty{display:none}
 #namesDialog input{margin-bottom:3px}#namesDialog output{display:block;color:#286454;font-weight:650;margin-bottom:14px}#namesError{color:#953d1a}.person h2{overflow-wrap:anywhere;min-width:0}.person .person button{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0;font:inherit}.person button:hover{background:transparent;text-decoration:underline}nav button{max-width:100%;padding-inline:3px}
@@ -60,8 +60,9 @@ nav{overflow-y:auto}nav button{font-size:11px}.person h2 button{min-height:32px}
 #dashboard header h1{font-size:clamp(18px,2vw,29px);margin:0}
 #dashboard header .row{gap:4px}#dashboard header button{font-size:14px;padding:7px 10px}
 #dashboard:has(.grid) .scroll{flex:1;min-height:0;overflow:auto;padding:0}
-#dinner .meal{padding:2px 14px;min-height:44px;margin:0 0 7px}
-#dinner .meal svg{width:26px;height:26px}
+#dinner .meal{padding:0 10px;min-height:32px;margin:0 0 5px;gap:6px}
+#dinner .meal .editMeal,#dinner .meal a.recipe{min-height:32px;padding:3px 6px}
+#dinner .meal svg{width:22px;height:22px}
 #board.timeline{height:100%;min-width:calc(52px + var(--count) * 172px);grid-template-columns:46px repeat(var(--count),minmax(0,1fr));grid-template-rows:auto minmax(335px,1fr);padding-bottom:10px;gap:8px;--space:8px}
 #board.timeline:has(.day-bands){grid-template-rows:auto auto minmax(335px,1fr)}
 .timeline .day-bands{grid-column:2/-1;gap:3px 8px}
@@ -85,7 +86,7 @@ nav{overflow-y:auto}nav button{font-size:11px}.person h2 button{min-height:32px}
 .week .band svg{width:13px;height:13px}
 #board.week .meal{padding:3px 7px}
 #board.week .meal strong{font-size:12px!important}
-@media(max-height:700px){#dashboard header small{display:none}#dinner .meal .editMeal{min-height:34px}.timeline .band{padding:2px 6px;font-size:12px}.block time{font-size:10px}}
+@media(max-height:700px){#dashboard header small{display:none}.timeline .band{padding:2px 6px;font-size:12px}.block time{font-size:10px}}
 @media(max-width:680px){#dashboard:has(.grid){height:calc(100dvh - 64px);padding:6px}nav{gap:3px}#dashboard header button{font-size:12px;padding:5px}}
 #googlePanel{max-width:620px;padding:20px 24px;background:#e4efe6;border-radius:20px;margin-top:16px}
 #googlePanel input{display:block;width:100%;margin:4px 0 12px;border:1px solid #b7ccc2;border-radius:9px;padding:10px;font:inherit;color:inherit}
@@ -214,7 +215,7 @@ button.card{font-weight:inherit}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.6</small><div id="googlePanel"><h2>Google Agenda</h2>
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.7</small><div id="googlePanel"><h2>Google Agenda</h2>
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -1380,7 +1381,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.6')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.7')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
