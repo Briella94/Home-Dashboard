@@ -250,16 +250,16 @@ button.card{font-weight:inherit}
 #namesForm #sameRide{width:20px;height:20px;accent-color:#245948;margin:0}
 #namesForm #commonLabel{flex:0}
 #namesForm:not(:has(#sameRide:checked)) #commonLabel,#columnRows .columnEntry:not(:has(.isChild:checked)) .careSwatch{display:none}
-#namesForm:has(#sameRide:checked) .rideColor{pointer-events:none;opacity:1}
-#namesForm:has(#sameRide:checked) .rideColor::-webkit-color-swatch{background:transparent!important;border:0}
-#namesForm .activityPalette select{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #becfc8;padding:8px;border-radius:8px;margin-top:6px;min-width:110px}
+#namesForm:has(#sameRide:checked) .rideSwatch,#namesForm:not(:has(#sameRide:checked)) #commonPattern{display:none}
+#namesForm .commonTravel{flex-wrap:wrap}
+#namesForm #commonPattern,#namesForm .activityPalette select{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #becfc8;padding:8px;border-radius:8px;margin-top:6px;min-width:110px}
 .careSample{display:block;width:56px;height:40px;margin-top:6px;margin-bottom:3px;background:#e8e1f7;border-radius:10px}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.13</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.14</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -271,7 +271,7 @@ button.card{font-weight:inherit}
 <form id="namesForm">
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
-<div class="commonTravel"><label><input id="sameRide" type="checkbox"> Eén kleur voor alle ritten</label><label id="commonLabel">Onderweg<input type="color" id="commonRide" value="#d6eafc"></label></div>
+<div class="commonTravel"><label><input id="sameRide" type="checkbox"> Eén kleur en patroon voor alle ritten</label><label id="commonLabel">Onderweg<input type="color" id="commonRide" value="#d6eafc"></label><select id="commonPattern" aria-label="Patroon voor alle ritten"><option value="plain">Effen</option><option value="stripe">Strepen</option><option value="dot">Stippen</option><option value="grid">Ruitjes</option></select></div>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
 <div class="settingsSave"><p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></div></form>
@@ -335,7 +335,9 @@ const patternKeys=['profile','work','ride','care']
 function cleanPatterns(values){
  return patternKeys.map((_,j)=>Object.hasOwn(patterns,values?.[j])?values[j]:'plain')
 }
-let profilePatterns=people.map(()=>cleanPatterns()),sharedRide=null
+let profilePatterns=people.map(()=>cleanPatterns()),sharedRide=null,sharedPattern='plain'
+const safePattern=v=>Object.hasOwn(patterns,v)?v:'plain'
+const patternDraft=()=>sameRide.checked?safePattern(commonPattern.value):sharedPattern
 const rideSetting=v=>/^#[a-f0-9]{6}$/i.test(v)?v:null
 function sharedDraft(){return sameRide.checked?rideSetting(commonRide.value):null}
 function patternMenu(key,name,picked){
@@ -390,6 +392,7 @@ try{
  if(!nameError(names)){
   useNames(names)
   sharedRide=rideSetting(saved?.sharedRide)
+  sharedPattern=safePattern(saved?.sharedPattern)
   profilePatterns=names.map((_,i)=>cleanPatterns(saved?.profilePatterns?.[i]))
   activityColors=names.map((_,i)=>activityPair(saved?.activityColors?.[i]))
   profileColors=names.map((_,i)=>/^#[0-9a-f]{6}$/i.test(saved?.colors?.[i])?saved.colors[i]:null)
@@ -607,7 +610,7 @@ function draft(){
  return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1],draftActivities(i),cleanPatterns(patternKeys.map(k=>columnRows.querySelectorAll('.'+k+'Pattern')[i]?.value))])
 }
 function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1],activityPair(activityColors[i]),cleanPatterns(profilePatterns[i])])}
-function dirty(){return sharedDraft()!==sharedRide||JSON.stringify(draft())!==JSON.stringify(currentRows())}
+function dirty(){return sharedDraft()!==sharedRide||patternDraft()!==sharedPattern||JSON.stringify(draft())!==JSON.stringify(currentRows())}
 function fillRows(rows){
  careDraft=rows.map(r=>readCarePlan(r[4]))
  workDraft=rows.map(r=>readWork(r[2]))
@@ -634,6 +637,7 @@ function editNames(i=0){
  if(!namesDialog.hidden)return
  namesDialog.hidden=false;dashboard.hidden=true;settingsTab.className='on'
  refreshButton.disabled=true;agenda.className='';overview.className=''
+ commonPattern.value=sharedPattern
  sameRide.checked=!!sharedRide
  commonRide.value=sharedRide||activityPair(activityColors[0])[1]
  fillRows(currentRows())
@@ -643,11 +647,6 @@ function editNames(i=0){
 namesForm.oninput=()=>{
  namesError.textContent=''
  const outputs=columnRows.querySelectorAll('output')
- columnRows.querySelectorAll('.rideColor').forEach(el=>{
-  el.disabled=!!sameRide.checked
-  el.style.backgroundColor=sameRide.checked?commonRide.value:''
-  el.title=sameRide.checked?'Gedeelde kleur bovenaan wijzigen':''
- })
  columnRows.querySelectorAll('.profileBox').forEach((box,i)=>{
   box.querySelector('.profileCaption').textContent=box.querySelector('.colName').value.trim()||'Profiel '+(i+1)
   box.querySelector('.profileType').textContent=box.querySelector('.isChild').checked?'Kind · Opvang':'Volwassene · Werk'
@@ -677,10 +676,11 @@ namesForm.onsubmit=e=>{
    return
   }
  }
- try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),sharedRide:sharedDraft(),profilePatterns:profiles.map(r=>r[7]),activityColors:profiles.map(r=>r[6]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),sharedRide:sharedDraft(),sharedPattern:patternDraft(),profilePatterns:profiles.map(r=>r[7]),activityColors:profiles.map(r=>r[6]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
  useNames(names)
 sharedRide=sharedDraft()
+ sharedPattern=patternDraft()
  profilePatterns=profiles.map(r=>r[7])
  activityColors=profiles.map(r=>r[6])
  scheduleCloud(); profileColors=profiles.map(r=>r[5])
@@ -789,7 +789,7 @@ function eventPaint(x,i){
  if(x.col!=null||taggedRide(x)){
   const col=x.col??i??group(x)[0]
   const [office,ride]=activityPair(activityColors[col])
-  return x.place==='car'||x.col==null?paint(sharedRide||ride,profilePatterns[col]?.[2]):paint(office,profilePatterns[col]?.[1])
+  return x.place==='car'||x.col==null?paint(sharedRide||ride,sharedRide?sharedPattern:profilePatterns[col]?.[2]):paint(office,profilePatterns[col]?.[1])
  }
  const cat=labels.get(x.category)
  if(cat)return paint(cat.color,cat.pattern)
@@ -1188,7 +1188,7 @@ function saveShift(mode){
  if(error){shiftError.textContent=error;return}
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
- try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,profilePatterns,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  if(care)daycare=plans;else work=plans
 scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?'Opvang aangepast':'Werkdag aangepast')
@@ -1547,7 +1547,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.13')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.14')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -1579,7 +1579,7 @@ function localData(){
   const k=localStorage.key(i)
   if(sharedKey(k))data[k]=localStorage.getItem(k)
  }
- if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,profilePatterns,extras,work,daycare,childProfiles})
+ if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work,daycare,childProfiles})
  return data
 }
 function checkData(d){
@@ -1612,6 +1612,7 @@ function installData(d){
  config.calendar=d.calendar;config.categories=d.categories
  useNames(p.names)
  sharedRide=rideSetting(p.sharedRide)
+ sharedPattern=safePattern(p.sharedPattern)
  profilePatterns=p.names.map((_,i)=>cleanPatterns(p.profilePatterns?.[i]))
  activityColors=p.names.map((_,i)=>activityPair(p.activityColors?.[i]))
  profileColors=p.names.map((_,i)=>hexColor(p.colors?.[i])?p.colors[i]:null)
