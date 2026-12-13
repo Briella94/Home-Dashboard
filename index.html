@@ -1152,7 +1152,7 @@ function highlights(n,compact=false,holidays=false){
  const rows=items.filter(x=>x.date===day&&!!x.holiday===holidays&&featured(x)&&!hiddenEvent(x.notes))
  if(!rows.length)return ''
  return '<div class="'+(holidays?'holidayBadges':'highlights')+'">'+rows.map(x=>{
-  const icons=(x.holiday?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14"/></svg>':'')+(isWaste(x)?binIcon:'')+(isBirthday(x)?balloons:'')+(isWedding(x)?rings:'')
+  const icons=(x.holiday&&compact?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14"/></svg>':'')+(isWaste(x)?binIcon:'')+(isBirthday(x)?balloons:'')+(isWedding(x)?rings:'')
   const kind=(x.holiday?'Feestdag ':'')+(isWaste(x)?'Afval ':'')+(isBirthday(x)?'Verjaardag ':'')+(isWedding(x)?'Trouwdag ':'')
   if(holidays)return '<button type="button" class="holidayBadge" style="'+highlightPaint(x,compact)+'" title="'+esc(x.t).replaceAll('"','&quot;')+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">Feestdag </span>'+esc(x.t)+'</span></button>'
   return '<button class="'+(isWedding(x)?'wedding':isBirthday(x)?'birthday':'collection')+'" style="'+highlightPaint(x,compact)+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+caption(x,anniversaryTitle(x))+bandTime(x)+'</span></button>'
