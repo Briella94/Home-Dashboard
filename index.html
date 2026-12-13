@@ -37,8 +37,8 @@ header{flex-wrap:wrap}
 #ahDialog{width:min(590px,96vw)}#pasteAH{font:inherit;width:100%;margin:12px 0;padding:12px;border-radius:12px;border:1px solid #bdcfc5}
 .choice{display:flex;align-items:center;gap:12px;padding:14px;background:#eff5eb;border-radius:12px;margin:6px 0;overflow-wrap:anywhere}
 .choice input{width:22px;height:22px;accent-color:#225547;flex:none;margin:0}.choice a{color:#196455}#problemAH{white-space:pre-line;color:#943e18;overflow-wrap:anywhere}button:disabled{opacity:.5}
-#board.timeline:has(.highlights){grid-template-rows:auto auto minmax(var(--timeline-min,335px),1fr)}
-#board.timeline:has(.highlights):has(.day-bands){grid-template-rows:auto auto auto minmax(var(--timeline-min,335px),1fr)}
+:is(#board,.swipePreview).timeline:has(.highlights){grid-template-rows:auto auto minmax(var(--timeline-min,335px),1fr)}
+:is(#board,.swipePreview).timeline:has(.highlights):has(.day-bands){grid-template-rows:auto auto auto minmax(var(--timeline-min,335px),1fr)}
 .highlights{display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
 .timeline .highlights{margin-left:54px}
 .highlights button{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;min-height:32px;gap:6px;padding:3px 10px;font-size:16px;font-weight:650;line-height:1.15;overflow-wrap:anywhere;border-radius:13px}
@@ -66,12 +66,12 @@ nav{overflow-y:auto}nav button{font-size:11px}.person h2 button{min-height:32px}
 :is(#dinner,.dailyMeal) .meal{padding:0 10px;min-height:32px;margin:0 0 5px;gap:6px}
 :is(#dinner,.dailyMeal) .meal .editMeal,:is(#dinner,.dailyMeal) .meal a.recipe{min-height:32px;padding:3px 6px}
 :is(#dinner,.dailyMeal) .meal svg{width:22px;height:22px}
-#board.timeline{height:100%;min-width:calc(52px + var(--count) * 172px);grid-template-columns:46px repeat(var(--count),minmax(0,1fr));grid-template-rows:auto minmax(var(--timeline-min,335px),1fr);padding-bottom:10px;gap:8px;--space:8px}
-#board.timeline:has(.day-bands){grid-template-rows:auto auto minmax(var(--timeline-min,335px),1fr)}
+:is(#board,.swipePreview).timeline{height:100%;min-width:calc(52px + var(--count) * 172px);grid-template-columns:46px repeat(var(--count),minmax(0,1fr));grid-template-rows:auto minmax(var(--timeline-min,335px),1fr);padding-bottom:10px;gap:8px;--space:8px}
+:is(#board,.swipePreview).timeline:has(.day-bands){grid-template-rows:auto auto minmax(var(--timeline-min,335px),1fr)}
 .timeline .day-bands{grid-column:2/-1;gap:3px 8px}
 .timeline .band{padding:4px 10px;font-size:14px}
-#board .person{padding:4px 10px;border-radius:12px}
-#board .person h2{justify-content:center;font-size:17px}
+:is(#board,.swipePreview) .person{padding:4px 10px;border-radius:12px}
+:is(#board,.swipePreview) .person h2{justify-content:center;font-size:17px}
 
 
 .hours,.track{position:relative}
@@ -80,15 +80,15 @@ nav{overflow-y:auto}nav button{font-size:11px}.person h2 button{min-height:32px}
 .track:after,.awayHours:after{display:var(--now-display,none);content:'';position:absolute;pointer-events:none;top:var(--now);left:0;right:0;height:2px;background:#d75d46}
 .block{position:absolute;display:flex;align-items:center;text-align:left;gap:4px;justify-content:space-between;overflow:hidden;padding:0 6px;border-radius:6px;min-height:0;background:var(--bg);border-left:4px solid var(--accent);box-shadow:inset 0 -1px #fff;font-size:clamp(11px,1.7vh,16px);line-height:1}
 .block:hover{background:var(--accent)}.block span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.block time{white-space:nowrap;font-size:11px}
-#board.week{min-height:100%;gap:3px;--space:3px}
+:is(#board,.swipePreview).week{min-height:100%;gap:3px;--space:3px}
 .week .trio,.week .day-bands{gap:2px 3px}
-#board.week .events{padding:2px 4px}
-#board.week .card{padding:0 3px;line-height:1.18;margin:1px 0;font-size:clamp(11px,1.45vh,14px);background:transparent;box-shadow:none}
+:is(#board,.swipePreview).week .events{padding:2px 4px}
+:is(#board,.swipePreview).week .card{padding:0 3px;line-height:1.18;margin:1px 0;font-size:clamp(11px,1.45vh,14px);background:transparent;box-shadow:none}
 .week .card time{font-size:.92em}.week .date{padding:4px;font-size:14px}
-#board.week .band{padding:1px 6px;font-size:12px;line-height:1.2}
+:is(#board,.swipePreview).week .band{padding:1px 6px;font-size:12px;line-height:1.2}
 .week .band svg{width:13px;height:13px}
-#board.week .meal{padding:3px 7px}
-#board.week .meal strong{font-size:12px!important}
+:is(#board,.swipePreview).week .meal{padding:3px 7px}
+:is(#board,.swipePreview).week .meal strong{font-size:12px!important}
 @media(max-height:700px){#dashboard header small{display:none}.timeline .band{padding:2px 6px;font-size:12px}.block time{font-size:10px}}
 @media(max-width:680px){#dashboard:has(.grid){height:calc(100dvh - 64px);padding:6px}nav{gap:3px}#dashboard header button{font-size:12px;padding:5px}}
 #googlePanel{max-width:620px;padding:20px 24px;background:#e4efe6;border-radius:20px;margin-top:16px}
@@ -223,13 +223,13 @@ button.card{font-weight:inherit}
  #head:has(.dateNav){grid-template-columns:1fr;justify-items:center;text-align:center;gap:3px}
  #head .agendaActions{justify-content:center;position:relative}#head .agendaActions .careOpen{position:absolute;right:calc(100% + 6px)}
 }
-#board .person{display:grid;place-items:center;min-width:0;text-align:center}
-#board .person h2{max-width:100%;text-align:center;align-items:center}
-#board .person h2 span{min-width:0;overflow-wrap:anywhere}
+:is(#board,.swipePreview) .person{display:grid;place-items:center;min-width:0;text-align:center}
+:is(#board,.swipePreview) .person h2{max-width:100%;text-align:center;align-items:center}
+:is(#board,.swipePreview) .person h2 span{min-width:0;overflow-wrap:anywhere}
 #head .dateInfo{display:grid;place-items:center;text-align:center;min-width:0}
-#board h2.meal,.highlights button,.meal .editMeal{align-items:center;justify-content:center;text-align:center}
-#board .person,#board h2.meal{min-height:32px;padding-block:3px;align-self:stretch}
-#board .person h2,#board h2.meal{line-height:1.2}
+:is(#board,.swipePreview) h2.meal,.highlights button,.meal .editMeal{align-items:center;justify-content:center;text-align:center}
+:is(#board,.swipePreview) .person,:is(#board,.swipePreview) h2.meal{min-height:32px;padding-block:3px;align-self:stretch}
+:is(#board,.swipePreview) .person h2,:is(#board,.swipePreview) h2.meal{line-height:1.2}
 .mealPlus svg{display:block;width:20px;height:20px}
 .activityPalette{display:flex;flex-wrap:wrap;gap:12px 24px;margin-block:8px}
 .activityPalette input{display:block}
@@ -280,7 +280,7 @@ nav #clock{margin-bottom:0}
 #ahImport{display:grid;place-items:center;flex-shrink:0;padding:6px}
 #ahImport svg{width:37px;height:34px;margin:0}
 @media(max-width:680px){#ahImport{width:42px;margin-left:auto}#ahImport svg{width:30px;height:28px}}
-#board.timeline button.band.allDay,#board.week button.band.allDay,.home button.band.allDay{
+:is(#board,.swipePreview).timeline button.band.allDay,:is(#board,.swipePreview).week button.band.allDay,.home button.band.allDay{
  display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;text-align:center;
  min-height:32px;padding:3px 8px;gap:4px;line-height:1.2;container-type:inline-size
 }
@@ -290,109 +290,109 @@ nav #clock{margin-bottom:0}
 .band.allDay.solo{border-left:0;box-shadow:inset 4px 0 var(--accent)}
 @container (min-width:340px){.timeline .band.allDay>span,.home .band.allDay>span{padding-inline:48px}}
 @container (max-width:339px){.band.allDay>small{display:none}}
-#board.week button.band.allDay{min-height:22px;padding:2px 6px;grid-template-columns:14px minmax(0,1fr) 14px}
+:is(#board,.swipePreview).week button.band.allDay{min-height:22px;padding:2px 6px;grid-template-columns:14px minmax(0,1fr) 14px}
 .workTextures{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;font-weight:600}
 .workTextures .textureTrigger{margin-top:3px}
-#board .block,#board .card,.careWork,.careEvent{
+:is(#board,.swipePreview) .block,:is(#board,.swipePreview) .card,.careWork,.careEvent{
  font-size:14px;font-weight:600;line-height:1.1;text-align:left
 }
-#board .block,.careEvent{
+:is(#board,.swipePreview) .block,.careEvent{
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
  padding:0 6px;gap:1px;container-type:size
 }
-#board .block{min-height:14px}
-#board .block>span,.careEvent strong{
+:is(#board,.swipePreview) .block{min-height:14px}
+:is(#board,.swipePreview) .block>span,.careEvent strong{
  display:block;flex:none;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
  line-height:15px;font-weight:600
 }
-#board .block .workIcon{width:1em;height:1em;vertical-align:-.12em}
-#board .card strong,.careWork strong{font:inherit;margin:0}
-#board .block time,#board .card time,.careEvent time,.careWork time,.highlights time,.band time{
+:is(#board,.swipePreview) .block .workIcon{width:1em;height:1em;vertical-align:-.12em}
+:is(#board,.swipePreview) .card strong,.careWork strong{font:inherit;margin:0}
+:is(#board,.swipePreview) .block time,:is(#board,.swipePreview) .card time,.careEvent time,.careWork time,.highlights time,.band time{
  display:block;color:inherit;font:500 11px/12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;
  max-width:100%;overflow:hidden;text-overflow:ellipsis
 }
-#board .block time,.careEvent time{flex:none}
-#board .card time,.careWork time{margin-top:2px}
-#board.week .card{font-size:13px;padding:3px 5px}
-#board.week .card time{margin-top:1px}
+:is(#board,.swipePreview) .block time,.careEvent time{flex:none}
+:is(#board,.swipePreview) .card time,.careWork time{margin-top:2px}
+:is(#board,.swipePreview).week .card{font-size:13px;padding:3px 5px}
+:is(#board,.swipePreview).week .card time{margin-top:1px}
 @container (height >= 36px){
- #board .block>span,.careEvent strong{margin-top:4px}
+ :is(#board,.swipePreview) .block>span,.careEvent strong{margin-top:4px}
 }
 @container (height < 28px){
- #board .block>span,.careEvent strong{font-size:12px;line-height:13px}
- #board .block time,.careEvent time{font-size:10px;line-height:10px}
+ :is(#board,.swipePreview) .block>span,.careEvent strong{font-size:12px;line-height:13px}
+ :is(#board,.swipePreview) .block time,.careEvent time{font-size:10px;line-height:10px}
 }
 @container (height < 24px){
- #board .block>span{line-height:100cqh}
- #board .block time{display:none}
+ :is(#board,.swipePreview) .block>span{line-height:100cqh}
+ :is(#board,.swipePreview) .block time{display:none}
 }
 .dailyMeal{flex:1 1 145px;min-width:min(210px,100%);margin-left:auto}
 .dailyMeal:only-child{flex:0 1 auto;max-width:100%}
-#board.timeline .highlights:has(.dailyMeal)>button{flex:2 1 270px}
-#board.timeline .highlights:has(.dailyMeal){flex-wrap:nowrap}
-#board.timeline .highlights .dailyMeal .meal{height:100%}
-#board.timeline .highlights .dailyMeal .editMeal strong{min-width:0;overflow-wrap:anywhere}
-@media(max-width:760px){#board.timeline .highlights:has(.dailyMeal){flex-wrap:wrap}}
-#board .dailyMeal .meal{margin:0}
-#board .dailyMeal .editMeal{justify-content:flex-start;text-align:left}
-#board .dailyMeal a.recipe{margin-left:auto;flex:none}
-#board.week .date{width:100%;text-align:center;line-height:1.2;padding:3px 1px}
-#board.week .date span{display:block;white-space:nowrap}
-#board.week .date span:first-child{font-weight:700;text-transform:capitalize}
-#board.week .date span+span{font-size:12px}
-#board.week div.meal{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px}
-#board.week .meal .editMeal{flex:none!important;width:100%;min-height:0;text-align:center;line-height:1.2}
-#board.week .meal a.recipe{margin:0 auto;justify-content:center;padding:3px 4px;min-height:26px;font-size:12px}
-#board.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(120px,.8fr);min-width:calc(181px + var(--count,3) * 155px)}
+:is(#board,.swipePreview).timeline .highlights:has(.dailyMeal)>button{flex:2 1 270px}
+:is(#board,.swipePreview).timeline .highlights:has(.dailyMeal){flex-wrap:nowrap}
+:is(#board,.swipePreview).timeline .highlights .dailyMeal .meal{height:100%}
+:is(#board,.swipePreview).timeline .highlights .dailyMeal .editMeal strong{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){:is(#board,.swipePreview).timeline .highlights:has(.dailyMeal){flex-wrap:wrap}}
+:is(#board,.swipePreview) .dailyMeal .meal{margin:0}
+:is(#board,.swipePreview) .dailyMeal .editMeal{justify-content:flex-start;text-align:left}
+:is(#board,.swipePreview) .dailyMeal a.recipe{margin-left:auto;flex:none}
+:is(#board,.swipePreview).week .date{width:100%;text-align:center;line-height:1.2;padding:3px 1px}
+:is(#board,.swipePreview).week .date span{display:block;white-space:nowrap}
+:is(#board,.swipePreview).week .date span:first-child{font-weight:700;text-transform:capitalize}
+:is(#board,.swipePreview).week .date span+span{font-size:12px}
+:is(#board,.swipePreview).week div.meal{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px}
+:is(#board,.swipePreview).week .meal .editMeal{flex:none!important;width:100%;min-height:0;text-align:center;line-height:1.2}
+:is(#board,.swipePreview).week .meal a.recipe{margin:0 auto;justify-content:center;padding:3px 4px;min-height:26px;font-size:12px}
+:is(#board,.swipePreview).week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(120px,.8fr);min-width:calc(181px + var(--count,3) * 155px)}
 @media (orientation:portrait){
- #board.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(96px,.8fr);min-width:calc(157px + var(--count,3) * 138px)}
- #board.week h2.meal span{display:none}
- #board.week .trio:has(>.day-bands),#board.week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
- #board.week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
- #board.week .day-bands{align-self:start;align-content:start}
- #board.week button.band.allDay{height:22px}
- #board.timeline button.band.allDay{height:32px}
- #board.week button.band.allDay:not(:has(svg)){grid-template-columns:0 minmax(0,1fr) 0;gap:0}
- #board button.band.allDay>span,#board.week .highlights button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ :is(#board,.swipePreview).week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(96px,.8fr);min-width:calc(157px + var(--count,3) * 138px)}
+ :is(#board,.swipePreview).week h2.meal span{display:none}
+ :is(#board,.swipePreview).week .trio:has(>.day-bands),:is(#board,.swipePreview).week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
+ :is(#board,.swipePreview).week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
+ :is(#board,.swipePreview).week .day-bands{align-self:start;align-content:start}
+ :is(#board,.swipePreview).week button.band.allDay{height:22px}
+ :is(#board,.swipePreview).timeline button.band.allDay{height:32px}
+ :is(#board,.swipePreview).week button.band.allDay:not(:has(svg)){grid-template-columns:0 minmax(0,1fr) 0;gap:0}
+ :is(#board,.swipePreview) button.band.allDay>span,:is(#board,.swipePreview).week .highlights button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 }
-#board.week .weekRow{display:grid;grid-column:1/-1;grid-template-columns:inherit;column-gap:inherit;min-width:0;position:relative}
-#board.week .weekDay{grid-column:1;align-self:center;min-width:0}
-#board.week .weekDay:has(>.date.selected){align-self:stretch;display:flex;align-items:stretch}
-#board.week .weekDay .date{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;padding:3px 0;min-height:38px;line-height:1.2;font-size:14px;border-radius:10px}
-#board.week .weekDay .date:not(.selected){color:#264c41}
-#board.week .weekRow+.weekRow::before{content:"";position:absolute;inset:calc(-1 * var(--week-gap) / 2) 0 auto;height:1px;background:#95aba3;pointer-events:none}
-@supports(grid-template-columns:subgrid){#board.week .weekRow{grid-template-columns:subgrid}}
-#board.week{--week-gap:8px;row-gap:var(--week-gap);grid-template-rows:max-content;grid-auto-rows:auto}
-#board.week .weekRow{row-gap:3px}
-#board.week .trio{grid-template-rows:1fr}
-#board.week .trio:has(>.day-bands),#board.week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
-#board.week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
-#board.week .events{min-width:0}
-#board.week .card{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 4px;line-height:1.15}
-#board.week .card strong{min-width:0;overflow-wrap:anywhere}
-#board.week .card time{flex:none;margin:0;font:500 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
+:is(#board,.swipePreview).week .weekRow{display:grid;grid-column:1/-1;grid-template-columns:inherit;column-gap:inherit;min-width:0;position:relative}
+:is(#board,.swipePreview).week .weekDay{grid-column:1;align-self:center;min-width:0}
+:is(#board,.swipePreview).week .weekDay:has(>.date.selected){align-self:stretch;display:flex;align-items:stretch}
+:is(#board,.swipePreview).week .weekDay .date{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;padding:3px 0;min-height:38px;line-height:1.2;font-size:14px;border-radius:10px}
+:is(#board,.swipePreview).week .weekDay .date:not(.selected){color:#264c41}
+:is(#board,.swipePreview).week .weekRow+.weekRow::before{content:"";position:absolute;inset:calc(-1 * var(--week-gap) / 2) 0 auto;height:1px;background:#95aba3;pointer-events:none}
+@supports(grid-template-columns:subgrid){:is(#board,.swipePreview).week .weekRow{grid-template-columns:subgrid}}
+:is(#board,.swipePreview).week{--week-gap:8px;row-gap:var(--week-gap);grid-template-rows:max-content;grid-auto-rows:auto}
+:is(#board,.swipePreview).week .weekRow{row-gap:3px}
+:is(#board,.swipePreview).week .trio{grid-template-rows:1fr}
+:is(#board,.swipePreview).week .trio:has(>.day-bands),:is(#board,.swipePreview).week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
+:is(#board,.swipePreview).week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
+:is(#board,.swipePreview).week .events{min-width:0}
+:is(#board,.swipePreview).week .card{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 4px;line-height:1.15}
+:is(#board,.swipePreview).week .card strong{min-width:0;overflow-wrap:anywhere}
+:is(#board,.swipePreview).week .card time{flex:none;margin:0;font:500 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
 @media (orientation:landscape){
- #board.week{--week-gap:8px}
- #board.week .weekDay .date{min-height:21px;padding:1px 0}
- #board.week .card{font-size:clamp(12px,1.65vh,14px)}
- #board.week .meal a.recipe{min-height:21px;padding:1px 4px}
- #board.week.compactWeek{--week-gap:6px}
- #board.week.compactWeek .weekRow{row-gap:2px}
- #board.week.compactWeek .events{padding:1px 2px}
- #board.week.compactWeek .card{font-size:12px;padding:1px 3px;margin:1px 0}
- #board.week.compactWeek .card time{font-size:10px}
- #board.week.compactWeek .weekDay .date{min-height:18px;font-size:12px}
- #board.week.compactWeek .mealPlus{width:24px;height:24px}
- #board.week.compactWeek .meal{padding:1px 4px}
- #board.week.compactWeek .meal .editMeal strong{font-size:11px!important}
- #board.week.compactWeek .highlights button,#board.week.compactWeek button.band.allDay{min-height:18px;padding-block:0}
- #board.week.tightWeek .card strong,#board.week.tightWeek button.band.allDay>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #board.week.tightWeek .card{margin:0;padding-block:1px}
- #board.week.tightWeek .meal .editMeal strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ :is(#board,.swipePreview).week{--week-gap:8px}
+ :is(#board,.swipePreview).week .weekDay .date{min-height:21px;padding:1px 0}
+ :is(#board,.swipePreview).week .card{font-size:clamp(12px,1.65vh,14px)}
+ :is(#board,.swipePreview).week .meal a.recipe{min-height:21px;padding:1px 4px}
+ :is(#board,.swipePreview).week.compactWeek{--week-gap:6px}
+ :is(#board,.swipePreview).week.compactWeek .weekRow{row-gap:2px}
+ :is(#board,.swipePreview).week.compactWeek .events{padding:1px 2px}
+ :is(#board,.swipePreview).week.compactWeek .card{font-size:12px;padding:1px 3px;margin:1px 0}
+ :is(#board,.swipePreview).week.compactWeek .card time{font-size:10px}
+ :is(#board,.swipePreview).week.compactWeek .weekDay .date{min-height:18px;font-size:12px}
+ :is(#board,.swipePreview).week.compactWeek .mealPlus{width:24px;height:24px}
+ :is(#board,.swipePreview).week.compactWeek .meal{padding:1px 4px}
+ :is(#board,.swipePreview).week.compactWeek .meal .editMeal strong{font-size:11px!important}
+ :is(#board,.swipePreview).week.compactWeek .highlights button,:is(#board,.swipePreview).week.compactWeek button.band.allDay{min-height:18px;padding-block:0}
+ :is(#board,.swipePreview).week.tightWeek .card strong,:is(#board,.swipePreview).week.tightWeek button.band.allDay>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :is(#board,.swipePreview).week.tightWeek .card{margin:0;padding-block:1px}
+ :is(#board,.swipePreview).week.tightWeek .meal .editMeal strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 @media (orientation:portrait) and (max-width:900px){
- #board.week .card{flex-wrap:wrap;font-size:12px;gap:2px}
- #board.week .card time{font-size:10px;margin-left:auto}
+ :is(#board,.swipePreview).week .card{flex-wrap:wrap;font-size:12px;gap:2px}
+ :is(#board,.swipePreview).week .card time{font-size:10px;margin-left:auto}
 }
 #weatherPanel input{min-width:0;flex:1;padding:10px;border:1px solid #becfc8;border-radius:10px}
 #weatherResults button{display:block;width:100%;text-align:left}
@@ -404,29 +404,29 @@ nav #clock{margin-bottom:0}
 #dayWeather .rain{display:flex;align-items:center;gap:2px;color:#315d7e}
 #dayWeather .rain svg{width:15px;height:17px}
 #dayWeather>svg{width:19px;height:19px}
-#board .card.workItem,#board .band.solo{position:relative}
-#board .band.allDay.solo{box-shadow:none;border-left-color:var(--accent)}
-#board :is(.block,.card.workItem,.band.solo),#careCanvas :is(.careWork,.careEvent){
+:is(#board,.swipePreview) .card.workItem,:is(#board,.swipePreview) .band.solo{position:relative}
+:is(#board,.swipePreview) .band.allDay.solo{box-shadow:none;border-left-color:var(--accent)}
+:is(#board,.swipePreview) :is(.block,.card.workItem,.band.solo),#careCanvas :is(.careWork,.careEvent){
  border-left-width:0;padding-left:14px
 }
-#board.week .card.workItem,#board.week button.band.solo{padding-left:14px;border-radius:6px}
-#board :is(.block,.card.workItem,.band.solo)::before,#careCanvas :is(.careWork,.careEvent)::before{
+:is(#board,.swipePreview).week .card.workItem,:is(#board,.swipePreview).week button.band.solo{padding-left:14px;border-radius:6px}
+:is(#board,.swipePreview) :is(.block,.card.workItem,.band.solo)::before,#careCanvas :is(.careWork,.careEvent)::before{
  content:"";position:absolute;left:4px;top:3px;bottom:3px;border-left:3px solid;
  border-left-color:inherit;pointer-events:none
 }
-#board.week.noMeals{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr));min-width:calc(60px + var(--count,3) * 138px)}
-#board.timeline{
+:is(#board,.swipePreview).week.noMeals{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr));min-width:calc(60px + var(--count,3) * 138px)}
+:is(#board,.swipePreview).timeline{
  --zone:0px;--axis:48px;column-gap:var(--axis);
  grid-template-columns:var(--zone) repeat(var(--count),minmax(0,1fr));
  min-width:calc(var(--zone) + var(--count) * 188px)
 }
-#board.timeline:has(.awayHours){--zone:76px;position:relative;isolation:isolate}
+:is(#board,.swipePreview).timeline:has(.awayHours){--zone:76px;position:relative;isolation:isolate}
 /* Cover the zone heading through the final tick, including any all-day rows. */
-#board.timeline:has(.awayHours)::before{
+:is(#board,.swipePreview).timeline:has(.awayHours)::before{
  content:"";position:absolute;grid-column:1/2;grid-row:-3/-1;inset:0 0 -10px;
  background:#e5efee;border-radius:10px;pointer-events:none;z-index:-1
 }
-#board.timeline:has(.awayHours):has(.day-bands)::before{grid-row:-4/-1}
+:is(#board,.swipePreview).timeline:has(.awayHours):has(.day-bands)::before{grid-row:-4/-1}
 .timeline .day-bands,.timeline .freeWork{column-gap:var(--axis)}
 .timeline .highlights{margin-left:calc(var(--axis) + var(--zone))}
 .timeline .lane{position:relative;min-width:0}
@@ -443,35 +443,35 @@ nav #clock{margin-bottom:0}
 .awayHours small{position:absolute;font-size:9px;margin-left:3px;top:1px}
 #zonePanel select,#zonePanel input{padding:9px;max-width:100%;font:inherit;border:1px solid #b7cbc4;border-radius:8px;background:white}
 /* Identical full-height profile columns for every day. */
-#board.week .trio{position:relative;isolation:isolate}
-#board.week .dayBackground{
+:is(#board,.swipePreview).week .trio{position:relative;isolation:isolate}
+:is(#board,.swipePreview).week .dayBackground{
  position:absolute;inset:0;display:grid;grid-template-columns:inherit;column-gap:inherit;
  pointer-events:none;z-index:-1;border-radius:10px 16px 16px 10px;overflow:hidden
 }
-#board.week .profileBackdrop{background:var(--bg)}
-#board.week > h2.meal,#board.week .weekRow > .meal{border-radius:16px}
-#board.week > .person:last-of-type{border-top-right-radius:16px;border-bottom-right-radius:16px}
-#board.week .day-bands{padding-top:2px}
-#board.week .day-bands .band{margin-inline:4px;min-width:0}
-#board.week .trio .events{background:transparent;border-radius:0}
+:is(#board,.swipePreview).week .profileBackdrop{background:var(--bg)}
+:is(#board,.swipePreview).week > h2.meal,:is(#board,.swipePreview).week .weekRow > .meal{border-radius:16px}
+:is(#board,.swipePreview).week > .person:last-of-type{border-top-right-radius:16px;border-bottom-right-radius:16px}
+:is(#board,.swipePreview).week .day-bands{padding-top:2px}
+:is(#board,.swipePreview).week .day-bands .band{margin-inline:4px;min-width:0}
+:is(#board,.swipePreview).week .trio .events{background:transparent;border-radius:0}
 #shadeBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
 #shadeBar input{flex:1;min-width:130px;accent-color:#215746;padding:0;height:32px}
 #shadeBar output{font-weight:650;font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
 /* Let the profile backgrounds carry the week view. */
-#board.week .trio :is(.card,.band,.highlights button){
+:is(#board,.swipePreview).week .trio :is(.card,.band,.highlights button){
  background:transparent;color:#223f38;border:0;box-shadow:none
 }
-#board.week .trio .card.workItem::before,#board.week .trio .band.solo::before{content:none}
-#board.week .trio .card.workItem{padding-inline:4px}
-#board.week .trio button.band.solo{padding-inline:6px}
-#board.week .trio .highlights{justify-content:center;padding:3px 4px 0;gap:4px}
-#board.week .trio .highlights button{flex:0 1 auto;max-width:100%;border-radius:999px;padding-inline:8px;gap:4px}
-#board.week .trio .highlights svg{width:14px;height:14px}
-#board.week .trio .day-bands button.band.allDay{
+:is(#board,.swipePreview).week .trio .card.workItem::before,:is(#board,.swipePreview).week .trio .band.solo::before{content:none}
+:is(#board,.swipePreview).week .trio .card.workItem{padding-inline:4px}
+:is(#board,.swipePreview).week .trio button.band.solo{padding-inline:6px}
+:is(#board,.swipePreview).week .trio .highlights{justify-content:center;padding:3px 4px 0;gap:4px}
+:is(#board,.swipePreview).week .trio .highlights button{flex:0 1 auto;max-width:100%;border-radius:999px;padding-inline:8px;gap:4px}
+:is(#board,.swipePreview).week .trio .highlights svg{width:14px;height:14px}
+:is(#board,.swipePreview).week .trio .day-bands button.band.allDay{
  justify-self:center;width:fit-content;max-width:calc(100% - 8px);border-radius:999px;
  background-color:rgba(255,255,255,.75);padding-inline:8px;grid-template-columns:0 minmax(0,1fr) 0;gap:0
 }
-#board.week .trio .day-bands button.band.allDay:has(svg){grid-template-columns:14px minmax(0,1fr) 14px;gap:3px}
+:is(#board,.swipePreview).week .trio .day-bands button.band.allDay:has(svg){grid-template-columns:14px minmax(0,1fr) 14px;gap:3px}
 @media (display-mode:fullscreen),(display-mode:standalone){
  html{margin:0;background:#f8f8f3}
  nav{padding-top:max(24px,env(safe-area-inset-top,0px))}
@@ -495,26 +495,30 @@ nav #clock{margin-bottom:0}
 }
 @keyframes refreshTurn{to{transform:rotate(360deg)}}
 @media (orientation:landscape){
- #board.timeline{--timeline-min:0px;min-height:0}
- #board.timeline>.lane,#board.timeline>.awayHours{min-height:0}
- #board.timeline>.day-bands,#board.timeline>.highlights{
+ :is(#board,.swipePreview).timeline{--timeline-min:0px;min-height:0}
+ :is(#board,.swipePreview).timeline>.lane,:is(#board,.swipePreview).timeline>.awayHours{min-height:0}
+ :is(#board,.swipePreview).timeline>.day-bands,:is(#board,.swipePreview).timeline>.highlights{
   max-height:max(36px,18dvh);overflow-y:auto;align-content:start;scrollbar-width:thin
  }
- #board.timeline .hours{container-type:size}
- #board.timeline .hours time{font-size:clamp(8px,4.7cqh,11px);line-height:1.1}
+ :is(#board,.swipePreview).timeline .hours{container-type:size}
+ :is(#board,.swipePreview).timeline .hours time{font-size:clamp(8px,4.7cqh,11px);line-height:1.1}
 }
 @media (orientation:landscape) and (max-height:560px){
- #board.timeline{row-gap:5px}
- #board.timeline>.day-bands,#board.timeline>.highlights{max-height:max(34px,12dvh)}
- #board.timeline .person{padding-block:1px}
+ :is(#board,.swipePreview).timeline{row-gap:5px}
+ :is(#board,.swipePreview).timeline>.day-bands,:is(#board,.swipePreview).timeline>.highlights{max-height:max(34px,12dvh)}
+ :is(#board,.swipePreview).timeline .person{padding-block:1px}
  #dashboard:has(.timeline) header{margin-bottom:4px}
 }
+
+#dashboard:has(.grid) .scroll.sliding{position:relative;overflow-x:hidden;overflow-anchor:none}
+.scroll.sliding>.swipePreview{position:absolute;left:0;width:100%;pointer-events:none}
+.scroll.sliding>.grid{will-change:translate}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><img width="40" height="40" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDAuNUMzMC43Njk2IDAuNSAzOS41IDkuMjMwNDUgMzkuNSAyMEMzOS41IDMwLjc2OTYgMzAuNzY5NiAzOS41IDIwIDM5LjVDOS4yMzA0NSAzOS41IDAuNSAzMC43Njk2IDAuNSAyMEMwLjUgOS4yMzA0NSA5LjIzMDQ1IDAuNSAyMCAwLjVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgMC41QzMwLjc2OTYgMC41IDM5LjUgOS4yMzA0NSAzOS41IDIwQzM5LjUgMzAuNzY5NiAzMC43Njk2IDM5LjUgMjAgMzkuNUM5LjIzMDQ1IDM5LjUgMC41IDMwLjc2OTYgMC41IDIwQzAuNSA5LjIzMDQ1IDkuMjMwNDUgMC41IDIwIDAuNVoiIHN0cm9rZT0iIzc0Nzc3NSIvPgo8bWFzayBpZD0ibWFzazBfMTI5OF8xMjUwNyIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiPgo8cGF0aCBkPSJNMjkuMzk4NyAxOC4xODE0SDE5Ljk4NDlWMjIuMDQ0NUgyNS4zNTk4QzI1LjEyODYgMjMuMjk0IDI0LjQyOTQgMjQuMzU5NiAyMy4zNjc2IDI1LjA3MTJDMjIuNDc0NiAyNS42NzE2IDIxLjMyNjYgMjYuMDIxMSAxOS45ODQ5IDI2LjAyMTFDMTcuMzg2NCAyNi4wMjExIDE1LjE4MjMgMjQuMjY2NiAxNC4zOTQ3IDIxLjkwMDRDMTQuMTk1MiAyMS4yOTg5IDE0LjA4NTMgMjAuNjU5OSAxNC4wODUzIDE5Ljk5ODNDMTQuMDg1MyAxOS4zMzY3IDE0LjE5NTIgMTguNjk2NiAxNC4zOTQ3IDE4LjA5NjJDMTUuMTgyMyAxNS43MzExIDE3LjM4NjQgMTMuOTc1NSAxOS45ODQ5IDEzLjk3NTVDMjEuNDUyNCAxMy45NzU1IDIyLjc2NyAxNC40ODE2IDIzLjgwMzkgMTUuNDcxM0wyNi42NjUzIDEyLjYwNTdDMjQuOTM2IDEwLjk5MDggMjIuNjc4NiAxMCAxOS45ODQ5IDEwQzE2LjA4MzIgMTAgMTIuNzA1IDEyLjI0MTQgMTEuMDYxOCAxNS41MDc2QzEwLjM4MyAxNi44NTkyIDEwIDE4LjM4MzQgMTAgMTkuOTk5NEMxMCAyMS42MTU1IDEwLjM4MyAyMy4xMzk2IDExLjA2MTggMjQuNDkxM0MxMi43MDUgMjcuNzU5NyAxNi4wODMyIDMwIDE5Ljk4NDkgMzBDMjIuNjc5NyAzMCAyNC45NDg1IDI5LjExMzcgMjYuNjAxOCAyNy41ODYxQzI4LjQ4ODcgMjUuODQ1MiAyOS41NzMyIDIzLjI3MDIgMjkuNTczMiAyMC4yMjc1QzI5LjU3MzIgMTkuNTE4MiAyOS41MTMxIDE4LjgzNSAyOS4zOTg3IDE4LjE4MjVWMTguMTgxNFoiIGZpbGw9IiNFOTRGRkYiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzEyOThfMTI1MDcpIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8xMjk4XzEyNTA3KSI+CjxnIGNsaXAtcGF0aD0idXJsKCNwYWludDBfYW5ndWxhcl8xMjk4XzEyNTA3X2NsaXBfcGF0aCkiIGRhdGEtZmlnbWEtc2tpcC1wYXJzZT0idHJ1ZSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMC4wMDgwNDEyOSAtMC4wMDgwNTE4NiAwLjAwODA0MTI4IDAuMDA4MDUxODYgMTkuNjgxOSAxOS43OTI3KSI+PGZvcmVpZ25PYmplY3QgeD0iLTIxMDUuNjQiIHk9Ii0yMTA1LjY0IiB3aWR0aD0iNDIxMS4yOSIgaGVpZ2h0PSI0MjExLjI5Ij48ZGl2IHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIiBzdHlsZT0iYmFja2dyb3VuZDpjb25pYy1ncmFkaWVudChmcm9tIDkwZGVnLHJnYmEoMjU1LCA3MCwgNjUsIDEpIDBkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgNC4xNDU1NWRlZyxyZ2JhKDQ5LCAxMzQsIDI1NSwgMSkgMzkuMTU0ZGVnLHJnYmEoNDksIDEzNCwgMjU1LCAxKSA3Mi4wMDQ0ZGVnLHJnYmEoMCwgMTY1LCAxODMsIDEpIDk2Ljc0NjNkZWcscmdiYSgxNCwgMTg4LCA5NSwgMSkgMTIwLjg5N2RlZyxyZ2JhKDE0LCAxODgsIDk1LCAxKSAxNTQuNzIyZGVnLHJnYmEoMTA4LCAxOTYsIDAsIDEpIDE3OS4xMzZkZWcscmdiYSgyNTUsIDIwNCwgMCwgMSkgMjAzLjU4OGRlZyxyZ2JhKDI1NSwgMjExLCAyMCwgMSkgMjI2LjkxNWRlZyxyZ2JhKDI1NSwgMjA0LCAwLCAxKSAyNTEuNjg4ZGVnLHJnYmEoMjU1LCAxMDYsIDQzLCAxKSAyNzMuMTI5ZGVnLHJnYmEoMjUzLCA3MCwgNjUsIDEpIDI4OS4zMDVkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgMzU5LjU5M2RlZyxyZ2JhKDI1NSwgNzAsIDY1LCAxKSAzNjBkZWcpO2hlaWdodDoxMDAlO3dpZHRoOjEwMCU7b3BhY2l0eToxIj48L2Rpdj48L2ZvcmVpZ25PYmplY3Q+PC9nPjwvZz48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIgZGF0YS1maWdtYS1ncmFkaWVudC1maWxsPSJ7JiMzNDt0eXBlJiMzNDs6JiMzNDtHUkFESUVOVF9BTkdVTEFSJiMzNDssJiMzNDtzdG9wcyYjMzQ7Olt7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMDExNTE1NDE3MTM2MjUxOTI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMTA4NzYxMjIxMTcwNDI1NDJ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMTkyMTU2ODY2MTkyODE3NjksJiMzNDtnJiMzNDs6MC41MjU0OTAyMjQzNjE0MTk2OCwmIzM0O2ImIzM0OzoxLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yMDAwMTIyOTY0MzgyMTcxNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wLCYjMzQ7ZyYjMzQ7OjAuNjQ3MDU4ODQ0NTY2MzQ1MjEsJiMzNDtiJiMzNDs6MC43MTc2NDcwNzU2NTMwNzYxNywmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjI2ODczOTYxMDkxMDQxNTY1fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjA1NDkwMTk2MTIzNzE5MjE1NCwmIzM0O2cmIzM0OzowLjczNzI1NDkxNzYyMTYxMjU1LCYjMzQ7YiYjMzQ7OjAuMzcyNTQ5MDI3MjA0NTEzNTUsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4zMzU4MjUwODU2Mzk5NTM2MX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDI5NzgzMzQ0MjY4Nzk4ODN9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuNDI1Mjg3ODEyOTQ4MjI2OTMsJiMzNDtnJiMzNDs6MC43NzIzMTQ0MjkyODMxNDIwOSwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC40OTc2MDEzMzAyODAzMDM5Nn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuODAwMDAwMDExOTIwOTI4OTYsJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNTY1NTIzMzI2Mzk2OTQyMTR9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgyNzQ1MDk5MDY3Njg3OTg4LCYjMzQ7YiYjMzQ7OjAuMDc4NDMxMzc1MzI0NzI2MTA1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNjMwMzE5NTk1MzM2OTE0MDZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjY5OTEzMjA4NDg0NjQ5NjU4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC40MTg0MjEyMzg2NjA4MTIzOCwmIzM0O2ImIzM0OzowLjE2OTE3MzE4MTA1Njk3NjMyLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNzU4NjkwMjk3NjAzNjA3MTh9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuOTkyMTU2ODYzMjEyNTg1NDUsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuODAzNjI0MDkzNTMyNTYyMjZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjI3NDUwOTgxNzM2MTgzMTY3LCYjMzQ7YiYjMzQ7OjAuMjU0OTAxOTc1MzkzMjk1MjksJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC45OTg4NzAzMTMxNjc1NzIwMn1dLCYjMzQ7c3RvcHNWYXImIzM0OzpbeyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjAxMTUxNTQxNzEzNjI1MTkyNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4xOTIxNTY4NjYxOTI4MTc2OSwmIzM0O2cmIzM0OzowLjUyNTQ5MDIyNDM2MTQxOTY4LCYjMzQ7YiYjMzQ7OjEuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjEwODc2MTIyMTE3MDQyNTQyfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMjAwMDEyMjk2NDM4MjE3MTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMCwmIzM0O2cmIzM0OzowLjY0NzA1ODg0NDU2NjM0NTIxLCYjMzQ7YiYjMzQ7OjAuNzE3NjQ3MDc1NjUzMDc2MTcsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yNjg3Mzk2MTA5MTA0MTU2NX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMzM1ODI1MDg1NjM5OTUzNjF9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMDU0OTAxOTYxMjM3MTkyMTU0LCYjMzQ7ZyYjMzQ7OjAuNzM3MjU0OTE3NjIxNjEyNTUsJiMzNDtiJiMzNDs6MC4zNzI1NDkwMjcyMDQ1MTM1NSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjQyOTc4MzM0NDI2ODc5ODgzfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjQyNTI4NzgxMjk0ODIyNjkzLCYjMzQ7ZyYjMzQ7OjAuNzcyMzE0NDI5MjgzMTQyMDksJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDk3NjAxMzMwMjgwMzAzOTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjU2NTUyMzMyNjM5Njk0MjE0fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44Mjc0NTA5OTA2NzY4Nzk4OCwmIzM0O2ImIzM0OzowLjA3ODQzMTM3NTMyNDcyNjEwNSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjYzMDMxOTU5NTMzNjkxNDA2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44MDAwMDAwMTE5MjA5Mjg5NiwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC42OTkxMzIwODQ4NDY0OTY1OH0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuNDE4NDIxMjM4NjYwODEyMzgsJiMzNDtiJiMzNDs6MC4xNjkxNzMxODEwNTY5NzYzMiwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjc1ODY5MDI5NzYwMzYwNzE4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjk5MjE1Njg2MzIxMjU4NTQ1LCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjgwMzYyNDA5MzUzMjU2MjI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuOTk4ODcwMzEzMTY3NTcyMDJ9XSwmIzM0O3RyYW5zZm9ybSYjMzQ7OnsmIzM0O20wMCYjMzQ7OjE2LjA4MjU3MTAyOTY2MzA4NiwmIzM0O20wMSYjMzQ7OjE2LjA4MjU2OTEyMjMxNDQ1MywmIzM0O20wMiYjMzQ7OjMuNTk5MzM0NzE2Nzk2ODc1MCwmIzM0O20xMCYjMzQ7Oi0xNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTEmIzM0OzoxNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTImIzM0OzoxOS43OTI2NjU0ODE1NjczODN9LCYjMzQ7b3BhY2l0eSYjMzQ7OjEuMCwmIzM0O2JsZW5kTW9kZSYjMzQ7OiYjMzQ7Tk9STUFMJiMzNDssJiMzNDt2aXNpYmxlJiMzNDs6dHJ1ZX0iLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyMV9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjIwLjA0OTYiIGN5PSIyMC4yNDEzIiByeD0iNS4zOTYzNCIgcnk9IjIuODM1MzciIHRyYW5zZm9ybT0icm90YXRlKDI0LjQ0NzMgMjAuMDQ5NiAyMC4yNDEzKSIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIyX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMzMuMzUzOCIgY3k9IjE4LjIxNTUiIHJ4PSI3LjQzOTE4IiByeT0iMy4wOTM1NyIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjUuMjc0NCIgY3k9IjE2LjIxOTUiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNDY0MSIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI0X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjkuNTQyNyIgY3k9IjEyLjkyNjgiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNUI4QiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI1X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjQuNDgxNyIgY3k9IjE5Ljg3OCIgcng9IjguNTA2MSIgcnk9IjMuMTA5NzYiIGZpbGw9IiMzMTg2RkYiLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyNl9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjI1LjE4NDIiIGN5PSIxNC4wMTk3IiByeD0iNC41Mzg4MiIgcnk9IjIuMzc4MDUiIHRyYW5zZm9ybT0icm90YXRlKC0yOC42NTk5IDI1LjE4NDIgMTQuMDE5NykiIGZpbGw9IiNGRjQ2NDEiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMTI5OF8xMjUwNyIgeD0iNS4yNTkyMiIgeT0iNC45MDY2OCIgd2lkdGg9IjI5LjczODEiIGhlaWdodD0iMjkuNzcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9InBhaW50MF9hbmd1bGFyXzEyOThfMTI1MDdfY2xpcF9wYXRoIj48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIvPjwvY2xpcFBhdGg+PGZpbHRlciBpZD0iZmlsdGVyMV9mXzEyOThfMTI1MDciIHg9IjEyLjk5NzciIHk9IjE0LjgyOCIgd2lkdGg9IjE0LjEwMzgiIGhlaWdodD0iMTAuODI2NSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMTI5OF8xMjUwNyIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyMl9mXzEyOThfMTI1MDciIHg9IjIzLjkxNDYiIHk9IjEzLjEyMTkiIHdpZHRoPSIxOC44Nzg0IiBoZWlnaHQ9IjEwLjE4NzEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjNfZl8xMjk4XzEyNTA3IiB4PSIxNS44NjU5IiB5PSIxMS44NDE1IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjRfZl8xMjk4XzEyNTA3IiB4PSIyMC4xMzQxIiB5PSI4LjU0ODc4IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjVfZl8xMjk4XzEyNTA3IiB4PSIxMy45NzU2IiB5PSIxNC43NjgzIiB3aWR0aD0iMjEuMDEyMiIgaGVpZ2h0PSIxMC4yMTk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXI2X2ZfMTI5OF8xMjUwNyIgeD0iMTkuMDQwNCIgeT0iOS4wMDQyIiB3aWR0aD0iMTIuMjg3OCIgaGVpZ2h0PSIxMC4wMzA5IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo="></button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.13.67</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.13.68</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <details id="googleIds"><summary>Client-ID en agenda-ID</summary>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
@@ -2050,48 +2054,87 @@ function showCare(p){
 }
 
 function swipeDays(element){
- const motion=()=>board.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches
- let slide
- function resetSlide(){
-  if(!board.animate)return
-  const x=board.style.translate
+ const viewport=board.parentElement
+ let start=null,preview=null,pendingFinish=null,direction=0
+ const motion=()=>viewport&&board.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ function clear(){
+  preview?.remove()
+  preview=null;direction=0
   board.style.translate=''
-  if(x&&motion())slide=board.animate([{translate:x},{translate:'0px'}],{duration:160,easing:'ease-out'})
+  viewport?.classList.remove('sliding')
  }
- element.addEventListener('touchmove',e=>{
-  if(!start||e.touches.length!==1||!motion())return
-  const dx=e.touches[0].clientX-start.x,dy=e.touches[0].clientY-start.y
-  if(start.vertical)return
-  if(!start.drag){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<10)return
-   if(Math.abs(dx)<1.8*Math.abs(dy)){start.vertical=true;return}
-   start.drag=true
-   slide?.cancel()
+ function move(from,dx){
+  const dir=dx<0?1:-1
+  if(dir!==direction){
+   preview?.remove()
+   direction=dir
+   const n=from.day+dir*(from.weekly?7:1)
+   preview=document.createElement('div')
+   preview.inert=true
+   preview.setAttribute('aria-hidden','true')
+   fillCalendar(preview,n,from.weekly)
+   preview.classList.add('swipePreview')
+   preview.style.top=viewport.scrollTop+'px'
+   preview.style.setProperty('--now-display','none')
+   viewport.classList.add('sliding')
+   viewport.appendChild(preview)
+   if(from.weekly)fitWeek(preview)
   }
-  board.style.translate=90*Math.tanh(dx/150)+'px'
- },{passive:true})
- let start=null
+  const x=Math.max(-from.width,Math.min(dx,from.width))
+  board.style.translate=x+'px'
+  preview.style.translate=(x+dir*from.width)+'px'
+ }
+ function settle(from,advance){
+  const next=from.day+direction*(from.weekly?7:1)
+  const end=advance?-direction*from.width:0
+  const gap=Math.abs(end-parseFloat(board.style.translate))
+  const timing={duration:Math.min(290,100+210*gap/from.width),easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'}
+  const slide=(el,x)=>el.animate([{translate:el.style.translate},{translate:x+'px'}],timing)
+  const outgoing=slide(board,end),incoming=slide(preview,end+direction*from.width)
+  function finish(){
+   if(pendingFinish!==finish)return
+   pendingFinish=null
+   outgoing.cancel();incoming.cancel();clear()
+   if(advance&&!busy()&&!isHome&&offset===from.day&&week===from.weekly)showDay(next,from.weekly)
+  }
+  pendingFinish=finish
+  outgoing.onfinish=finish
+ }
  element.addEventListener('touchstart',e=>{
-  resetSlide()
+  pendingFinish?.()
+  if(preview)clear()
   start=null
   if(e.touches.length!==1||isHome||busy())return
   const t=e.touches[0],scroller=e.target.closest('.scroll')
   if(scroller&&scroller.scrollWidth>scroller.clientWidth+1)return
-  start={x:t.clientX,y:t.clientY,at:e.timeStamp,day:offset,weekly:week}
+  start={x:t.clientX,y:t.clientY,day:offset,weekly:week,width:viewport?.clientWidth||1}
  },{passive:true})
- element.addEventListener('touchcancel',()=>{start=null;resetSlide()},{passive:true})
+ element.addEventListener('touchmove',e=>{
+  if(!start||e.touches.length!==1)return
+  const dx=e.touches[0].clientX-start.x,dy=e.touches[0].clientY-start.y
+  if(!start.drag){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<10)return
+   if(Math.abs(dx)<1.8*Math.abs(dy)){start=null;return}
+   start.drag=true
+  }
+  if(e.cancelable)e.preventDefault()
+  if(motion())move(start,dx)
+ },{passive:false})
+ element.addEventListener('touchcancel',()=>{start=null;clear()},{passive:true})
  element.addEventListener('touchend',e=>{
   const from=start
   start=null
-  resetSlide()
-  if(!from||from.vertical||e.touches.length||busy()||isHome||from.day!==offset||from.weekly!==week)return
+  if(!from||e.touches.length||busy()||isHome||from.day!==offset||from.weekly!==week){if(preview)clear();return}
   const t=e.changedTouches[0],dx=t.clientX-from.x,dy=t.clientY-from.y
-  if(Math.abs(dx)<64||Math.abs(dx)<1.8*Math.abs(dy)||e.timeStamp-from.at>950)return
+  const advance=Math.abs(dx)>=64&&Math.abs(dx)>=1.8*Math.abs(dy)
+  if(!advance&&!from.drag)return
   if(e.cancelable)e.preventDefault()
-  showDay(offset+(dx<0?1:-1)*(week?7:1),week)
   if(motion()){
-   slide?.cancel()
-   slide=board.animate([{translate:(dx<0?72:-72)+'px',opacity:.45},{translate:'0px',opacity:1}],{duration:230,easing:'cubic-bezier(.2,.7,.25,1)'})
+   move(from,dx)
+   settle(from,advance)
+  }else{
+   if(preview)clear()
+   if(advance)showDay(offset+(dx<0?1:-1)*(week?7:1),week)
   }
  },{passive:false})
 }
@@ -2185,32 +2228,39 @@ async function renderWeather(n){
 }
 setInterval(()=>{if(!document.hidden&&!busy()&&namesDialog.hidden)renderWeather(offset)},1800000)
 
-function fitWeek(){
- const viewport=board.parentElement
- if(!viewport||!viewport.clientHeight||!board.classList.contains('week'))return
- board.classList.remove('compactWeek','tightWeek')
+function fitWeek(target=board){
+ const viewport=target.parentElement
+ if(!viewport||!viewport.clientHeight||!target.classList.contains('week'))return
+ target.classList.remove('compactWeek','tightWeek')
  if(!window.matchMedia('(orientation: landscape)').matches)return
  for(const mode of ['compactWeek','tightWeek']){
-  if(viewport.scrollHeight<=viewport.clientHeight+1)break
-  board.classList.add(mode)
+  if(target.scrollHeight<=viewport.clientHeight+1)break
+  target.classList.add(mode)
  }
 }
-if(window.ResizeObserver)new ResizeObserver(fitWeek).observe(board.parentElement)
+if(window.ResizeObserver)new ResizeObserver(()=>fitWeek()).observe(board.parentElement)
 const refreshIcon='<button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>'
 function showDay(n,w=false){
-board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
+offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
 head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+refreshIcon+'</div>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
-dinner.innerHTML='';board.className=w?'grid week':'grid timeline'
+dinner.innerHTML=''
+fillCalendar(board,n,w)
+if(w)fitWeek()
+else{markTime();renderWeather(n)}
+}
+function fillCalendar(target,n,w){
+const mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
+target.style.setProperty('--count',people.length)
+target.className=w?'grid week':'grid timeline'
 const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
-if(!w){board.innerHTML=timeline(n,headers);markTime();renderWeather(n);return}
+if(!w){target.innerHTML=timeline(n,headers);return}
 const meals=mon>=currentMonday()||(mon===firstMealDay()&&Array.from({length:7},(_,i)=>mon+i).some(d=>readMeal(d)))
-if(!meals)board.className+=' noMeals'
+if(!meals)target.className+=' noMeals'
 let html='<div aria-hidden="true"></div>'+headers+(meals?'<h2 class="meal" aria-label="Avondeten">'+dish+'<span>Avondeten</span></h2>':'')
 for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button></div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
-board.innerHTML=html
-fitWeek()
+target.innerHTML=html
 }
 function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+'</div>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
@@ -2315,7 +2365,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.67')}
+  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.68')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false;document.body?.classList.remove('refreshing')}
 }
