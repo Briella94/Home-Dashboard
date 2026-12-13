@@ -432,16 +432,16 @@ nav #clock{margin-bottom:0}
 /* Keep both outer ends of each day's profile row rounded. */
 #board.week .weekRow .events:not(:first-of-type){border-top-left-radius:0;border-bottom-left-radius:0}
 #board.week .weekRow .events:not(:last-of-type){border-top-right-radius:0;border-bottom-right-radius:0}
-/* Span the all-day and timed rows, leaving any highlights above them. */
-#board.week .trio:has(>.day-bands){position:relative;isolation:isolate}
+/* One profile background across every row of the day. */
+#board.week .trio{position:relative;isolation:isolate}
 #board.week .profileBackdrop{
- position:absolute;inset:0;grid-row:-3/-1;background:var(--bg);z-index:-1;pointer-events:none
+ position:absolute;inset:0;grid-row:1/-1;background:var(--bg);z-index:-1;pointer-events:none
 }
 #board.week .profileBackdrop:first-of-type{border-radius:10px 0 0 10px}
 #board.week .profileBackdrop:last-of-type{border-top-right-radius:10px;border-bottom-right-radius:10px}
 #board.week .day-bands{padding-top:2px}
 #board.week .day-bands .band{margin-inline:4px;min-width:0}
-#board.week .day-bands ~ .events{background:transparent}
+#board.week .profileBackdrop ~ .events{background:transparent}
 #shadeBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
 #shadeBar input{flex:1;min-width:130px;accent-color:#215746;padding:0;height:32px}
 #shadeBar output{font-weight:650;font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
@@ -453,12 +453,15 @@ nav #clock{margin-bottom:0}
 #board.week .trio .card.workItem::before,#board.week .trio .band.solo::before{content:none}
 #board.week .trio .card.workItem{padding-inline:4px}
 #board.week .trio button.band.solo{padding-inline:6px}
+#board.week .trio .highlights{justify-content:center;padding:3px 4px 0;gap:4px}
+#board.week .trio .highlights button{flex:0 1 auto;max-width:100%;border-radius:999px;padding-inline:8px;gap:4px}
+#board.week .trio .highlights svg{width:14px;height:14px}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.50</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.51</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -994,6 +997,13 @@ function anniversaryTitle(x){
  if(/\b\d{1,3}\s*(?:jaar|jr)\b/i.test(name))return name
  return name?name+' ('+age+' jaar)':age+' jaar'
 }
+function highlightPaint(x,compact){
+ const cat=labels.get(x.category)
+ if(!compact)return cat?eventPaint(x):''
+ if(!isBirthday(x)&&!isWaste(x))return ''
+ const tint=cat?googleShade(cat.color,76):isBirthday(x)?'#f8e4ee':'#e1efd5'
+ return 'background-color:'+tint
+}
 function highlights(n,compact=false){
  const day=key(n)
  const rows=items.filter(x=>x.date===day&&featured(x)&&!hiddenEvent(x.notes))
@@ -1001,7 +1011,7 @@ function highlights(n,compact=false){
  return '<div class="highlights">'+rows.map(x=>{
   const icons=(isWaste(x)?binIcon:'')+(isBirthday(x)?balloons:'')+(isWedding(x)?rings:'')
   const kind=(isWaste(x)?'Afval ':'')+(isBirthday(x)?'Verjaardag ':'')+(isWedding(x)?'Trouwdag ':'')
-  return '<button class="'+(isWedding(x)?'wedding':isBirthday(x)?'birthday':'collection')+'" style="'+(!compact&&labels.has(x.category)?eventPaint(x):'')+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+caption(x,anniversaryTitle(x))+bandTime(x)+'</span></button>'
+  return '<button class="'+(isWedding(x)?'wedding':isBirthday(x)?'birthday':'collection')+'" style="'+highlightPaint(x,compact)+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+caption(x,anniversaryTitle(x))+bandTime(x)+'</span></button>'
  }).join('')+'</div>'
 }
 const hiddenEvent=notes=>/#verberg(?![\p{L}\p{N}_-])/iu.test(notes||'')
@@ -1731,8 +1741,9 @@ function bands(n,compact=false,overviewMode=false){
 function trio(n,compact){
  const ribbons=bands(n,compact)
  const top=ribbons?'<div class="day-bands">'+ribbons+'</div>':''
- const backgrounds=ribbons?people.map((p,i)=>'<span aria-hidden="true" class="profileBackdrop" style="grid-column:'+(i+1)+';--bg:'+p[1]+'"></span>').join(''):''
- return '<div class="trio">'+backgrounds+highlights(n,compact)+top+people.map((_,i)=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
+ const featuredRow=highlights(n,compact)
+ const backgrounds=(ribbons||featuredRow)?people.map((p,i)=>'<span aria-hidden="true" class="profileBackdrop" style="grid-column:'+(i+1)+';--bg:'+p[1]+'"></span>').join(''):''
+ return '<div class="trio">'+backgrounds+featuredRow+top+people.map((_,i)=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
 }
 const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
 function track(n,i){
@@ -2223,7 +2234,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.50')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.51')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
