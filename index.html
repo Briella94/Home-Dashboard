@@ -98,7 +98,7 @@ nav{overflow-y:auto}nav button{font-size:11px}
 <h2 id="namesTitle">Kolommen</h2>
 <p>De naam telt altijd mee. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere kolommen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Kolom toevoegen</button>
-<p><small>De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="detail"><p id="detailText"></p><button class="add" onclick="detail.close()">Sluiten</button></dialog><dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
@@ -115,6 +115,7 @@ let offset=0,week=false,items=[],isHome=false
 const base=new Date();base.setHours(12,0,0,0)
 function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
+const reserved=new Set(['#afval','#verberg'])
 const namesKey='thuis.columns.v2'
 let extras=people.map(()=>[])
 const defaults=people.map(p=>p[0])
@@ -123,7 +124,7 @@ const tag=i=>tagFor(people[i][0])
 function nameError(names){
  if(!Array.isArray(names)||!names.length||names.some(n=>typeof n!=='string'||n.length>32||tagFor(n)==='#'))return 'Geef elke kolom een naam met letters of cijfers.'
  const tags=names.map(tagFor)
- if(tags.includes('#afval'))return 'De tag #afval is gereserveerd. Kies een andere naam.'
+ if(tags.some(t=>reserved.has(t)))return 'De tags #afval en #verberg zijn gereserveerd. Kies een andere naam.'
  if(new Set(tags).size!==names.length)return 'Kies voor elke kolom een andere tag.'
  return ''
 }
@@ -139,7 +140,7 @@ function useNames(names){
 function parseExtras(text){
  return [...new Set(text.normalize('NFC').toLowerCase().split(/[,;\s]+/u).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))]
 }
-function validExtra(t){return /^#[\p{L}\p{N}_-]+$/u.test(t)&&t!=='#afval'}
+function validExtra(t){return /^#[\p{L}\p{N}_-]+$/u.test(t)&&!reserved.has(t)}
 try{
  const saved=JSON.parse(localStorage.getItem(namesKey)||'null')
  const names=saved?.names??JSON.parse(localStorage.getItem('thuis.columns.v1'))
@@ -193,6 +194,7 @@ namesForm.onsubmit=e=>{
  const error=nameError(names)
  if(error){namesError.textContent=error;return}
  const tags=extraInputs().map(el=>parseExtras(el.value))
+ if(tags.flat().includes('#verberg')){namesError.textContent='De tag #verberg is gereserveerd voor verborgen afspraken.';return}
  if(tags.flat().includes('#afval')){namesError.textContent='De tag #afval hoort automatisch bij de eerste twee kolommen.';return}
  if(!tags.flat().every(validExtra)){namesError.textContent='Gebruik letters, cijfers, streepjes of underscores in een tag.';return}
  try{localStorage.setItem(namesKey,JSON.stringify({names,extras:tags}))}
@@ -206,7 +208,9 @@ function esc(s){let e=document.createElement('span');e.textContent=s;return e.in
 const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_-])/iu.test(x.notes)
 const isBand=x=>x.allDay||x.early||isWaste(x)
 const binIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg>'
+const hiddenEvent=notes=>/#verberg(?![\p{L}\p{N}_-])/iu.test(notes||'')
 function group(x){
+ if(hiddenEvent(x.notes))return []
  if(isWaste(x))return people.length===1?[0]:[0,1]
  // Demo events keep their original column when a user renames it.
  const all=people.map((_,i)=>i)
@@ -335,6 +339,7 @@ function calendarRows(events,first){
   const start=new Date(event.start.dateTime),end=new Date(event.end.dateTime)
   const t=event.summary||'Zonder titel'
   const notes=(event.description||'').replace(/<[^>]*>|&nbsp;/gi,' ')
+  if(hiddenEvent(notes))continue
   for(let n=first;n<first+7;n++){
    const day=key(n)
    if(allDay){
