@@ -218,12 +218,30 @@ button.card{font-weight:inherit}
 #board .person,#board h2.meal{min-height:32px;padding-block:3px;align-self:stretch}
 #board .person h2,#board h2.meal{line-height:1.2}
 .mealPlus svg{display:block;width:20px;height:20px}
+.activityPalette{display:flex;flex-wrap:wrap;gap:12px 24px;margin-block:8px}
+.activityPalette input{display:block}
+#columnRows .columnEntry:has(.isChild:checked) .workSwatch{display:none}
+#namesDialog .settingsBox,#namesForm{max-width:780px;margin:12px auto;padding:0 20px;background:white;border-radius:16px;border:1px solid #dfe7df}
+#namesDialog>h1,#namesDialog>small{display:block;max-width:780px;margin:0 auto}
+#namesDialog .settingsBox>summary,.profileBox>summary{cursor:pointer;padding:15px 0;font-weight:650;overflow-wrap:anywhere}
+#googlePanel{max-width:none;margin:0 0 16px}
+#namesForm{padding-top:18px}
+#namesForm>p{font-size:14px}
+.profileBox{padding:0 14px;border:1px solid #dfe7df;border-radius:12px;margin-bottom:10px}
+.profileBox[open]>summary{color:#245948}
+.profileType{margin-left:12px;font-weight:400;color:#526960}
+#namesForm .activityPalette{padding:10px;background:#f4f6f3;border-radius:10px}
+#namesForm .activityPalette input{padding:2px;margin-top:6px;cursor:pointer}
+.settingsSave{position:sticky;bottom:0;background:white;z-index:3;padding:10px 0;border-top:1px solid #dde6dd;margin-top:10px}
+#namesError:empty{display:none}
+.settingsBox dt{font-weight:650}
+.settingsBox dd{margin:4px 0 12px;line-height:1.4}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.9</small><div id="googlePanel"><h2>Google Agenda</h2>
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.10</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -231,14 +249,23 @@ button.card{font-weight:inherit}
 <p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
 <p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels en oppasnotities blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
-<details><summary>Google-categorieën</summary><p id="categoryStatus"></p><div id="categoryRows"></div></details>
+</details><details class="settingsBox"><summary>Google-categorieën</summary><p id="categoryStatus"></p><div id="categoryRows"></div></details>
 <form id="namesForm">
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
-<p><small>Zet <b>#titel: Zwemles</b> op een eigen regel in de beschrijving voor een andere titel op het dashboard. Een handmatig aangepaste titel gaat voor. Zonder herkende profieltag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte dagplanning. Profielen en tags worden bij ingeschakelde synchronisatie ook in Google Drive opgeslagen. <b>#afval</b>, <b>#verjaardag</b> en <b>#trouwdag</b> verschijnen boven de kolomnamen in de dagweergave. Bij #verjaardag en #trouwdag vervangt het dashboard het geboortejaar of trouwjaar in de titel door het aantal jaren. Zo wordt Sam (1976) in 2026 getoond als Sam (50 jaar).</small></p>
-<p role="alert" id="namesError"></p>
-<div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
+<div class="settingsSave"><p role="alert" id="namesError"></p>
+<div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></div></form>
+<details class="settingsBox"><summary>Tags in Google Agenda</summary>
+<dl>
+<dt>#naam</dt><dd>Gebruik de profielnaam of een extra tag. Zonder profieltag ziet iedereen de afspraak.</dd>
+<dt>#onderweg</dt><dd>Een losse rit, bijvoorbeeld <b>#papa #onderweg</b>. De ritkleur gaat voor de categoriekleur.</dd>
+<dt>#titel: Zwemles</dt><dd>Zet dit op een eigen regel voor een andere titel. Een handmatig gekozen titel gaat voor.</dd>
+<dt>#afval</dt><dd>Een kliko boven de kolomnamen.</dd>
+<dt>#verjaardag · #trouwdag</dt><dd>Toon de afspraak bovenaan. Een jaartal in de titel wordt het aantal jaren.</dd>
+<dt>#oppas</dt><dd>Maakt de oppasweergave die dag beschikbaar.</dd>
+<dt>#verberg</dt><dd>Verbergt de afspraak overal, ook in combinatie met andere tags.</dd>
+</dl></details></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
 <form id="careForm">
 <small>OPPASWEERGAVE · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
@@ -277,6 +304,10 @@ function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
 const reserved=new Set(['#afval','#verjaardag','#trouwdag','#verberg'])
 const namesKey='thuis.columns.v2'
+function activityPair(pair){
+ return ['#dceee4','#d6eafc'].map((fallback,i)=>/^#[0-9a-f]{6}$/i.test(pair?.[i])?pair[i]:fallback)
+}
+let activityColors=people.map(()=>activityPair())
 let profileColors=people.map(()=>null)
 let childProfiles=people.map(()=>false)
 let extras=people.map(()=>[])
@@ -312,6 +343,7 @@ try{
  const names=saved?.names??JSON.parse(localStorage.getItem('thuis.columns.v1'))
  if(!nameError(names)){
   useNames(names)
+  activityColors=names.map((_,i)=>activityPair(saved?.activityColors?.[i]))
   profileColors=names.map((_,i)=>/^#[0-9a-f]{6}$/i.test(saved?.colors?.[i])?saved.colors[i]:null)
   childProfiles=names.map((_,i)=>saved?.childProfiles?.[i]===true)
   daycare=names.map((_,i)=>readCarePlan(saved?.daycare?.[i]))
@@ -515,24 +547,30 @@ function workFields(i,isChild=false){
 }
 function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
 function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
+function draftActivities(i){
+ return ['.workColor','.rideColor'].map((selector,j)=>{
+  const field=columnRows.querySelectorAll(selector)[i]
+  return field?.type==='color'?field.value:activityPair(activityColors[i])[j]
+ })
+}
 function draft(){
  const flags=columnRows.querySelectorAll('.isChild')
  const fields=extraInputs()
- return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1]])
+ return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1],draftActivities(i)])
 }
-function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1]])}
+function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1],activityPair(activityColors[i])])}
 function dirty(){return JSON.stringify(draft())!==JSON.stringify(currentRows())}
 function fillRows(rows){
  careDraft=rows.map(r=>readCarePlan(r[4]))
  workDraft=rows.map(r=>readWork(r[2]))
- columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><label>Kleur zonder categorie<input type="color" class="profileColor" value="'+(rows[i][5]||templates[i%templates.length][1])+'"></label><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div>').join('')
+ columnRows.innerHTML=rows.map((_,i)=>'<details class="profileBox"><summary><span class="profileCaption"></span><small class="profileType"></small></summary><div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><div class="activityPalette"><label>Kleur zonder categorie<input type="color" class="profileColor" value="'+(rows[i][5]||templates[i%templates.length][1])+'"></label><label class="workSwatch">Werk<input class="workColor" type="color" value="'+activityPair(rows[i][6])[0]+'"></label><label>Onderweg<input class="rideColor" type="color" value="'+activityPair(rows[i][6])[1]+'"></label></div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div></details>').join('')
  const fields=extraInputs()
  inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
  columnRows.querySelectorAll(".parts").forEach(refreshRides)
  namesForm.oninput()
 }
 function removeColumn(i){fillRows(draft().filter((_,j)=>j!==i))}
-function addColumn(){fillRows([...draft(),['','']]);inputs().at(-1).focus()}
+function addColumn(){fillRows([...draft(),['','']]);const el=inputs().at(-1);el.closest('.profileBox').open=true;el.focus()}
 function leaveSettings(action){
  if(!namesDialog.hidden){
   if(dirty()&&!confirm('Wijzigingen in profielen weggooien?'))return
@@ -549,13 +587,19 @@ function editNames(i=0){
  namesDialog.hidden=false;dashboard.hidden=true;settingsTab.className='on'
  refreshButton.disabled=true;agenda.className='';overview.className=''
  fillRows(currentRows())
+ document.getElementById("connection").open=!token
  prepareGoogle();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
  const outputs=columnRows.querySelectorAll('output')
+ columnRows.querySelectorAll('.profileBox').forEach((box,i)=>{
+  box.querySelector('.profileCaption').textContent=box.querySelector('.colName').value.trim()||'Profiel '+(i+1)
+  box.querySelector('.profileType').textContent=box.querySelector('.isChild').checked?'Kind · Opvang':'Volwassene · Werk'
+ })
  draft().forEach(([name,text],i)=>outputs[i].textContent=[...new Set([tagFor(name),...parseExtras(text)])].join(' · '))
 }
+namesForm.oninvalid=e=>{const box=e.target.closest('.profileBox');if(box)box.open=true}
 namesForm.onsubmit=e=>{
  e.preventDefault()
  const names=inputs().map(f=>f.value.trim())
@@ -573,14 +617,16 @@ namesForm.onsubmit=e=>{
   const bad=plan.days.slice(0,5).findIndex(p=>shiftErrorText(p))
   if(bad!==-1){
    namesError.textContent=names[i]+' · '+workDays[bad]+' · '+shiftErrorText(plan.days[bad])
-   columnRows.querySelectorAll('details')[i].open=true
+   columnRows.querySelectorAll('.profileBox')[i].open=true
+   columnRows.querySelectorAll('.roster')[i].open=true
    return
   }
  }
- try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),activityColors:profiles.map(r=>r[6]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
  useNames(names)
-scheduleCloud(); profileColors=profiles.map(r=>r[5])
+activityColors=profiles.map(r=>r[6])
+ scheduleCloud(); profileColors=profiles.map(r=>r[5])
  extras=tags
  daycare=carePlans
  childProfiles=flags
@@ -672,8 +718,14 @@ function paint(color,pattern){
  const image={stripe:'repeating-linear-gradient(135deg,'+tint+' 0 3px,transparent 3px 9px)',dot:'radial-gradient('+tint+' 1.5px,transparent 1.6px) 0 0/9px 9px',grid:'linear-gradient('+tint+' 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,'+tint+' 1px,transparent 1px) 0 0/12px 12px'}
  return 'background:'+color+' '+(Object.hasOwn(image,pattern)?image[pattern]:'')+';color:'+ink+';border-left-color:'+ink+'55;'
 }
+const taggedRide=x=>x.col==null&&!featured(x)&&/(?:^|[^#\p{L}\p{N}_])#onderweg(?![\p{L}\p{N}_-])/iu.test(x.notes||'')
 function eventPaint(x,i){
- if(x.col!=null)return ''
+ if(x.place==='daycare')return ''
+ if(x.col!=null||taggedRide(x)){
+  const col=x.col??i??group(x)[0]
+  const [office,ride]=activityPair(activityColors[col])
+  return x.place==='car'||x.col==null?paint(ride):paint(office,'stripe')
+ }
  const cat=labels.get(x.category)
  if(cat)return paint(cat.color,cat.pattern)
  const ids=i==null?group(x):[i]
@@ -1030,7 +1082,7 @@ function saveShift(mode){
  if(error){shiftError.textContent=error;return}
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
- try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  if(care)daycare=plans;else work=plans
 scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?'Opvang aangepast':'Werkdag aangepast')
@@ -1080,9 +1132,9 @@ function meal(n,compact=false){
  return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;flex:1;min-width:0" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:16)+'px">'+esc(x.name)+'</strong></button>'+recipe+'</div>'
 }
 function cards(n,i,compact=false){return list(n,i).map(x=>{
- const title=(x.col==null?'':workIcon(x.place))+caption(x)
+ const title=(taggedRide(x)?workIcon('car'):x.col==null?'':workIcon(x.place))+caption(x)
  const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
- return x.col==null?'<button class="card" style="'+eventPaint(x,i)+'" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
+ return x.col==null?'<button class="card" style="'+eventPaint(x,i)+'" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button style="'+eventPaint(x,i)+'" class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
@@ -1102,7 +1154,7 @@ function bands(n,compact=false,overviewMode=false){
   let row=0
   while((rows[row]||0n)&mask)row++
   rows[row]=(rows[row]||0n)|mask
-  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="'+eventPaint(x)+'grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+dayIcon+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
+  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="'+eventPaint(x)+'grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+(taggedRide(x)?workIcon('car'):dayIcon)+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
  }).join('')
 }
 function trio(n,compact){
@@ -1124,7 +1176,7 @@ function track(n,i){
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
   const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='daycare'||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
   const click=x.col==null?'editEvent('+items.indexOf(x)+')':x.place==='office'||x.place==='home'||x.place==='daycare'?'openShift('+n+','+i+')':''
-  return '<button class="block'+(x.col==null?'':x.place==='daycare'?' workItem daycareItem':x.place==='car'?' workItem ride':' workItem')+'" '+(click?'onclick="'+click+'"':'disabled')+' title="'+label+'" style="'+eventPaint(x,i)+'top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+caption(x)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+  return '<button class="block'+(x.col==null?'':x.place==='daycare'?' workItem daycareItem':x.place==='car'?' workItem ride':' workItem')+'" '+(click?'onclick="'+click+'"':'disabled')+' title="'+label+'" style="'+eventPaint(x,i)+'top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(taggedRide(x)?workIcon('car'):x.col==null?'':workIcon(x.place))+caption(x)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
 }
 function restoreWork(n,col){
@@ -1389,7 +1441,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.9')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.10')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -1421,7 +1473,7 @@ function localData(){
   const k=localStorage.key(i)
   if(sharedKey(k))data[k]=localStorage.getItem(k)
  }
- if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,extras,work,daycare,childProfiles})
+ if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,extras,work,daycare,childProfiles})
  return data
 }
 function checkData(d){
@@ -1453,6 +1505,7 @@ function installData(d){
  try{write(d,previous)}catch(err){write(previous,d);throw err}
  config.calendar=d.calendar;config.categories=d.categories
  useNames(p.names)
+ activityColors=p.names.map((_,i)=>activityPair(p.activityColors?.[i]))
  profileColors=p.names.map((_,i)=>hexColor(p.colors?.[i])?p.colors[i]:null)
  childProfiles=p.names.map((_,i)=>p.childProfiles?.[i]===true)
  extras=p.names.map((_,i)=>Array.isArray(p.extras?.[i])?p.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
@@ -1569,7 +1622,3 @@ try{
 if(view?.isHome)home()
 else showDay(Number.isInteger(view?.offset)?view.offset:0,view?.week===true)
 </script></html>
-
-
-
-
