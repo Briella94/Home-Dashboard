@@ -117,6 +117,16 @@ button.band,button.card{min-height:0;text-align:left}
 button.band:hover{background:#235346;color:white}
 button.card{font-weight:inherit}
 #dateHint{font-size:14px}
+.travel{background:#e2eef8;color:#214762;padding:10px 12px;border-radius:12px;margin:6px 0 10px}
+.travel b{font-size:14px}.rideOptions{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#columnRows .shiftLine .travel label:not([hidden]),.travel label:not([hidden]){display:block;font-size:12px;min-height:0}
+#columnRows .shiftLine .travel label[hidden],.travel[hidden]{display:none}
+#namesForm .travel input,.travel input,.travel select{display:block;font:inherit;font-size:14px;color:inherit;border:1px solid #c1d6e5;background:white;width:88px;border-radius:9px;padding:8px;margin:4px 0 0}
+.travel select{width:auto;max-width:100%}.travel .rideHint{display:block;padding:0;color:inherit}
+.block.workItem.ride,.card.workItem.ride,.week .card.workItem.ride{background:#d6eafc;color:#153f5d;border-left-color:#4283b4}
+.block.workItem.ride{padding:0 4px;align-items:center;font-size:12px;min-height:14px;z-index:1}
+.block.ride time{font-size:10px}.block.ride .workIcon{width:14px;height:14px}
+.track:after{z-index:2}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -193,23 +203,81 @@ try{
   extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  }
 }catch{}
-const workIcon=place=>'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(place==='office'?'M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5':'M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7')+'"/></svg>'
-const placeName=x=>x.place==='office'?'Kantoor':'Thuis'
+const workIcon=place=>'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(place==='car'?'M3 11l2-6h14l2 6v8h-3v-2H6v2H3zM3 11h18M6 14h2m8 0h2':place==='office'?'M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5':'M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7')+'"/></svg>'
+const placeName=x=>x.place==='car'?'Onderweg':x.place==='office'?'Kantoor':'Thuis'
+function routeOptions(parts){
+ const data=parts?.[0]?.[3]||{}
+ const duration=v=>Number.isInteger(v)&&v>=0?v:0
+ return {before:duration(data.before),after:duration(data.after),gap:data.gap==null?'auto':['auto','off'].includes(data.gap)?data.gap:duration(data.gap)}
+}
+function routeInfo(parts){
+ if(!parts?.length)return {rides:[]}
+ const route=routeOptions(parts),rides=[]
+ const first=parts[0],last=parts.at(-1)
+ const add=(start,end)=>{
+  const clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+  if(start<end)rides.push([clock(start),clock(end),'car'])
+ }
+ if(first[2]==='office'&&route.before){
+  const end=minutes(first[0])
+  if(end-route.before<360)return {error:'De heenreis begint vóór 06.00. Kies een kortere rit of een latere begintijd.'}
+  add(end-route.before,end)
+ }
+ if(first[2]!==last[2]&&route.gap!=='off'){
+  const a=minutes(first[1]),b=minutes(last[0])
+  const length=route.gap==='auto'?b-a:route.gap
+  if(length>b-a)return {error:'De rit past niet tussen de twee werkblokken.'}
+  if(first[2]==='office')add(a,a+length)
+  else add(b-length,b)
+ }
+ if(last[2]==='office'&&route.after){
+  const start=last[1]==='00:00'?1440:minutes(last[1])
+  if(start+route.after>1440)return {error:'De terugreis eindigt na middernacht.'}
+  add(start,start+route.after)
+ }
+ return {rides}
+}
+function travelFields(parts){
+ const {before,after,gap}=routeOptions(parts)
+ return '<div class="travel"><b>'+workIcon('car')+' Onderweg</b><div class="rideOptions"><label>Heen (min)<input type="number" inputmode="numeric" min="0" step="1" class="before" value="'+before+'"></label><label>Tussen de blokken<select class="gapMode"><option value="auto" '+(gap==='auto'?'selected':'')+'>Hele tussenruimte</option><option value="custom" '+(typeof gap==='number'?'selected':'')+'>Aantal minuten</option><option value="off" '+(gap==='off'?'selected':'')+'>Geen rit</option></select></label><label>Rit (min)<input type="number" class="gapLength" inputmode="numeric" min="0" step="1" value="'+(typeof gap==='number'?gap:30)+'"></label><label>Terug (min)<input type="number" class="after" inputmode="numeric" min="0" step="1" value="'+after+'"></label></div><small class="rideHint"></small></div>'
+}
+function refreshRides(box){
+ const panel=box.querySelector('.travel')
+ if(!panel)return
+ const parts=getParts(box)
+ const first=parts[0],last=parts.at(-1)
+ panel.hidden=!parts.some(p=>p[2]==='office')
+ const between=first?.[2]!==last?.[2]
+ const visible={before:first?.[2]==='office',after:last?.[2]==='office',gapMode:between,gapLength:between&&panel.querySelector('.gapMode').value==='custom'}
+ for(const [cls,show] of Object.entries(visible)){
+  const input=panel.querySelector('.'+cls)
+  input.parentElement.hidden=!show
+  input.disabled=!show||box.hidden
+ }
+ const error=shiftErrorText(parts)
+ panel.querySelector('.rideHint').textContent=error||routeInfo(parts).rides.map(([a,b])=>a+' – '+b).join('  ·  ')||(between&&first[1]===last[0]?'Laat ruimte tussen de werkblokken voor reistijd.':'Geen reistijd ingepland.')
+}
 function shiftErrorText(parts){
+ if(parts?.length){
+  const data=parts[0][3]
+  if(data&&[data.before,data.after,data.gap].some(v=>typeof v==='number'&&(!Number.isInteger(v)||v<0)))return 'Vul hele, positieve minuten of 0 in.'
+ }
  let last=0
  for(const [a,b] of parts||[]){
   if(!a||!b||a<'06:00'||(b!=='00:00'&&b<=a))return 'Kies een begintijd vanaf 06.00 en een latere eindtijd. Gebruik 00.00 voor middernacht.'
   if(minutes(a)<last)return 'Laat het tweede blok beginnen na afloop van het eerste blok.'
   last=b==='00:00'?1440:minutes(b)
  }
- return ''
+ return routeInfo(parts).error||''
 }
 function readWork(value){
  const row=blankWork()
  function clean(data){
   if(!Array.isArray(data))return []
   const parts=typeof data[0]==='string'?[data]:data
-  return parts.slice(0,2).filter(p=>Array.isArray(p)&&[p[0],p[1]].every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))).map(([a,b,place])=>[a,b,place==='office'?'office':'home'])
+  const valid=parts.slice(0,2).filter(p=>Array.isArray(p)&&[p[0],p[1]].every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))).map(([a,b,place])=>[a,b,place==='office'?'office':'home'])
+  if(valid.length)valid[0].push(routeOptions(parts))
+  return valid
  }
  const validDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)
  row.days=row.days.map((_,j)=>{const parts=clean(value?.days?.[j]);return parts.length?parts:null})
@@ -221,10 +289,17 @@ function segments(parts,name){
  return parts.map(([a,b,place],k)=>{
   const label=name+' blok '+(k+1)
   return '<div class="segment"><div class="times">'+[a,b].map((t,j)=>'<label>'+(j?'Tot':'Van')+'<input type="time" aria-label="'+label+(j?' tot':' van')+'" value="'+t+'"></label>').join('')+'</div><div class="places">'+['home','office'].map(p=>'<button type="button" aria-pressed="'+(place===p)+'" onclick="pickPlace(this,\''+p+'\')">'+workIcon(p)+(p==='home'?'Thuis':'Kantoor')+'</button>').join('')+'</div>'+(parts.length===2?'<button type="button" class="cut" aria-label="Verwijder '+label+'" onclick="alterParts(this,'+k+')">×</button>':'')+'</div>'
- }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Werkblok')+'</button>':'')
+ }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Werkblok')+'</button>' :'')+travelFields(parts)
 }
 function getParts(box){
- return [...box.querySelectorAll('.segment')].map(el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),el.querySelector('.places button').getAttribute('aria-pressed')==='true'?'home':'office'])
+ const parts=[...box.querySelectorAll('.segment')].map(el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),el.querySelector('.places button').getAttribute('aria-pressed')==='true'?'home':'office'])
+ const panel=box.querySelector?.('.travel')
+ if(panel&&parts.length){
+  const value=cls=>panel.querySelector('.'+cls).value
+  const gap=value('gapMode')
+  parts[0].push({before:Number(value('before')),after:Number(value('after')),gap:gap==='custom'?Number(value('gapLength')):gap})
+ }
+ return parts
 }
 function pickPlace(button,place){
  const box=button.closest('.parts')
@@ -234,7 +309,11 @@ function pickPlace(button,place){
 }
 function alterParts(button,index){
  const box=button.closest('.parts'),parts=getParts(box)
- if(index>=0)parts.splice(index,1)
+ if(index>=0){
+  const options=routeOptions(parts)
+  parts.splice(index,1)
+  if(parts.length)parts[0][3]=options
+ }
  else if(!parts.length)parts.push(['09:00','17:00','home'])
  else{
   const end=parts[0][1]
@@ -244,6 +323,7 @@ function alterParts(button,index){
  syncParts(box)
 }
 function syncParts(box){
+ refreshRides(box)
  if(box===dateParts){shiftError.textContent='';return}
  const {col,day}=box.dataset
  workDraft[col].days[day]=box.hidden?null:getParts(box)
@@ -286,6 +366,7 @@ function fillRows(rows){
  columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Kolom '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder kolom '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i)+'</div>').join('')
  const fields=extraInputs()
  inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
+ columnRows.querySelectorAll(".parts").forEach(refreshRides)
  namesForm.oninput()
 }
 function removeColumn(i){fillRows(draft().filter((_,j)=>j!==i))}
@@ -586,7 +667,12 @@ function partsFor(plan,d){
 }
 function workItems(n,i){
  const d=key(n)
- return people.flatMap(([name],col)=>i!=null&&i!==col?[]:partsFor(work[col],d).map(([a,b,place])=>({date:d,a,b,place,t:i==null?'Werk · '+name:'Werk',col})))
+ return people.flatMap(([name],col)=>{
+  if(i!=null&&i!==col)return []
+  const parts=partsFor(work[col],d)
+  const rides=routeInfo(parts).rides||[]
+  return [...parts,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,t:(place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
+ })
 }
 function editDate(button,i){
  const field=button.parentElement.querySelector('input')
@@ -600,6 +686,7 @@ function showShift(d,col,draftMode){
  const label=draftMode?inputs()[col].value:people[col][0]
  shiftInfo.textContent=label+' · '+new Date(d+'T12:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
  dateParts.innerHTML=segments(partsFor(plan,d),'Werk')
+ refreshRides(dateParts)
  resetDay.hidden=!Object.hasOwn(plan.changes,d)
  saveDay.textContent=draftMode?'Toepassen':'Opslaan'
  dateHint.textContent=draftMode?'Alleen voor deze datum. Sla daarna de instellingen op.':'Alleen voor deze datum. Je vaste weekschema blijft hetzelfde.'
@@ -663,7 +750,7 @@ function meal(n,compact=false){
 function cards(n,i,compact=false){return list(n,i).map(x=>{
  const title=(x.col==null?'':workIcon(x.place))+esc(x.t)
  const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
- return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
+ return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='car'?' ride':'')+'" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
@@ -703,9 +790,9 @@ function track(n,i){
   cluster.width=ends.length;event.col=col;event.cluster=cluster
  }
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
-  const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null?'':' · '+placeName(x))).replaceAll('"','&quot;')
+  const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
   const click=x.col==null?'editEvent('+items.indexOf(x)+')':'openShift('+n+','+i+')'
-  return '<button class="block'+(x.col==null?'':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+  return '<button class="block'+(x.col==null?'':x.place==='car'?' workItem ride':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
 }
 function timeline(n,headers){
@@ -836,5 +923,6 @@ try{
 if(view?.isHome)home()
 else showDay(Number.isInteger(view?.offset)?view.offset:0,view?.week===true)
 </script></html>
+
 
 
