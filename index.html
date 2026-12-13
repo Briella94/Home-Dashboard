@@ -173,6 +173,9 @@ button.card{font-weight:inherit}
 .careNow{position:absolute;width:100%;height:2px;background:#d35236;z-index:4;pointer-events:none}
 .careNow:before{content:'';position:absolute;top:-3px;left:-4px;width:8px;height:8px;border-radius:100%;background:#d35236}
 @media(max-width:700px){#careCanvas{min-width:620px}#careView header{position:sticky;left:0}.careActions button{font-size:13px;padding:6px}}
+#columnRows .columnEntry .childFlag{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:8px 14px;min-height:44px;background:#eff2ed;cursor:pointer;margin:0 0 12px}
+#columnRows .childFlag:has(:checked){background:#d7eae0;color:#174e3d}
+#namesForm .childFlag input.isChild{width:20px;height:20px;accent-color:#215746;margin:0;padding:0}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -185,10 +188,10 @@ button.card{font-weight:inherit}
 <small>Gebruik alleen voor een aparte gedeelde agenda de agenda-ID. Vul nooit een Client secret in. Alleen de twee instellingen blijven in deze browser bewaard. Google geeft tijdelijk leestoegang tot afspraken op je agenda’s. Dit dashboard haalt één agenda op.</small>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
 <form id="namesForm">
-<h2 id="namesTitle">Kolommen</h2>
-<p>De naam telt altijd mee. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere kolommen voor gedeelde afspraken.</p>
-<div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Kolom toevoegen</button>
-<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppas. Daar maak je een aparte, lokale dagplanning. De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<h2 id="namesTitle">Profielen</h2>
+<p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
+<div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
+<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppas. Daar maak je een aparte, lokale dagplanning. Profielen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -226,6 +229,7 @@ function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
 const reserved=new Set(['#afval','#verberg'])
 const namesKey='thuis.columns.v2'
+let childProfiles=people.map(()=>false)
 let extras=people.map(()=>[])
 const workDays=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag']
 const blankWork=()=>({days:Array(7).fill(null),changes:{}})
@@ -234,10 +238,10 @@ const defaults=people.map(p=>p[0])
 const tagFor=name=>'#'+name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'')
 const tag=i=>tagFor(people[i][0])
 function nameError(names){
- if(!Array.isArray(names)||!names.length||names.some(n=>typeof n!=='string'||n.length>32||tagFor(n)==='#'))return 'Geef elke kolom een naam met letters of cijfers.'
+ if(!Array.isArray(names)||!names.length||names.some(n=>typeof n!=='string'||n.length>32||tagFor(n)==='#'))return 'Geef elk profiel een naam met letters of cijfers.'
  const tags=names.map(tagFor)
  if(tags.some(t=>reserved.has(t)))return 'De tags #afval en #verberg zijn gereserveerd. Kies een andere naam.'
- if(new Set(tags).size!==names.length)return 'Kies voor elke kolom een andere tag.'
+ if(new Set(tags).size!==names.length)return 'Kies voor elk profiel een andere tag.'
  return ''
 }
 const templates=people.slice()
@@ -258,6 +262,7 @@ try{
  const names=saved?.names??JSON.parse(localStorage.getItem('thuis.columns.v1'))
  if(!nameError(names)){
   useNames(names)
+  childProfiles=names.map((_,i)=>saved?.childProfiles?.[i]===true)
   work=names.map((_,i)=>readWork(saved?.work?.[i]))
   extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  }
@@ -433,14 +438,15 @@ function workFields(i){
 function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
 function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
 function draft(){
+ const flags=columnRows.querySelectorAll('.isChild')
  const fields=extraInputs()
- return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork()])
+ return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true])
 }
-function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork()])}
+function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true])}
 function dirty(){return JSON.stringify(draft())!==JSON.stringify(currentRows())}
 function fillRows(rows){
  workDraft=rows.map(r=>readWork(r[2]))
- columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Kolom '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder kolom '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i)+'</div>').join('')
+ columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i)+'</div>').join('')
  const fields=extraInputs()
  inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
  columnRows.querySelectorAll(".parts").forEach(refreshRides)
@@ -450,7 +456,7 @@ function removeColumn(i){fillRows(draft().filter((_,j)=>j!==i))}
 function addColumn(){fillRows([...draft(),['','']]);inputs().at(-1).focus()}
 function leaveSettings(action){
  if(!namesDialog.hidden){
-  if(dirty()&&!confirm('Wijzigingen in kolommen weggooien?'))return
+  if(dirty()&&!confirm('Wijzigingen in profielen weggooien?'))return
   cancelNames()
  }
  action()
@@ -480,7 +486,9 @@ namesForm.onsubmit=e=>{
  if(tags.flat().includes('#verberg')){namesError.textContent='De tag #verberg is gereserveerd voor verborgen afspraken.';return}
  if(tags.flat().includes('#afval')){namesError.textContent='De tag #afval hoort automatisch bij de eerste twee kolommen.';return}
  if(!tags.flat().every(validExtra)){namesError.textContent='Gebruik letters, cijfers, streepjes of underscores in een tag.';return}
- const plans=draft().map(r=>r[2])
+ const profiles=draft()
+ const plans=profiles.map(r=>r[2])
+ const flags=profiles.map(r=>r[3])
  for(const [i,plan] of plans.entries()){
   const bad=plan.days.findIndex(p=>shiftErrorText(p))
   if(bad!==-1){
@@ -489,10 +497,11 @@ namesForm.onsubmit=e=>{
    return
   }
  }
- try{localStorage.setItem(namesKey,JSON.stringify({names,extras:tags,work:plans}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names,extras:tags,work:plans,childProfiles:flags}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
  useNames(names)
  extras=tags
+ childProfiles=flags
  work=plans
  cancelNames()
 }
@@ -587,7 +596,7 @@ function disconnectGoogle(){
  repaint()
 }
 function connectGoogle(){
- if(dirty()){googleStatus('Sla de gewijzigde kolommen en tags eerst op.');return}
+ if(dirty()){googleStatus('Sla de gewijzigde profielen en tags eerst op.');return}
  const id=clientField.value.trim(),calendar=calendarField.value.trim()
  if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)){
   googleStatus('Vul de volledige Client ID in die eindigt op .apps.googleusercontent.com.');return
@@ -783,7 +792,7 @@ function saveShift(mode){
  if(error){shiftError.textContent=error;return}
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
- try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),extras,work:plans}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),extras,work:plans,childProfiles}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  work=plans
  workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':'Werkdag aangepast')
