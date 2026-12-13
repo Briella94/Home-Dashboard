@@ -180,28 +180,36 @@ button.card{font-weight:inherit}
 .repeatCare{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-left:22px}
 .repeatCare select{font:inherit;font-size:14px;padding:8px;border:1px solid #becfc8;border-radius:10px;background:white;color:inherit}
 .block.daycareItem,.card.workItem.daycareItem,.week .card.workItem.daycareItem{background:#e8e1f7;color:#44346a;border-left-color:#9573ca}
+.categoryRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.categoryRow strong{flex:1;min-width:120px;padding:10px;border-radius:10px;overflow-wrap:anywhere}
+.categoryRow select{font:inherit;padding:8px;border-radius:8px}
+#namesDialog input[type=color]{width:56px;height:40px;padding:3px}
+#namesDialog #useDrive,#namesDialog #useLabels{display:inline;width:20px;vertical-align:middle}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
-<div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
+<div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
 <main id="namesDialog" hidden><h1>Instellingen</h1><div id="googlePanel"><h2>Google Agenda</h2>
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
-<small>Gebruik alleen voor een aparte gedeelde agenda de agenda-ID. Vul nooit een Client secret in. Alleen de twee instellingen blijven in deze browser bewaard. Google geeft tijdelijk leestoegang tot afspraken op je agenda’s. Dit dashboard haalt één agenda op.</small>
+<small>Gebruik alleen voor een aparte gedeelde agenda de agenda-ID. Vul nooit een Client secret in. De verbindingsinstellingen blijven in deze browser bewaard. Google geeft tijdelijk leestoegang tot afspraken op je agenda’s. Dit dashboard haalt één agenda op.</small>
+<p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
+<p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels en oppasnotities blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
+<details><summary>Google-categorieën</summary><p id="categoryStatus"></p><div id="categoryRows"></div></details>
 <form id="namesForm">
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
-<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte, lokale dagplanning. Profielen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte dagplanning. Profielen en tags worden bij ingeschakelde synchronisatie ook in Google Drive opgeslagen. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
 <form id="careForm">
 <small>OPPASWEERGAVE · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
-<p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Je aanpassingen blijven op dit apparaat.</p>
+<p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Bij ingeschakelde synchronisatie worden ook de notities gedeeld met je andere apparaten.</p>
 <div id="careChoices"></div>
 <label for="careNoteInput"><strong>Bijzonderheden</strong> (alleen deze dag)</label>
 <textarea id="careNoteInput" rows="3" placeholder="Wat moet de oppas vandaag weten?"></textarea>
@@ -222,7 +230,7 @@ button.card{font-weight:inherit}
 <small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Lokale titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
 <dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
 <h3 id="mealAction"></h3><label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
-<p><small>Alleen opgeslagen in deze browser op dit apparaat.</small></p><p id="warning" role="alert"></p>
+<p><small>Opgeslagen in deze browser en bij ingeschakelde synchronisatie ook in Google Drive.</small></p><p id="warning" role="alert"></p>
 <div class="row"><button id="clearMeal" type="button" onclick="saveMeal(null)">Wissen</button><button type="button" onclick="menuDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
 <dialog id="ahDialog"><h2>AH-maaltijdplanner</h2><label for="pasteAH">Plak de gedeelde tekst uit de AH-app.</label>
 <textarea id="pasteAH" rows="5" oninput="previewAH()" placeholder="Plak hier de planning uit de AH-app"></textarea>
@@ -236,6 +244,7 @@ function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
 const reserved=new Set(['#afval','#verberg'])
 const namesKey='thuis.columns.v2'
+let profileColors=people.map(()=>null)
 let childProfiles=people.map(()=>false)
 let extras=people.map(()=>[])
 const workDays=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag' ]
@@ -270,6 +279,7 @@ try{
  const names=saved?.names??JSON.parse(localStorage.getItem('thuis.columns.v1'))
  if(!nameError(names)){
   useNames(names)
+  profileColors=names.map((_,i)=>/^#[0-9a-f]{6}$/i.test(saved?.colors?.[i])?saved.colors[i]:null)
   childProfiles=names.map((_,i)=>saved?.childProfiles?.[i]===true)
   daycare=names.map((_,i)=>readCarePlan(saved?.daycare?.[i]))
   work=names.map((_,i)=>readWork(saved?.work?.[i]))
@@ -475,14 +485,14 @@ function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags
 function draft(){
  const flags=columnRows.querySelectorAll('.isChild')
  const fields=extraInputs()
- return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan()])
+ return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1]])
 }
-function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan()])}
+function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1]])}
 function dirty(){return JSON.stringify(draft())!==JSON.stringify(currentRows())}
 function fillRows(rows){
  careDraft=rows.map(r=>readCarePlan(r[4]))
  workDraft=rows.map(r=>readWork(r[2]))
- columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div>').join('')
+ columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><label>Kleur zonder categorie<input type="color" class="profileColor" value="'+(rows[i][5]||templates[i%templates.length][1])+'"></label><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div>').join('')
  const fields=extraInputs()
  inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
  columnRows.querySelectorAll(".parts").forEach(refreshRides)
@@ -534,9 +544,10 @@ namesForm.onsubmit=e=>{
    return
   }
  }
- try{localStorage.setItem(namesKey,JSON.stringify({names,extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
  useNames(names)
+scheduleCloud(); profileColors=profiles.map(r=>r[5])
  extras=tags
  daycare=carePlans
  childProfiles=flags
@@ -584,6 +595,82 @@ add('17:00','17:45','Koken','#papa')
 
 }
 const configKey='thuis.google.v1'
+let canReadLabels=false
+let labels=new Map(),labelStatus='',labelAccess=false
+const patterns={plain:'Effen',stripe:'Strepen',dot:'Stippen',grid:'Ruitjes'}
+const hexColor=v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)
+function paint(color,pattern){
+ if(!hexColor(color))return ''
+ const [r,g,b]=color.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+ const dark=.2126*r+.7152*g+.0722*b<.179
+ const ink=dark?'#fff':'#000',tint=ink+'18'
+ const image={stripe:'repeating-linear-gradient(135deg,'+tint+' 0 3px,transparent 3px 9px)',dot:'radial-gradient('+tint+' 1.5px,transparent 1.6px) 0 0/9px 9px',grid:'linear-gradient('+tint+' 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,'+tint+' 1px,transparent 1px) 0 0/12px 12px'}
+ return 'background:'+color+' '+(Object.hasOwn(image,pattern)?image[pattern]:'')+';color:'+ink+';border-left-color:'+ink+'55;'
+}
+function eventPaint(x,i){
+ if(x.col!=null)return ''
+ const cat=labels.get(x.category)
+ if(cat)return paint(cat.color,cat.pattern)
+ const ids=i==null?group(x):[i]
+ return ids.length===1?paint(profileColors[ids[0]]):''
+}
+function caption(x){
+ const name=labels.get(x.category)?.name
+ return esc(x.t)+(name?' · '+esc(name):'')
+}
+function renderLabels(){
+ categoryRows.innerHTML=''
+ categoryStatus.textContent=labelStatus||'Vink categorieën aan en verbind opnieuw met Google.'
+ for(const cat of labels.values()){
+  const row=document.createElement('div')
+  row.className='categoryRow'
+  row.innerHTML='<strong></strong><input type="color" aria-label="Kleur categorie"><select aria-label="Patroon">'+Object.entries(patterns).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><button type="button">Herstel</button>'
+  const [sample,color,pattern,reset]=row.children
+  sample.textContent=cat.name||'Zonder naam'
+  function preview(){
+   color.value=cat.color;pattern.value=cat.pattern
+   sample.style.cssText=paint(cat.color,cat.pattern)
+  }
+  row.onchange=()=>{
+   try{localStorage.setItem(cat.key,JSON.stringify({color:color.value===cat.base?null:color.value,pattern:pattern.value}))}
+   catch{notice('Opslaan mislukt');preview();return}
+   scheduleCloud();cat.color=color.value;cat.pattern=pattern.value;preview()
+  }
+  reset.onclick=()=>{color.value=cat.base;pattern.value='plain';row.onchange()}
+  preview();categoryRows.appendChild(row)
+ }
+}
+async function loadLabels(){
+ const calendarAtStart=config.calendar
+ const login=loginNo
+ labelStatus='Categorieën ophalen…'
+ try{
+  const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(config.calendar||'primary'))
+  url.searchParams.set('fields','id,labelProperties(eventLabels(id,name,backgroundColor))')
+  const response=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(login!==loginNo||calendarAtStart!==config?.calendar)return
+  const next=new Map()
+  for(const entry of data.labelProperties?.eventLabels||[]){
+   if(!entry.id||!hexColor(entry.backgroundColor))continue
+   const key='thuis.category.'+encodeURIComponent(data.id)+'.'+entry.id
+   let value
+   try{value=JSON.parse(localStorage.getItem(key))}catch{}
+   const base=entry.backgroundColor.toLowerCase()
+   next.set(entry.id,{key,base,name:entry.name||'',color:hexColor(value?.color)?value.color:base,pattern:Object.hasOwn(patterns,value?.pattern)?value.pattern:'plain'})
+  }
+  labels=next
+  labelStatus=labels.size?'Kleur en patroon worden direct opgeslagen.':'Google heeft geen categorieën voor deze agenda teruggegeven.'
+ }catch{
+  if(login!==loginNo||calendarAtStart!==config?.calendar)return
+  labelStatus='Categorieën ophalen mislukt. Controleer de leesrechten voor agenda’s.'
+ }
+ if(!namesDialog.hidden)renderLabels()
+ else if(loaded&&!pending)repaint()
+}
+
+const categoryScope='https://www.googleapis.com/auth/calendar.calendars.readonly'
 const scope='https://www.googleapis.com/auth/calendar.events.readonly'
 const demoItems=items
 let config=null,token='',until=0,requestNo=0,loginNo=0,loaded='',pending='',statusText='',expiryTimer
@@ -601,6 +688,8 @@ function googleStatus(value){
  disconnectBtn.hidden=!config
 }
 function prepareGoogle(){
+ useDrive.checked=!!config?.cloud
+ useLabels.checked=!!config?.categories;renderLabels()
  clientField.value=config?.id||''
  calendarField.value=config?.calendar||''
  googleStatus(statusText||'Nog niet verbonden. Je ziet nu voorbeeldafspraken.')
@@ -613,6 +702,8 @@ function prepareGoogle(){
  document.head.appendChild(script)
 }
 function clearAccess(){
+ driveOn=false;canReadLabels=false;cloudMessage('');clearTimeout(cloudTimer)
+ labels.clear();labelStatus='';labelAccess=false;categoryRows.innerHTML='';categoryStatus.textContent=''
  clearTimeout(expiryTimer)
  token='';until=0;loaded='';pending='';requestNo++;loginNo++
  items=[]
@@ -643,27 +734,35 @@ function connectGoogle(){
   googleStatus('Gebruik een agenda-ID met @, geen link. Laat leeg voor je primaire agenda.');return
  }
  if(!window.google?.accounts?.oauth2){prepareGoogle();googleStatus('Google wordt geladen. Tik zo nog eens op Verbinden.');return}
- try{localStorage.setItem(configKey,JSON.stringify({id,calendar}))}
+ const categories=!!useLabels.checked,cloud=!!useDrive.checked
+ try{localStorage.setItem(configKey,JSON.stringify({id,calendar,categories,cloud}))}
  catch{googleStatus('Sta lokale opslag in deze browser toe om te koppelen.');return}
  clearAccess()
- config={id,calendar}
+ config={id,calendar,categories,cloud}
  const attempt=loginNo
  googleStatus('Geef toestemming in het Google-venster.')
  function failed(){if(attempt===loginNo)googleStatus('Niet verbonden. Controleer je Client ID, testgebruiker en pop-upinstellingen.')}
  try{
   const oauth=window.google.accounts.oauth2
   const client=oauth.initTokenClient({
-   client_id:id,scope,include_granted_scopes:false,error_callback:failed,
+   client_id:id,scope:[scope,...(categories?[categoryScope]:[]),...(cloud?[driveScope]:[])].join(" "),include_granted_scopes:false,error_callback:failed,
    callback:response=>{
     if(attempt!==loginNo)return
     if(!response.access_token||!oauth.hasGrantedAllScopes(response,scope)){failed();return}
     token=response.access_token
+    canReadLabels=categories&&oauth.hasGrantedAllScopes(response,categoryScope)
+    labelAccess=canReadLabels
+    driveOn=cloud&&oauth.hasGrantedAllScopes(response,driveScope)
+    if(cloud&&!driveOn)cloudMessage('Drive-toestemming ontbreekt. Instellingen blijven lokaal.')
+    if(labelAccess)loadLabels()
+    else if(categories)labelStatus='Geen leestoegang voor categorieën.'
     const ttl=Math.max(1,Number(response.expires_in||3600)-30)*1000
     until=Date.now()+ttl
     expiryTimer=setTimeout(expireAccess,ttl)
     googleStatus('Agenda ophalen…')
     if(!namesDialog.hidden)cancelNames()
     else redraw()
+    if(driveOn)syncCloud()
    }
   })
   client.requestAccessToken({prompt:'select_account'})
@@ -684,7 +783,7 @@ function editEvent(index){
  const x=items[index]
  if(!x)return
  editingEvent=x
- detailText.textContent=x.original||x.t
+ detailText.textContent=(x.original||x.t)+(labels.get(x.category)?.name?' · '+labels.get(x.category).name:'')
  eventTime.textContent=x.date.split('-').reverse().join('-')+' · '+(x.allDay?'Hele dag':x.a+' – '+x.b)
  titleControls.hidden=!x.id
  localTitle.value=x.t
@@ -695,7 +794,7 @@ function editEvent(index){
  detail.showModal()
 }
 function updateRange(){
- rangeHint.textContent=titleRange.value==='all'?'Dit vervangt ook losse titels voor deze reeks. Herstellen wist alle lokale titels van de reeks.':'Alleen in deze browser. Google Agenda blijft ongewijzigd.'
+ rangeHint.textContent=titleRange.value==='all'?'Dit vervangt ook losse titels voor deze reeks. Herstellen wist alle lokale titels van de reeks.':'Alleen in het dashboard. Google Agenda blijft ongewijzigd.'
 }
 function saveTitle(reset){
  const x=editingEvent
@@ -715,7 +814,7 @@ function saveTitle(reset){
  }
  try{localStorage.setItem(titleKey(),JSON.stringify(map))}
  catch{titleError.textContent='Opslaan is niet gelukt.';return}
- for(const item of items)if(item.id)item.t=displayTitle(item,map)
+scheduleCloud(); for(const item of items)if(item.id)item.t=displayTitle(item,map)
  detail.close();redraw()
 }
 detail.onclose=()=>{editingEvent=null;localTitle.value='';detailText.textContent='';eventTime.textContent=''}
@@ -726,7 +825,7 @@ function calendarRows(events,first){
   if(event.status==='cancelled'||!event.start||!event.end)continue
   const allDay=!!event.start.date
   const start=new Date(event.start.dateTime),end=new Date(event.end.dateTime)
-  const meta={id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
+  const meta={category:event.eventLabelId,id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
   const t=displayTitle(meta,titles)
   const notes=(event.description||'').replace(/<[^>]*>|&nbsp;/gi,' ')
   if(hiddenEvent(notes))continue
@@ -761,11 +860,14 @@ function syncCalendar(force=false){
  async function retrieve(){
   const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(config.calendar||'primary')+'/events')
   url.search=new URLSearchParams({timeMin:midnight(first).toISOString(),timeMax:midnight(first+7).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:'2500',fields:'nextPageToken,items(id,recurringEventId,status,summary,description,start,end)'})
+  const fields=url.searchParams.get('fields')
+  if(labelAccess)url.searchParams.set('fields',fields.replace('items(','items(eventLabelId,'))
   const events=[]
   do{
    const response=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)})
    if(serial!==requestNo)return
    if(response.status===401){expireAccess();return}
+   if(response.status===400&&url.searchParams.get('fields')!==fields){url.searchParams.set('fields',fields);continue}
    if(!response.ok)throw response.status
    const data=await response.json()
    if(serial!==requestNo)return
@@ -832,10 +934,10 @@ function saveShift(mode){
  if(error){shiftError.textContent=error;return}
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
- try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  if(care)daycare=plans;else work=plans
- workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?'Opvang aangepast':'Werkdag aangepast')
+scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?'Opvang aangepast':'Werkdag aangepast')
 }
 function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand(x)&&group(x).length&&(i==null||group(x).includes(i))).concat(workItems(n,i)).sort((a,b)=>a.a.localeCompare(b.a))}
 let menuDay=0
@@ -861,7 +963,7 @@ function saveMeal(value){
  if(value)localStorage.setItem(storageKey(menuDay),JSON.stringify(value))
  else localStorage.removeItem(storageKey(menuDay))
  }catch{warning.textContent='Opslaan lukt hier niet. Open het bestand in Chrome en sta lokale opslag toe.';return}
- menuDialog.close()
+scheduleCloud(); menuDialog.close()
  if(isHome)home();else showDay(offset,week)
 }
 menuForm.onsubmit=e=>{
@@ -882,9 +984,9 @@ function meal(n,compact=false){
  return '<div class="meal">'+(compact?'':dish)+'<button type="button" class="editMeal" style="margin:0;flex:1;min-width:0" onclick="editMeal('+n+')"><strong style="font-size:'+(compact?14:18)+'px">'+esc(x.name)+'</strong></button>'+recipe+'</div>'
 }
 function cards(n,i,compact=false){return list(n,i).map(x=>{
- const title=(x.col==null?'':workIcon(x.place))+esc(x.t)
+ const title=(x.col==null?'':workIcon(x.place))+caption(x)
  const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
- return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
+ return x.col==null?'<button class="card" style="'+eventPaint(x,i)+'" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
@@ -896,7 +998,7 @@ function bands(n,compact=false,overviewMode=false){
   const ids=group(x), names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
   const split=ids.at(-1)-ids[0]+1!==ids.length
   const label=ids.length===people.length?'Iedereen':names
-  const title=(!x.allDay&&x.a?esc(x.a)+' · ':'')+esc(x.t)+(split&&!overviewMode?' · '+names:'')
+  const title=(!x.allDay&&x.a?esc(x.a)+' · ':'')+caption(x)+(split&&!overviewMode?' · '+names:'')
   const solo=ids.length===1
   const badge=overviewMode?label:compact||!x.allDay?'':'Hele dag'
   const start=split?1:ids[0]+1, width=split?people.length:ids.length
@@ -904,7 +1006,7 @@ function bands(n,compact=false,overviewMode=false){
   let row=0
   while((rows[row]||0n)&mask)row++
   rows[row]=(rows[row]||0n)|mask
-  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(isWaste(x)?'waste':solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+(isWaste(x)?binIcon:dayIcon)+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
+  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(isWaste(x)?'waste':solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="'+eventPaint(x)+'grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+(isWaste(x)?binIcon:dayIcon)+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
  }).join('')
 }
 function trio(n,compact){
@@ -926,7 +1028,7 @@ function track(n,i){
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
   const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='daycare'||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
   const click=x.col==null?'editEvent('+items.indexOf(x)+')':x.place==='office'||x.place==='home'||x.place==='daycare'?'openShift('+n+','+i+')':''
-  return '<button class="block'+(x.col==null?'':x.place==='daycare'?' workItem daycareItem':x.place==='car'?' workItem ride':' workItem')+'" '+(click?'onclick="'+click+'"':'disabled')+' title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+  return '<button class="block'+(x.col==null?'':x.place==='daycare'?' workItem daycareItem':x.place==='car'?' workItem ride':' workItem')+'" '+(click?'onclick="'+click+'"':'disabled')+' title="'+label+'" style="'+eventPaint(x,i)+'top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+caption(x)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
 }
 function restoreWork(n,col){
@@ -1033,7 +1135,7 @@ careForm.onsubmit=e=>{
   localStorage.setItem(careKey(careDay),JSON.stringify(p))
  }
  catch{careError.textContent='Opslaan lukt niet. Controleer de lokale opslag.';return}
- careEdit.close()
+scheduleCloud(); careEdit.close()
  if(e.submitter?.value==='view')showCare(p)
  else notice('Oppasplanning voor deze dag opgeslagen')
 }
@@ -1151,7 +1253,7 @@ function applyAH(){
  try{
   for(const {n,name,url} of chosen)localStorage.setItem(storageKey(n),JSON.stringify({name,url}))
  }catch{previewAH();problemAH.textContent='Opslaan is niet volledig gelukt. Controleer de lokale opslag in je browser.';return}
- ahDialog.close();showDay(chosen[0].n,chosen.length>1)
+scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
 function tick(){careClock();markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 // Snapshot static markup before rendering, so edits need no manual version bump.
@@ -1166,7 +1268,7 @@ function notice(text){
 function busy(){return careView.open||careEdit.open||workDialog.open||detail.open||!namesDialog.hidden||menuDialog.open||ahDialog.open}
 function redraw(){isHome?home():showDay(offset,week)}
 async function checkUpdate(manual=false){
- if(manual)resumeSync()
+ if(manual){resumeSync();syncCloud()}
  if(busy()||document.hidden||checking)return
  if(location.protocol==='file:'){if(manual)location.reload();return}
  checking=true
@@ -1179,6 +1281,7 @@ async function checkUpdate(manual=false){
   if(!page.querySelector('#board'))throw Error()
   if(busy()||document.hidden)return
   if(snapshot(page)!==original){
+   if(cloudRunning){notice("Wacht even tot de synchronisatie klaar is.");return}
    if(token&&!manual){notice('Nieuwe versie beschikbaar. Tik op Verversen om opnieuw te koppelen.');return}
    const target=new URL(location.href)
    target.searchParams.set('update',Date.now())
@@ -1195,7 +1298,158 @@ function checkDay(){
   base.setTime(Date.now());base.setHours(12,0,0,0);redraw()
  }
 }
-function resumeDashboard(){if(!document.hidden){checkDay();resumeSync();checkUpdate()}}
+const driveScope='https://www.googleapis.com/auth/drive.appdata'
+const syncBase='thuis.cloud.base'
+let driveOn=false,cloudRunning=false,cloudTimer,cloudAgain=false
+function cloudMessage(t){
+ cloudStatus.textContent=t
+ cloudHint.textContent=t
+ cloudHint.hidden=!t
+}
+function scheduleCloud(){
+ if(!driveOn)return
+ clearTimeout(cloudTimer)
+ cloudTimer=setTimeout(syncCloud,500)
+}
+function sharedKey(k){
+ return k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
+}
+function localData(){
+ const data={calendar:config.calendar,categories:!!config.categories}
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i)
+  if(sharedKey(k))data[k]=localStorage.getItem(k)
+ }
+ if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,extras,work,daycare,childProfiles})
+ return data
+}
+function checkData(d){
+ if(typeof d?.calendar!=='string'||(d.calendar&&!/^[^\s/:@]+@[^\s/:@]+$/.test(d.calendar))||typeof d.categories!=='boolean')throw Error()
+ for(const [k,v] of Object.entries(d)){
+  if(k==='calendar'||k==='categories')continue
+  if(!sharedKey(k)||typeof v!=='string')throw Error()
+  if(k===partnerKey)continue
+  const p=JSON.parse(v)
+  if(!p||typeof p!=='object')throw Error()
+  if(k.startsWith('thuis.oppas.')){
+   const time=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+   for(const a of ['work','stand','food','partner'])if(!Array.isArray(p[a])||p[a].length!==(a==='partner'?1:2)||!p[a].every(time))throw Error()
+   if(!p.show||!Array.isArray(p.meetings)||p.meetings.some(m=>!time(m.a)||!time(m.b)||typeof m.title!=='string')||validateCare(p))throw Error()
+  }
+ }
+ const p=JSON.parse(d[namesKey])
+ if(nameError(p.names))throw Error()
+ return p
+}
+function installData(d){
+ const p=checkData(d)
+ const previous=localData()
+ function write(data,other){
+  for(const k of Object.keys(other))if(sharedKey(k)&&!(k in data))localStorage.removeItem(k)
+  for(const [k,v] of Object.entries(data))if(sharedKey(k))localStorage.setItem(k,v)
+  localStorage.setItem(configKey,JSON.stringify({...config,calendar:data.calendar,categories:data.categories}))
+ }
+ try{write(d,previous)}catch(err){write(previous,d);throw err}
+ config.calendar=d.calendar;config.categories=d.categories
+ useNames(p.names)
+ profileColors=p.names.map((_,i)=>hexColor(p.colors?.[i])?p.colors[i]:null)
+ childProfiles=p.names.map((_,i)=>p.childProfiles?.[i]===true)
+ extras=p.names.map((_,i)=>Array.isArray(p.extras?.[i])?p.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
+ work=p.names.map((_,i)=>readWork(p.work?.[i]))
+ daycare=p.names.map((_,i)=>readCarePlan(p.daycare?.[i]))
+ labels.clear();labelAccess=config.categories&&canReadLabels
+ if(labelAccess)loadLabels()
+ else if(config.categories)labelStatus='Vink Google-categorieën aan en verbind opnieuw voor leestoegang.'
+ requestNo++;loaded='';pending='';items=[];redraw()
+}
+function reconcile(base,local,remote){
+ const result={}
+ for(const k of new Set([...Object.keys(local),...Object.keys(remote),...Object.keys(base||{})])){
+  let value=remote[k]
+  if(local[k]!==remote[k]){
+   if(!base||local[k]!==base[k]&&remote[k]!==base[k])return null
+   if(remote[k]===base[k])value=local[k]
+  }
+  if(value!==undefined)result[k]=value
+ }
+ return result
+}
+const sameData=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k])
+async function syncCloud(){
+ if(!driveOn||!token||Date.now()>=until)return
+ if(cloudRunning){cloudAgain=true;return}
+ cloudRunning=true
+ const session=loginNo
+ const active=()=>session===loginNo&&driveOn
+ const file='home-dashboard-v1.json'
+ async function drive(path,method='GET',body,type='application/json'){
+  if(!active())throw Error()
+  const headers={Authorization:'Bearer '+token}
+  if(body)headers['Content-Type']=type
+  const r=await fetch('https://www.googleapis.com/'+path,{method,headers,body,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)})
+  if(!r.ok)throw Error()
+  const obj=await r.json()
+  if(!active())throw Error()
+  return obj
+ }
+ async function find(){
+  const q=new URLSearchParams({spaces:'appDataFolder',q:"trashed = false and name = '"+file+"'",fields:'files(id,version)'})
+  const {files=[]}=await drive('drive/v3/files?'+q)
+  if(files.length>1)throw Error()
+  return files[0]
+ }
+ function pause(){
+  driveOn=false
+  cloudMessage('Synchronisatie gepauzeerd. Verbind opnieuw om te hervatten.')
+ }
+ try{
+  const meta=await find()
+  const last=JSON.parse(localStorage.getItem(syncBase)||'null')
+  const known=meta&&last?.id===meta.id
+  const remote=!meta?null:known&&last.version===meta.version?last.data:await drive('drive/v3/files/'+encodeURIComponent(meta.id)+'?alt=media')
+  if(remote)checkData(remote)
+  const local=localData()
+  checkData(local)
+  let data=remote?reconcile(known?last.data:null,local,remote):local
+  if(!meta||!data){
+   if(document.hidden||busy()){cloudMessage('Sluit het bewerkscherm om te synchroniseren.');return}
+   if(!meta){
+    if(!confirm('Er zijn geen dashboardinstellingen gevonden. Alle lokale instellingen, gerechten, aangepaste titels en oppasnotities opslaan in het gekozen Google-account?'))return pause()
+   }else if(confirm('Er zijn verschillende versies. Wil je de instellingen uit Google gebruiken? Dit vervangt alle lokale dashboardgegevens op dit apparaat.')){
+    data=remote
+   }else if(confirm('Wil je alle instellingen in Google vervangen door die van dit apparaat? Annuleren pauzeert de synchronisatie.')){
+    data=local
+   }else return pause()
+  }
+  const changed=!sameData(local,data)
+  if(changed&&(document.hidden||busy())){cloudMessage('Nieuwe instellingen beschikbaar na het sluiten van het bewerkscherm.');return}
+  let saved=meta
+  if(!remote||!sameData(data,remote)){
+   const current=await find()
+   if(current?.id!==meta?.id||current?.version!==meta?.version){cloudAgain=true;return}
+   if(!sameData(local,localData())){cloudAgain=true;return}
+   if(!meta){
+    const boundary='dash_'+crypto.randomUUID()
+    const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:file,parents:['appDataFolder']})+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(data)+'\r\n--'+boundary+'--'
+    saved=await drive('upload/drive/v3/files?uploadType=multipart&fields=id,version','POST',body,'multipart/related; boundary='+boundary)
+   }else saved=await drive('upload/drive/v3/files/'+encodeURIComponent(meta.id)+'?uploadType=media&fields=id,version','PATCH',JSON.stringify(data))
+  }
+  if(!active())return
+  if(changed&&(!sameData(local,localData())||busy())){cloudAgain=true;return}
+  if(changed)installData(data)
+  localStorage.setItem(syncBase,JSON.stringify({id:saved.id,version:saved.version,data}))
+  cloudMessage('')
+  cloudStatus.textContent='Gesynchroniseerd om '+hhmm(new Date())
+ }catch{
+  if(active())cloudMessage('Synchronisatie mislukt. Controleer je verbinding, Drive API en toestemming. Je lokale gegevens blijven bewaard.')
+ }finally{
+  cloudRunning=false
+  if(cloudAgain){cloudAgain=false;scheduleCloud()}
+ }
+}
+setInterval(syncCloud,60000)
+
+function resumeDashboard(){if(!document.hidden){syncCloud();checkDay();resumeSync();checkUpdate()}}
 tick();setInterval(()=>{tick();checkDay()},10000)
 setInterval(()=>{resumeSync();checkUpdate()},300000)
 if(config)googleStatus(statusText)
