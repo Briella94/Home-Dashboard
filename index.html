@@ -1,8 +1,8 @@
 <!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thuis · Agenda</title>
 <style id="thuisStyle">
-*{box-sizing:border-box}body{margin:0;background:#f8f8f3;color:#223f38;font:16px system-ui}button,input,textarea{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;border-radius:13px;padding:12px;font-weight:550;min-height:44px}button:hover{filter:brightness(.95);background-color:#e4ece5}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}nav{background:#183f37;color:#fff;position:fixed;inset:0 auto 0 0;width:90px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 6px}nav button{font-size:12px;width:78px}nav svg{display:block;margin:auto auto 6px}nav button:hover,nav .on,.primary{background:#cff3ba;color:#183f37}nav b{margin-bottom:26px;font-size:19px;letter-spacing:-1px}nav b svg{width:38px;height:38px;color:#cff3ba}main{margin-left:90px;padding:2vw 3vw;max-width:1700px}header,.row,h2{display:flex;align-items:center;gap:10px}header{justify-content:space-between;margin-bottom:24px}small,time{font-size:13px;font-weight:600;color:#58726b}h1{font-size:clamp(23px,3vw,40px);margin:4px 0;letter-spacing:-1px}h1:first-letter,.date:first-letter{text-transform:uppercase}.switch{background:#e8ece6;padding:4px;border-radius:16px}.switch button{padding:9px 18px}.on,.border{background:white;box-shadow:0 1px 4px #163c3020}.add{background:#225547;color:white}.add:hover{background:#336959}.grid{display:grid;grid-template-columns:repeat(var(--count,3),minmax(0,1fr));gap:16px}section{background:var(--bg);border-radius:24px;padding:14px;min-height:62vh}h2{font-size:21px;margin:2px 3px 16px}.avatar{background:var(--accent);border-radius:50%;display:grid;place-items:center;width:40px;height:40px}h2 small{margin-left:auto;padding-right:6px}.card{border-radius:13px;width:100%;display:block;text-align:left;background:#ffffffed;padding:10px 14px;margin-bottom:10px;box-shadow:0 2px 4px #163c3008;overflow-wrap:anywhere}.card strong{display:block;margin:5px 0;font-size:18px}.card time{font-variant-numeric:tabular-nums}.week{gap:5px;grid-template-columns:90px repeat(var(--count,3),minmax(0,1fr))}.week section{min-height:0;border-radius:12px;padding:6px}.week h2{justify-content:center;margin:0;font-size:16px}.week .card{padding:7px;margin:2px 0;font-size:13px}.week time{margin-right:6px}.date{text-align:left}.selected{background:#214e42;color:white}footer{margin-top:16px}#clock{margin-top:auto;font-size:20px}.home{background:#e0eee4;max-width:640px}p{line-height:1.5}button:active{transform:scale(.97)}
+*{box-sizing:border-box}body{margin:0;background:#f8f8f3;color:#223f38;font:16px system-ui}button,input,textarea{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;border-radius:13px;padding:12px;font-weight:550;min-height:44px}button:hover{filter:brightness(.95);background-color:#e4ece5}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}nav{background:#183f37;color:#fff;position:fixed;inset:0 auto 0 0;width:90px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 6px}nav button{font-size:12px;width:78px}nav svg{display:block;margin:auto auto 6px}nav button:hover,nav .on,.primary{background:#cff3ba;color:#183f37}nav b{margin-bottom:26px;font-size:19px;letter-spacing:-1px}nav b svg{width:38px;height:38px;color:#cff3ba}main{margin-left:90px;padding:2vw 3vw;max-width:1700px}header,.row,h2{display:flex;align-items:center;gap:10px}header{justify-content:space-between;margin-bottom:24px}small,time{font-size:13px;font-weight:600;color:#58726b}h1{font-size:clamp(23px,3vw,40px);margin:4px 0;letter-spacing:-1px}h1:first-letter,.date:first-letter{text-transform:uppercase}.switch{background:#e8ece6;padding:4px;border-radius:16px}.switch button{padding:9px 18px}.on,.border{background:white;box-shadow:0 1px 4px #163c3020}.add{background:#225547;color:white}.add:hover{background:#336959}.grid{display:grid;grid-template-columns:repeat(var(--count,3),minmax(0,1fr));gap:16px}section{background:var(--bg);border-radius:24px;padding:14px;min-height:62vh}h2{font-size:21px;margin:2px 3px 16px}h2 small{margin-left:auto;padding-right:6px}.card{border-radius:13px;width:100%;display:block;text-align:left;background:#ffffffed;padding:10px 14px;margin-bottom:10px;box-shadow:0 2px 4px #163c3008;overflow-wrap:anywhere}.card strong{display:block;margin:5px 0;font-size:18px}.card time{font-variant-numeric:tabular-nums}.week{gap:5px;grid-template-columns:90px repeat(var(--count,3),minmax(0,1fr))}.week section{min-height:0;border-radius:12px;padding:6px}.week h2{justify-content:center;margin:0;font-size:16px}.week .card{padding:7px;margin:2px 0;font-size:13px}.week time{margin-right:6px}.date{text-align:left}.selected{background:#214e42;color:white}footer{margin-top:16px}#clock{margin-top:auto;font-size:20px}.home{background:#e0eee4;max-width:640px}p{line-height:1.5}button:active{transform:scale(.97)}
 @media(max-width:950px){main{padding:16px;margin-left:80px}nav{width:80px}.grid:not(.week){gap:8px}section,.card{padding:10px}.row{gap:4px}.switch button{padding:8px}.card strong{font-size:16px}header{flex-wrap:wrap;margin-bottom:14px}}
-@media(max-width:680px){nav{position:static;width:auto;flex-direction:row;padding:5px}nav b,#clock{display:none}nav button{padding:4px}main{margin:0;padding:10px}.grid:not(.week){grid-template-columns:1fr}section{min-height:0}.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr))}.week .date{padding:2px;font-size:12px}.week .card{font-size:12px}.week section{padding:1px}.week .avatar{display:none}}
+@media(max-width:680px){nav{position:static;width:auto;flex-direction:row;padding:5px}nav b,#clock{display:none}nav button{padding:4px}main{margin:0;padding:10px}.grid:not(.week){grid-template-columns:1fr}section{min-height:0}.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr))}.week .date{padding:2px;font-size:12px}.week .card{font-size:12px}.week section{padding:1px}}
 
 .meal{background:#ffedc5;color:#644515;border-radius:20px;display:flex;align-items:center;gap:14px;padding:12px 18px;margin-bottom:16px}
 .meal svg{width:36px;height:36px;flex-shrink:0}.meal small{display:block;color:#805c22;letter-spacing:1.2px;font-size:11px;text-transform:uppercase}.meal strong{font-size:19px}.meal time{color:inherit;margin-left:auto;font-size:17px}
@@ -35,21 +35,57 @@ header{flex-wrap:wrap}
 .choice{display:flex;align-items:center;gap:12px;padding:14px;background:#eff5eb;border-radius:12px;margin:6px 0;overflow-wrap:anywhere}
 .choice input{width:22px;height:22px;accent-color:#225547;flex:none;margin:0}.choice a{color:#196455}#problemAH{white-space:pre-line;color:#943e18;overflow-wrap:anywhere}button:disabled{opacity:.5}
 .band.waste{background:#dcebbf;color:#314d24}#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:14px;background:#183f37;color:white;padding:12px 18px;z-index:5}#message:empty{display:none}
-#namesDialog input{margin-bottom:3px}#namesDialog output{display:block;color:#286454;font-weight:650;margin-bottom:14px}#namesError{color:#953d1a}.person h2{overflow-wrap:anywhere;min-width:0}.person .avatar{flex-shrink:0}.person button{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0;font:inherit}.person button:hover{background:transparent;text-decoration:underline}nav button{max-width:100%;padding-inline:3px}
+#namesDialog input{margin-bottom:3px}#namesDialog output{display:block;color:#286454;font-weight:650;margin-bottom:14px}#namesError{color:#953d1a}.person h2{overflow-wrap:anywhere;min-width:0}.person .person button{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0;font:inherit}.person button:hover{background:transparent;text-decoration:underline}nav button{max-width:100%;padding-inline:3px}
 .scroll{overflow-x:auto;padding-bottom:5px}.grid:not(.week){min-width:calc(var(--count,3) * 180px)}.grid.week{min-width:calc(210px + var(--count,3) * 155px)}#namesDialog .row label{min-width:0}#namesDialog button:disabled{opacity:.35}#namesDialog output{overflow-wrap:anywhere}
+#namesForm{max-width:620px;background:white;border-radius:20px;margin-top:18px;padding:24px}#namesForm input{display:block;width:100%;border:1px solid #becfc8;padding:10px;border-radius:10px;font:inherit;color:inherit}#namesForm label{flex:1}#namesForm p{line-height:1.45}#namesForm .row{justify-content:flex-end}
+nav{overflow-y:auto}nav button{font-size:11px}
+#dashboard:has(.grid){height:100dvh;display:flex;flex-direction:column;padding:10px 16px}
+#dashboard[hidden]{display:none!important}
+#dashboard:has(.grid) footer{display:none}
+#dashboard:has(.grid) header{margin-bottom:8px;flex:none}
+#dashboard header h1{font-size:clamp(19px,2.2vw,32px);margin:0}
+#dashboard header .row{gap:4px}#dashboard header button{font-size:14px;padding:7px 10px}
+#dashboard:has(.grid) .scroll{flex:1;min-height:0;overflow:auto;padding:0}
+#dinner .meal{padding:2px 14px;min-height:44px;margin:0 0 7px}
+#dinner .meal svg{width:26px;height:26px}
+#board.timeline{height:100%;min-width:calc(52px + var(--count) * 172px);grid-template-columns:46px repeat(var(--count),minmax(0,1fr));grid-template-rows:auto minmax(335px,1fr);padding-bottom:10px;gap:8px;--space:8px}
+#board.timeline:has(.day-bands){grid-template-rows:auto auto minmax(335px,1fr)}
+.timeline .day-bands{grid-column:2/-1;gap:3px 8px}
+.timeline .band{padding:4px 10px;font-size:14px}
+#board .person{padding:4px 10px;border-radius:12px}
+#board .person h2{justify-content:center;font-size:17px}
+
+
+.hours,.track{position:relative}
+.hours time{position:absolute;right:2px;transform:translateY(-50%);font:600 11px system-ui;font-variant-numeric:tabular-nums}
+.track{overflow:hidden;background:linear-gradient(to bottom,#3c655522 1px,transparent 1px) 0 0/100% calc(100% / 18),color-mix(in srgb,var(--bg) 42%,white);border-bottom:1px solid #d4dfd9}
+.track:after{content:'';position:absolute;pointer-events:none;top:var(--now);left:0;right:0;height:2px;background:#d75d46}
+.block{position:absolute;display:flex;align-items:center;text-align:left;gap:4px;justify-content:space-between;overflow:hidden;padding:0 6px;border-radius:6px;min-height:0;background:var(--bg);border-left:4px solid var(--accent);box-shadow:inset 0 -1px #fff;font-size:clamp(11px,1.7vh,16px);line-height:1}
+.block:hover{background:var(--accent)}.block span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.block time{white-space:nowrap;font-size:11px}
+#board.week{min-height:100%;gap:3px;--space:3px}
+.week .trio,.week .day-bands{gap:2px 3px}
+#board.week .events{padding:2px 4px}
+#board.week .card{padding:0 3px;line-height:1.18;margin:1px 0;font-size:clamp(11px,1.45vh,14px);background:transparent;box-shadow:none}
+.week .card time{font-size:.92em}.week .date{padding:4px;font-size:14px}
+#board.week .band{padding:1px 6px;font-size:12px;line-height:1.2}
+.week .band svg{width:13px;height:13px}
+#board.week .meal{padding:3px 7px}
+#board.week .meal strong{font-size:12px!important}
+@media(max-height:700px){#dashboard header small{display:none}#dinner .meal .editMeal{min-height:34px}.timeline .band{padding:2px 6px;font-size:12px}.block time{font-size:10px}}
+@media(max-width:680px){#dashboard:has(.grid){height:calc(100dvh - 64px);padding:6px}nav{gap:3px}#dashboard header button{font-size:12px;padding:5px}}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
-<button id="overview" onclick="home()"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
-<button id="agenda" onclick="showDay(offset)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button onclick="editNames()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg>Kolommen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
-<div id="message" role="status"></div><main><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Demo · Fictieve afspraken · Menu op dit apparaat</small></footer></main>
-<dialog id="namesDialog" aria-labelledby="namesTitle"><form id="namesForm">
+<button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
+<button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
+<div id="message" role="status"></div><main id="dashboard"><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Demo · Fictieve afspraken · Menu op dit apparaat</small></footer></main>
+<main id="namesDialog" hidden><h1>Instellingen</h1><form id="namesForm">
 <h2 id="namesTitle">Kolommen</h2>
 <p>Gebruik de tag onder elke naam in de beschrijving van een afspraak. Hoofdletters maken niet uit.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Kolom toevoegen</button>
 <p><small>De namen blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
-<div class="row"><button type="button" onclick="namesDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
-<dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
+<div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
+<dialog id="detail"><p id="detailText"></p><button class="add" onclick="detail.close()">Sluiten</button></dialog><dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
 <label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <p><small>Alleen opgeslagen in deze browser op dit apparaat.</small></p><p id="warning" role="alert"></p>
 <div class="row"><button id="clearMeal" type="button" onclick="saveMeal(null)">Wissen</button><button type="button" onclick="menuDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
@@ -58,7 +94,7 @@ header{flex-wrap:wrap}
 <small>Controleer het jaar en vink per dag één gerecht aan. Bestaande maaltijden zijn standaard uitgevinkt.</small>
 <div id="resultAH"></div><p id="problemAH" role="alert"></p><div class="row"><button onclick="ahDialog.close()">Annuleren</button><button class="add" id="submitAH" onclick="applyAH()">Selectie opslaan</button></div></dialog>
 <script id="thuisCode">
-const people=[['Mama','#f5e6df','#f3b49b','M12 3v2M12 19v2M3 12h2M19 12h2M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'],['Papa','#e1ecef','#a9d2e3','M2 18l7-12 5 8 3-5 5 9z'],['Kind','#eae6f5','#c6b7ed','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z']]
+const people=[['Mama','#f5e6df','#f3b49b'],['Papa','#e1ecef','#a9d2e3'],['Kind','#eae6f5','#c6b7ed']]
 let offset=0,week=false,items=[],isHome=false
 const base=new Date();base.setHours(12,0,0,0)
 function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
@@ -78,9 +114,9 @@ const templates=people.slice()
 function useNames(names){
  people.length=0
  names.forEach((name,i)=>{
-  const [,bg,accent,path]=templates[i%templates.length]
+  const [,bg,accent]=templates[i%templates.length]
   const hue=(i*137)%360
-  people.push([name,i<3?bg:'hsl('+hue+' 50% 92%)',i<3?accent:'hsl('+hue+' 55% 78%)',path])
+  people.push([name,i<3?bg:'hsl('+hue+' 50% 92%)',i<3?accent:'hsl('+hue+' 55% 78%)'])
  })
 }
 try{const names=JSON.parse(localStorage.getItem(namesKey));if(!nameError(names))useNames(names)}catch{}
@@ -92,11 +128,23 @@ function fillRows(names){
 }
 function removeColumn(i){fillRows(inputs().filter((_,j)=>j!==i).map(el=>el.value))}
 function addColumn(){fillRows([...inputs().map(el=>el.value),'']);inputs().at(-1).focus()}
+function leaveSettings(action){
+ if(!namesDialog.hidden){
+  if(JSON.stringify(inputs().map(el=>el.value))!==JSON.stringify(people.map(p=>p[0]))&&!confirm('Wijzigingen in kolommen weggooien?'))return
+  cancelNames()
+ }
+ action()
+}
+function cancelNames(){
+ namesDialog.hidden=true;dashboard.hidden=false;settingsTab.className=''
+ refreshButton.disabled=false;redraw()
+}
 function editNames(i=0){
+ if(!namesDialog.hidden)return
+ namesDialog.hidden=false;dashboard.hidden=true;settingsTab.className='on'
+ refreshButton.disabled=true;agenda.className='';overview.className=''
  fillRows(people.map(p=>p[0]))
- namesDialog.showModal()
- inputs()[i].focus()
- inputs()[i].select()
+ window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
@@ -110,8 +158,7 @@ namesForm.onsubmit=e=>{
  try{localStorage.setItem(namesKey,JSON.stringify(names))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
  useNames(names)
- namesDialog.close()
- redraw()
+ cancelNames()
 }
 const style=i=>'style="--bg:'+people[i][1]+';--accent:'+people[i][2]+'"'
 function esc(s){let e=document.createElement('span');e.textContent=s;return e.innerHTML}
@@ -215,13 +262,38 @@ function trio(n,compact){
  const top=ribbons?'<div class="day-bands">'+ribbons+'</div>':''
  return '<div class="trio">'+top+people.map((_,i)=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
 }
+const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
+function track(n,i){
+ const events=list(n,i).map(x=>({x,start:Math.max(360,minutes(x.a)),end:x.b==='00:00'?1440:minutes(x.b)})).filter(e=>e.end>e.start)
+ let finish=0,cluster,ends=[]
+ for(const event of events){
+  if(event.start>=finish){cluster={width:0};ends=[]}
+  let col=ends.findIndex(t=>t<=event.start)
+  if(col<0)col=ends.length
+  ends[col]=event.end;finish=Math.max(finish,event.end)
+  cluster.width=ends.length;event.col=col;event.cluster=cluster
+ }
+ return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
+  const label=esc(x.a+' – '+x.b+' · '+x.t).replaceAll('"','&quot;')
+  return '<button class="block" onclick="detailText.textContent=this.title;detail.showModal()" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+ }).join('')+'</div>'
+}
+function timeline(n,headers){
+ const hours=Array.from({length:19},(_,i)=>'<time style="top:'+i*100/18+'%">'+String((i+6)%24).padStart(2,'0')+':00</time>').join('')
+ const top=bands(n)
+ return '<div></div>'+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
+}
+function markTime(){
+ const now=new Date(),m=now.getHours()*60+now.getMinutes()
+ board.style.setProperty('--now',offset===0&&m>=360?((m-360)/10.8)+'%':'-5px')
+}
 function showDay(n,w=false){
 board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-head.innerHTML='<div><small>AGENDA &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
-dinner.innerHTML=w?'':meal(n);board.className=w?'grid week':'grid'
-const headers=people.map(([name,,,path],i)=>'<section class="person" '+style(i)+'><h2><span class="avatar"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span><button onclick="editNames('+i+')">'+esc(name)+'</button></h2></section>').join('')
-if(!w){board.innerHTML=headers+trio(n,false);return}
+head.innerHTML='<div><small>DEMO &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
+dinner.innerHTML=w?'':meal(n);board.className=w?'grid week':'grid timeline'
+const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
+if(!w){board.innerHTML=timeline(n,headers);markTime();return}
 let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
 for(let d=mon;d<mon+7;d++)html+='<button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+trio(d,true)+meal(d,true)
 board.innerHTML=html
@@ -276,7 +348,7 @@ function applyAH(){
  }catch{previewAH();problemAH.textContent='Opslaan is niet volledig gelukt. Controleer de lokale opslag in je browser.';return}
  ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
-function tick(){clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
+function tick(){markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 // Snapshot static markup before rendering, so edits need no manual version bump.
 const snapshot=doc=>['#thuisStyle','#thuisCode','nav'].map(sel=>doc.querySelector(sel)?.outerHTML).join('')
 const original=snapshot(document)
@@ -286,7 +358,7 @@ function notice(text){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>message.textContent='',4000)
 }
-function busy(){return namesDialog.open||menuDialog.open||ahDialog.open}
+function busy(){return detail.open||!namesDialog.hidden||menuDialog.open||ahDialog.open}
 function redraw(){isHome?home():showDay(offset,week)}
 async function checkUpdate(manual=false){
  if(busy()||document.hidden||checking)return
