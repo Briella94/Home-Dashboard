@@ -392,12 +392,13 @@ nav #clock{margin-bottom:0}
 #board :is(.block,.card,.band.solo),#careCanvas :is(.careWork,.careEvent){
  border-top-left-radius:0;border-bottom-left-radius:0
 }
+#columnRows .columnEntry:not(:has(.isChild:checked)) .careName{display:none}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.35</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.36</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -536,7 +537,7 @@ function patternMenu(key,name,picked){
 function appearance(rows,i){
  const [work,ride,care]=activityPaletteValues(rows[i][6])
  const values=cleanPatterns(rows[i][7])
- const fields=[['Zonder categorie',rows[i][5]||templates[i%templates.length][1]],['Werk',work],['Onderweg',ride],['Opvang',care]]
+ const fields=[['Zonder categorie',rows[i][5]||templates[i%templates.length][1]],['Werk',work],['Onderweg',ride],[careName(rows[i][4]),care]]
  return fields.map(([name,color],j)=>{
   const k=patternKeys[j]
   if(k==='work')return '<div class="workSwatch"><label>Werk<input type="color" class="workColor" value="'+color+'"></label><div class="workTextures"><div>Thuis'+patternMenu('home','thuiswerken',values[4])+'</div><div>Kantoor'+patternMenu('work','kantoor',values[1])+'</div></div></div>'
@@ -688,9 +689,19 @@ function isoWeek(d){
  thursday.setUTCDate(thursday.getUTCDate()+3-(thursday.getUTCDay()+6)%7)
  return 1+Math.floor((thursday-Date.UTC(thursday.getUTCFullYear(),0,1))/604800000)
 }
+function careName(plan){return plan?.label==='School'?'School':'Opvang'}
+function changeCareName(el,i){
+ const entry=el.closest('.columnEntry')
+ careDraft[i].label=careName({label:el.value})
+ const label=careName(careDraft[i])
+ entry.querySelector('.careSwatch label').firstChild.textContent=label
+ switchProfile(entry.querySelector('.isChild'),i)
+ namesForm.oninput()
+}
 function readCarePlan(data){
  const plan=readWork(data)
  for(const parts of [...plan.days,...Object.values(plan.changes)])for(const part of parts||[])part.splice(2,part.length-2,"home")
+ plan.label=careName(data)
  plan.frequency=workDays.map((_,j)=>['odd','even'].includes(data?.frequency?.[j])?data.frequency[j]:'all')
  return plan
 }
@@ -704,9 +715,9 @@ function scheduled(plan,d){
 }
 function daycareSegments(parts,name){
  return parts.map(([a,b],k)=>{
-  const label=name+' opvangblok '+(k+1)
+  const label=name+' blok '+(k+1)
   return '<div class="segment"><div class="times">'+[a,b].map((t,j)=>'<label>'+(j?'Tot':'Van')+'<input type="time" aria-label="'+label+(j?' tot':' van')+'" value="'+t+'"></label>').join('')+'</div>'+(parts.length===2?'<button type="button" class="cut" aria-label="Verwijder '+label+'" onclick="alterParts(this,'+k+')">×</button>':'')+'</div>'
- }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Opvangblok')+'</button>':'')
+ }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Eerste blok')+'</button>':'')
 }
 function dayFrequency(i,j,name){
  const value=careDraft[i].frequency[j]
@@ -769,7 +780,7 @@ function syncParts(box){
  if(isChild)box.closest('.shiftLine').querySelector('.frequency').hidden=box.hidden
  plan.days[day]=box.hidden?null:getParts(box)
  const count=plan.days.slice(0,5).filter(Boolean).length
- box.closest('details').querySelector('summary').textContent=(isChild?'Opvang · ':'Werk · ')+(count?count+(count===1?' dag':' dagen'):'uit')
+ box.closest('details').querySelector('summary').textContent=(isChild?careName(plan)+' · ':'Werk · ')+(count?count+(count===1?' dag':' dagen'):'uit')
  namesError.textContent=''
 }
 function toggleDay(el){
@@ -779,7 +790,7 @@ function toggleDay(el){
  syncParts(box)
 }
 function workFields(i,isChild=false){
- const title=isChild?'Opvang':'Werk'
+ const title=isChild?careName(careDraft[i]):'Werk'
  const plan=(isChild?careDraft:workDraft)[i],count=plan.days.slice(0,5).filter(Boolean).length
  const lines=workDays.map((name,j)=>{
   const parts=plan.days[j]
@@ -805,7 +816,7 @@ function dirty(){return sharedDraft()!==sharedRide||patternDraft()!==sharedPatte
 function fillRows(rows){
  careDraft=rows.map(r=>readCarePlan(r[4]))
  workDraft=rows.map(r=>readWork(r[2]))
- columnRows.innerHTML=rows.map((_,i)=>'<details class="profileBox"><summary><span class="profileCaption"></span><small class="profileType"></small></summary><div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><div class="activityPalette">'+appearance(rows,i)+'</div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div></details>').join('')
+ columnRows.innerHTML=rows.map((_,i)=>'<details class="profileBox"><summary><span class="profileCaption"></span><small class="profileType"></small></summary><div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><label class="careName">Benaming<select onchange="changeCareName(this,'+i+')"><option>Opvang</option><option '+(careName(careDraft[i])==='School'?'selected':'')+'>School</option></select></label><div class="activityPalette">'+appearance(rows,i)+'</div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div></details>').join('')
  const fields=extraInputs()
  inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
  columnRows.querySelectorAll(".parts").forEach(refreshRides)
@@ -844,7 +855,7 @@ namesForm.oninput=()=>{
  const outputs=columnRows.querySelectorAll('output')
  columnRows.querySelectorAll('.profileBox').forEach((box,i)=>{
   box.querySelector('.profileCaption').textContent=box.querySelector('.colName').value.trim()||'Profiel '+(i+1)
-  box.querySelector('.profileType').textContent=box.querySelector('.isChild').checked?'Kind · Opvang':'Volwassene · Werk'
+  box.querySelector('.profileType').textContent=box.querySelector('.isChild').checked?'Kind · '+careName(careDraft[i]):'Volwassene · Werk'
  })
  draft().forEach(([name,text],i)=>outputs[i].textContent=[...new Set([tagFor(name),...parseExtras(text)])].join(' · '))
 }
@@ -1394,7 +1405,7 @@ function workItems(n,i){
  return people.flatMap(([name],col)=>{
   if(i!=null&&i!==col)return []
   const parts=partsFor(activePlan(col),d)
-  if(childProfiles[col])return parts.map(([a,b])=>({date:d,a,b,place:'daycare',t:i==null?'Opvang · '+name:'Opvang',col}))
+  if(childProfiles[col])return parts.map(([a,b])=>({date:d,a,b,place:'daycare',t:careName(daycare[col])+(i==null?' · '+name:''),col}))
   const rides=routeInfo(parts).rides||[]
   return [...parts,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,t:(place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
  })
@@ -1405,10 +1416,10 @@ function openShift(n,col){
  selectedShift={date:d,col}
  const plan=activePlan(col)
  const care=childProfiles[col]
- shiftTitle.textContent=care?'Opvang aanpassen':'Werk aanpassen'
- skipDay.textContent=care?'Geen opvang deze dag':'Hele dag vrij'
+ shiftTitle.textContent=care?careName(plan)+' aanpassen':'Werk aanpassen'
+ skipDay.textContent=care?'Geen '+careName(plan).toLowerCase()+' deze dag':'Hele dag vrij'
  if(dateParts.dataset){
-  dateParts.dataset.name=care?'Opvang':'Werk'
+  dateParts.dataset.name=care?careName(plan):'Werk'
   dateParts.dataset.care=care?'yes':'no'
  }
  const label=people[col][0]
@@ -1433,7 +1444,7 @@ function saveShift(mode){
  try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  if(care)daycare=plans;else work=plans
-scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?'Opvang aangepast':'Werkdag aangepast')
+scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?careName(plans[col])+' aangepast':'Werkdag aangepast')
 }
 function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand(x)&&group(x).length&&(i==null||group(x).includes(i))).concat(workItems(n,i)).sort((a,b)=>a.a.localeCompare(b.a))}
 let menuDay=0
@@ -1618,7 +1629,7 @@ function restoreWork(n,col){
 function timeline(n,headers){
  const hours=Array.from({length:19},(_,i)=>'<time style="top:'+i*100/18+'%">'+String((i+6)%24).padStart(2,'0')+':00</time>').join('')
  const d=key(n),j=workIndex(d)
- const free=j>=5?'':people.map((_,i)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">'+(childProfiles[i]?'Opvang herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
+ const free=j>=5?'':people.map((_,i)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">'+(childProfiles[i]?careName(daycare[i])+' herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
  const top=bands(n)+(free?'<div class="freeWork">'+free+'</div>':'')
  const foodRow=readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':''
  return foodRow+highlights(n)+(readMeal(n)?'<div></div>':mealPlus(n))+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
@@ -2028,7 +2039,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.35')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.36')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
