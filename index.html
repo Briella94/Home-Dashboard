@@ -462,8 +462,8 @@ nav #clock{margin-bottom:0}
   width:100%;grid-template-columns:max-content minmax(0,1fr);column-gap:8px
  }
  #head .dateInfo>button{display:block;grid-column:1;grid-row:1/3;justify-self:start}
- #head .dateInfo h1,#head .dateInfo #dayWeather{grid-column:2}
- #head .dateInfo h1:not(:has(+ #dayWeather:not(:empty))){grid-row:1/3}
+ #head .dateInfo .refreshTitle,#head .dateInfo #dayWeather{grid-column:2}
+ #head .dateInfo .refreshTitle:not(:has(+ #dayWeather:not(:empty))){grid-row:1/3}
 }
 /* Let the profile backgrounds carry the week view. */
 #board.week .trio :is(.card,.band,.highlights button){
@@ -491,12 +491,23 @@ nav #clock{margin-bottom:0}
  nav{padding-top:calc(5px + env(safe-area-inset-top,0px))}
  #dashboard:has(.grid){height:calc(100dvh - 64px - env(safe-area-inset-top,0px))}
 }
+.refreshTitle{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+#dashboard #head .refreshIcon,#namesDialog .refreshIcon{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;min-height:32px;
+ padding:0;border-radius:50%;color:#386556;touch-action:manipulation
+}
+.refreshIcon svg{width:17px;height:17px}
+.refreshing .refreshIcon{opacity:.55;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .refreshing .refreshIcon svg{animation:refreshTurn 1s linear infinite}
+}
+@keyframes refreshTurn{to{transform:rotate(360deg)}}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
-<button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>Opnieuw verbinden</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
+<button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>Opnieuw verbinden</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.64</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.13.65</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <details id="googleIds"><summary>Client-ID en agenda-ID</summary>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
@@ -2178,11 +2189,12 @@ function fitWeek(){
  }
 }
 if(window.ResizeObserver)new ResizeObserver(fitWeek).observe(board.parentElement)
+const refreshIcon='<button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>'
 function showDay(n,w=false){
 board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
-head.innerHTML='<div class="dateInfo">'+todayButton+'<h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row dateNav"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><small class="agendaYear">'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small>'+todayButton+'<button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
+head.innerHTML='<div class="dateInfo">'+todayButton+'<div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+refreshIcon+'</div>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row dateNav"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><small class="agendaYear">'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small>'+todayButton+'<button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML='';board.className=w?'grid week':'grid timeline'
 const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
 if(!w){board.innerHTML=timeline(n,headers);markTime();renderWeather(n);return}
@@ -2193,7 +2205,7 @@ for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><butt
 board.innerHTML=html
 fitWeek()
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
+function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+'</div>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
@@ -2272,7 +2284,7 @@ async function checkUpdate(manual=false){
  if(manual)resumeSync()
  if(busy(fromSettings)||document.hidden||checking)return
  if(location.protocol==='file:'){if(manual&&canReloadSettings())location.reload();return}
- checking=true;refreshButton.disabled=true
+ checking=true;document.body?.classList.add('refreshing')
  if(manual){notice('Controleren op updates…');syncCloud()}
  try{
   const url=new URL(location.href)
@@ -2296,9 +2308,9 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.64')}
+  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.65')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
- finally{checking=false;refreshButton.disabled=false}
+ finally{checking=false;document.body?.classList.remove('refreshing')}
 }
 function checkDay(){
  if(!busy()&&base.toDateString()!==new Date().toDateString()){
