@@ -253,7 +253,6 @@ button.card{font-weight:inherit}
 #namesForm:has(#sameRide:checked) .rideSwatch,#namesForm:not(:has(#sameRide:checked)) #commonPattern{display:none}
 #namesForm .commonTravel{flex-wrap:wrap}
 #namesForm #commonPattern,#namesForm .activityPalette select{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #becfc8;padding:8px;border-radius:8px;margin-top:6px;min-width:110px}
-.careSample{display:block;width:56px;height:40px;margin-top:6px;margin-bottom:3px;background:#e8e1f7;border-radius:10px}
 #namesForm:not(:has(#sameRide:checked)) .commonTravel .textureTrigger{display:none}
 .textureTrigger{display:flex;align-items:center;gap:8px;background:white;border:1px solid #cedbd3;border-radius:10px;font-size:14px;padding:5px 10px}
 .activityPalette .textureTrigger{margin-top:7px}
@@ -269,7 +268,7 @@ button.card{font-weight:inherit}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.15</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.16</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -397,18 +396,18 @@ function patternMenu(key,name,picked){
  return '<select class="'+key+'Pattern" aria-label="Patroon '+name+'">'+Object.entries(patterns).map(([v,t])=>'<option value="'+v+'" '+(v===picked?'selected':'')+'>'+t+'</option>').join('')+'</select>'
 }
 function appearance(rows,i){
- const [work,ride]=activityPair(rows[i][6])
+ const [work,ride,care]=activityPaletteValues(rows[i][6])
  const values=cleanPatterns(rows[i][7])
- const fields=[['Zonder categorie',rows[i][5]||templates[i%templates.length][1]],['Werk',work],['Onderweg',ride],['Opvang',null]]
+ const fields=[['Zonder categorie',rows[i][5]||templates[i%templates.length][1]],['Werk',work],['Onderweg',ride],['Opvang',care]]
  return fields.map(([name,color],j)=>{
   const k=patternKeys[j]
-  return '<div class="'+k+'Swatch"><label>'+name+(color?'<input type="color" class="'+k+'Color" value="'+color+'">':'<span class="careSample"></span>')+'</label>'+patternMenu(k,name,values[j])+'</div>'
+  return '<div class="'+k+'Swatch"><label>'+name+'<input type="color" class="'+k+'Color" value="'+color+'">'+'</label>'+patternMenu(k,name,values[j])+'</div>'
  }).join('')
 }
-function activityPair(pair){
- return ['#dceee4','#d6eafc'].map((fallback,i)=>/^#[0-9a-f]{6}$/i.test(pair?.[i])?pair[i]:fallback)
+function activityPaletteValues(pair){
+ return ['#dceee4','#d6eafc','#e8e1f7'].map((fallback,i)=>/^#[0-9a-f]{6}$/i.test(pair?.[i])?pair[i]:fallback)
 }
-let activityColors=people.map(()=>activityPair())
+let activityColors=people.map(()=>activityPaletteValues())
 let profileColors=people.map(()=>null)
 let childProfiles=people.map(()=>false)
 let extras=people.map(()=>[])
@@ -447,7 +446,7 @@ try{
   sharedRide=rideSetting(saved?.sharedRide)
   sharedPattern=safePattern(saved?.sharedPattern)
   profilePatterns=names.map((_,i)=>cleanPatterns(saved?.profilePatterns?.[i]))
-  activityColors=names.map((_,i)=>activityPair(saved?.activityColors?.[i]))
+  activityColors=names.map((_,i)=>activityPaletteValues(saved?.activityColors?.[i]))
   profileColors=names.map((_,i)=>/^#[0-9a-f]{6}$/i.test(saved?.colors?.[i])?saved.colors[i]:null)
   childProfiles=names.map((_,i)=>saved?.childProfiles?.[i]===true)
   daycare=names.map((_,i)=>readCarePlan(saved?.daycare?.[i]))
@@ -652,9 +651,9 @@ function workFields(i,isChild=false){
 function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
 function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
 function draftActivities(i){
- return ['.workColor','.rideColor'].map((selector,j)=>{
+ return ['.workColor','.rideColor','.careColor'].map((selector,j)=>{
   const field=columnRows.querySelectorAll(selector)[i]
-  return field?.type==='color'?field.value:activityPair(activityColors[i])[j]
+  return field?.type==='color'?field.value:activityPaletteValues(activityColors[i])[j]
  })
 }
 function draft(){
@@ -662,7 +661,7 @@ function draft(){
  const fields=extraInputs()
  return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1],draftActivities(i),cleanPatterns(patternKeys.map(k=>columnRows.querySelectorAll('.'+k+'Pattern')[i]?.value))])
 }
-function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1],activityPair(activityColors[i]),cleanPatterns(profilePatterns[i])])}
+function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1],activityPaletteValues(activityColors[i]),cleanPatterns(profilePatterns[i])])}
 function dirty(){return sharedDraft()!==sharedRide||patternDraft()!==sharedPattern||JSON.stringify(draft())!==JSON.stringify(currentRows())}
 function fillRows(rows){
  careDraft=rows.map(r=>readCarePlan(r[4]))
@@ -694,7 +693,7 @@ function editNames(i=0){
  commonPattern.innerHTML=textureOptions(sharedPattern)
  commonPattern.value=sharedPattern
  sameRide.checked=!!sharedRide
- commonRide.value=sharedRide||activityPair(activityColors[0])[1]
+ commonRide.value=sharedRide||activityPaletteValues(activityColors[0])[1]
  setupTexture(commonPattern)
  commonPattern.updateTexture?.()
  fillRows(currentRows())
@@ -851,11 +850,12 @@ const taggedRide=x=>x.col==null&&!featured(x)&&/(?:^|[^#\p{L}\p{N}_])#onderweg(?
 function eventPaint(x,i){
  if(x.place==='daycare'){
   const pattern=profilePatterns[x.col]?.[3]
-  return !pattern||pattern==='plain'?'':paint('#e8e1f7',pattern)
+  const color=activityPaletteValues(activityColors[x.col])[2]
+  return color==='#e8e1f7'&&(!pattern||pattern==='plain')?'':paint(color,pattern)
  }
  if(x.col!=null||taggedRide(x)){
   const col=x.col??i??group(x)[0]
-  const [office,ride]=activityPair(activityColors[col])
+  const [office,ride]=activityPaletteValues(activityColors[col])
   return x.place==='car'||x.col==null?paint(sharedRide||ride,sharedRide?sharedPattern:profilePatterns[col]?.[2]):paint(office,profilePatterns[col]?.[1])
  }
  const cat=labels.get(x.category)
@@ -1615,7 +1615,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.15')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.16')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -1682,7 +1682,7 @@ function installData(d){
  sharedRide=rideSetting(p.sharedRide)
  sharedPattern=safePattern(p.sharedPattern)
  profilePatterns=p.names.map((_,i)=>cleanPatterns(p.profilePatterns?.[i]))
- activityColors=p.names.map((_,i)=>activityPair(p.activityColors?.[i]))
+ activityColors=p.names.map((_,i)=>activityPaletteValues(p.activityColors?.[i]))
  profileColors=p.names.map((_,i)=>hexColor(p.colors?.[i])?p.colors[i]:null)
  childProfiles=p.names.map((_,i)=>p.childProfiles?.[i]===true)
  extras=p.names.map((_,i)=>Array.isArray(p.extras?.[i])?p.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
