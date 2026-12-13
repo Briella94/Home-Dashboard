@@ -34,7 +34,20 @@ header{flex-wrap:wrap}
 #ahDialog{width:min(590px,96vw)}#pasteAH{font:inherit;width:100%;margin:12px 0;padding:12px;border-radius:12px;border:1px solid #bdcfc5}
 .choice{display:flex;align-items:center;gap:12px;padding:14px;background:#eff5eb;border-radius:12px;margin:6px 0;overflow-wrap:anywhere}
 .choice input{width:22px;height:22px;accent-color:#225547;flex:none;margin:0}.choice a{color:#196455}#problemAH{white-space:pre-line;color:#943e18;overflow-wrap:anywhere}button:disabled{opacity:.5}
-.band.waste{background:#dcebbf;color:#314d24}#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:14px;background:#183f37;color:white;padding:12px 18px;z-index:5}#message:empty{display:none}
+#board.timeline:has(.highlights){grid-template-rows:auto auto minmax(335px,1fr)}
+#board.timeline:has(.highlights):has(.day-bands){grid-template-rows:auto auto auto minmax(335px,1fr)}
+.highlights{display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
+.timeline .highlights{margin-left:54px}
+.highlights button{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;gap:9px;padding:5px 12px;font-size:18px;font-weight:650;line-height:1.15;overflow-wrap:anywhere;border-radius:13px}
+.highlights .collection{background:#e1efd5;color:#244b32}
+.highlights .birthday{background:#f8e4ee;color:#692d56}
+.highlights svg{width:34px;height:34px;flex:none}
+.srKind{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.week .highlights{gap:4px}
+.week .highlights button{min-height:26px;font-size:13px;padding:2px 6px;gap:5px;flex-basis:110px}
+.week .highlights svg{width:22px;height:22px}
+.home .highlights{margin-bottom:8px}
+#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:14px;background:#183f37;color:white;padding:12px 18px;z-index:5}#message:empty{display:none}
 #namesDialog input{margin-bottom:3px}#namesDialog output{display:block;color:#286454;font-weight:650;margin-bottom:14px}#namesError{color:#953d1a}.person h2{overflow-wrap:anywhere;min-width:0}.person .person button{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0;font:inherit}.person button:hover{background:transparent;text-decoration:underline}nav button{max-width:100%;padding-inline:3px}
 .scroll{overflow-x:auto;padding-bottom:5px}.grid:not(.week){min-width:calc(var(--count,3) * 180px)}.grid.week{min-width:calc(210px + var(--count,3) * 155px)}#namesDialog .row label{min-width:0}#namesDialog button:disabled{opacity:.35}#namesDialog output{overflow-wrap:anywhere}
 #namesForm{max-width:620px;background:white;border-radius:20px;margin-top:18px;padding:24px}#namesForm input{display:block;width:100%;border:1px solid #becfc8;padding:10px;border-radius:10px;font:inherit;color:inherit}#namesForm label{flex:1}#namesForm p{line-height:1.45}#namesForm .row{justify-content:flex-end}
@@ -203,7 +216,7 @@ button.card{font-weight:inherit}
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
-<p><small>Zet <b>#titel: Zwemles</b> op een eigen regel in de beschrijving voor een andere titel op het dashboard. Een handmatig aangepaste titel gaat voor. Zonder herkende profieltag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte dagplanning. Profielen en tags worden bij ingeschakelde synchronisatie ook in Google Drive opgeslagen. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>Zet <b>#titel: Zwemles</b> op een eigen regel in de beschrijving voor een andere titel op het dashboard. Een handmatig aangepaste titel gaat voor. Zonder herkende profieltag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppasweergave. Daar maak je een aparte dagplanning. Profielen en tags worden bij ingeschakelde synchronisatie ook in Google Drive opgeslagen. <b>#afval</b> en <b>#verjaardag</b> verschijnen boven de kolomnamen in de dagweergave.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -242,7 +255,7 @@ let offset=0,week=false,items=[],isHome=false
 const base=new Date();base.setHours(12,0,0,0)
 function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
-const reserved=new Set(['#afval','#verberg'])
+const reserved=new Set(['#afval','#verjaardag','#verberg'])
 const namesKey='thuis.columns.v2'
 let profileColors=people.map(()=>null)
 let childProfiles=people.map(()=>false)
@@ -257,7 +270,7 @@ const tag=i=>tagFor(people[i][0])
 function nameError(names){
  if(!Array.isArray(names)||!names.length||names.some(n=>typeof n!=='string'||n.length>32||tagFor(n)==='#'))return 'Geef elk profiel een naam met letters of cijfers.'
  const tags=names.map(tagFor)
- if(tags.some(t=>reserved.has(t)))return 'De tags #afval en #verberg zijn gereserveerd. Kies een andere naam.'
+ if(tags.some(t=>reserved.has(t)))return 'De tags #afval, #verjaardag en #verberg zijn gereserveerd. Kies een andere naam.'
  if(new Set(tags).size!==names.length)return 'Kies voor elk profiel een andere tag.'
  return ''
 }
@@ -530,7 +543,7 @@ namesForm.onsubmit=e=>{
  if(error){namesError.textContent=error;return}
  const tags=extraInputs().map(el=>parseExtras(el.value))
  if(tags.flat().includes('#verberg')){namesError.textContent='De tag #verberg is gereserveerd voor verborgen afspraken.';return}
- if(tags.flat().includes('#afval')){namesError.textContent='De tag #afval hoort automatisch bij de eerste twee kolommen.';return}
+ if(tags.flat().some(t=>reserved.has(t))){namesError.textContent='De tags #afval en #verjaardag zijn gereserveerd voor de dagweergave.';return}
  if(!tags.flat().every(validExtra)){namesError.textContent='Gebruik letters, cijfers, streepjes of underscores in een tag.';return}
  const profiles=draft()
  const plans=profiles.map(r=>r[2])
@@ -557,8 +570,21 @@ scheduleCloud(); profileColors=profiles.map(r=>r[5])
 const style=i=>'style="--bg:'+people[i][1]+';--accent:'+people[i][2]+'"'
 function esc(s){let e=document.createElement('span');e.textContent=s;return e.innerHTML}
 const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_-])/iu.test(x.notes)
-const isBand=x=>x.allDay||x.early||isWaste(x)
-const binIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg>'
+const isBirthday=x=>/(?:^|[^#\p{L}\p{N}_])#verjaardag(?![\p{L}\p{N}_-])/iu.test(x.notes)
+const featured=x=>isWaste(x)||isBirthday(x)
+const isBand=x=>x.allDay||x.early||featured(x)
+const binIcon='<svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#52845e" d="M7 9h22l-3 21H10z"/><path fill="#295940" d="M21 10h8l-3 20h-5z"/><path d="M6 9V5h17l5 4h3M5 9h24l-3 21H10L7 9M6 6H3" fill="none" stroke="#214b36" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="12" width="8" height="4" rx="1" fill="#ecf7d8"/><circle cx="24" cy="30" r="4.5" fill="#193932"/><circle cx="24" cy="30" r="1.8" fill="#e1eee0"/></svg>'
+const balloons='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 21q3 7 11 11M27 21q-7 6-10 13M18 16q-3 9 2 17" stroke="#754769" stroke-width="1.5" fill="none"/><ellipse cx="9" cy="15" rx="7" ry="9" fill="#ee607e"/><ellipse cx="27" cy="15" rx="7" ry="9" fill="#eb9c21"/><ellipse cx="18" cy="10" rx="7" ry="9" fill="#8a60c8"/><path d="M6 14l1-3m8-2 1-3m9 8 1-3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>'
+function highlights(n){
+ const day=key(n)
+ const rows=items.filter(x=>x.date===day&&featured(x)&&!hiddenEvent(x.notes))
+ if(!rows.length)return ''
+ return '<div class="highlights">'+rows.map(x=>{
+  const icons=(isWaste(x)?binIcon:'')+(isBirthday(x)?balloons:'')
+  const kind=(isWaste(x)?'Afval ':'')+(isBirthday(x)?'Verjaardag ':'')
+  return '<button class="'+(isBirthday(x)?'birthday':'collection')+'" style="'+(labels.has(x.category)?eventPaint(x):'')+'" onclick="editEvent('+items.indexOf(x)+')">'+icons+'<span><span class="srKind">'+kind+'</span>'+(!x.allDay&&x.a?esc(x.a)+' · ':'')+caption(x)+'</span></button>'
+ }).join('')+'</div>'
+}
 const hiddenEvent=notes=>/#verberg(?![\p{L}\p{N}_-])/iu.test(notes||'')
 function group(x){
  if(hiddenEvent(x.notes))return []
@@ -576,7 +602,7 @@ function group(x){
 }
 for(let n=-14;n<=14;n++){
 const examples=[
- [['Oma is jarig',''],['Vrije dag','#papa'],['Gft-container buitenzetten','#afval']],
+ [['Oma is jarig','#verjaardag'],['Vrije dag','#papa'],['Gft-container buitenzetten','#afval']],
  [['Thuiswerken','#mama'],['Opvang gesloten','#kind']],
  [['Samen vrij','#mama #papa']],
  [['Logeren bij opa en oma','#kind']],
@@ -1022,7 +1048,7 @@ function cards(n,i,compact=false){return list(n,i).map(x=>{
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
  const day=key(n)
- const all=items.filter(x=>x.date===day&&isBand(x)&&group(x).length)
+ const all=items.filter(x=>x.date===day&&isBand(x)&&!featured(x)&&group(x).length)
  all.sort((a,b)=>group(b).length-group(a).length)
  const rows=[]
  return all.map(x=>{
@@ -1037,13 +1063,13 @@ function bands(n,compact=false,overviewMode=false){
   let row=0
   while((rows[row]||0n)&mask)row++
   rows[row]=(rows[row]||0n)|mask
-  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(isWaste(x)?'waste':solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="'+eventPaint(x)+'grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+(isWaste(x)?binIcon:dayIcon)+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
+  return '<button onclick="editEvent('+items.indexOf(x)+')" class="band '+(solo?'solo':'')+'" aria-label="'+(x.allDay?'Hele dag':esc(x.a||''))+', '+label+': '+esc(x.t).replaceAll('"','&quot;')+'" style="'+eventPaint(x)+'grid-column:'+start+' / span '+width+';grid-row:'+(row+1)+';--bg:'+people[ids[0]][1]+';--accent:'+people[ids[0]][2]+'">'+dayIcon+'<span>'+title+'</span>'+(badge?'<small>'+badge+'</small>':'')+'</button>'
  }).join('')
 }
 function trio(n,compact){
  const ribbons=bands(n,compact)
  const top=ribbons?'<div class="day-bands">'+ribbons+'</div>':''
- return '<div class="trio">'+top+people.map((_,i)=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
+ return '<div class="trio">'+highlights(n)+top+people.map((_,i)=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
 }
 const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
 function track(n,i){
@@ -1074,7 +1100,7 @@ function timeline(n,headers){
  const d=key(n),j=workIndex(d)
  const free=j>=5?'':people.map((_,i)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">'+(childProfiles[i]?'Opvang herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
  const top=bands(n)+(free?'<div class="freeWork">'+free+'</div>':'')
- return (readMeal(n)?'<div></div>':mealPlus(n))+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
+ return highlights(n)+(readMeal(n)?'<div></div>':mealPlus(n))+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
 }
 function markTime(){
  const now=new Date(),m=now.getHours()*60+now.getMinutes()
@@ -1236,7 +1262,7 @@ let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
 for(let d=mon;d<mon+7;d++)html+='<div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+careButton(d)+'</div>'+trio(d,true)+meal(d,true)
 board.innerHTML=html
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+(readMeal(0)?'':mealPlus(0))+careButton(0)+'<button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
+function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+(readMeal(0)?'':mealPlus(0))+careButton(0)+'<button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
