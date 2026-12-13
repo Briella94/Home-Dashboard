@@ -94,6 +94,7 @@ nav{overflow-y:auto}nav button{font-size:11px}.person h2 button{min-height:32px}
 #googlePanel{max-width:620px;padding:20px 24px;background:#e4efe6;border-radius:20px;margin-top:16px}
 #googlePanel input{display:block;width:100%;margin:4px 0 12px;border:1px solid #b7ccc2;border-radius:9px;padding:10px;font:inherit;color:inherit}
 #googlePanel .row{margin-top:14px;flex-wrap:wrap}
+#googleIds summary{cursor:pointer;font-weight:600;padding:8px 0}
 #googlePanel small{display:block;line-height:1.55}
 #syncStrip{font-size:13px;font-weight:600;color:#285b4a;margin-bottom:4px}
 #syncStrip button{background:#d9ebd0;min-height:32px;padding:4px 12px}
@@ -481,12 +482,14 @@ nav #clock{margin-bottom:0}
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
-<div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.58</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="connectGoogle(true)">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.59</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
+<details id="googleIds"><summary>Client-ID en agenda-ID</summary>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
 <small>Gebruik alleen voor een aparte gedeelde agenda de agenda-ID. Vul nooit een Client secret in. De verbindingsinstellingen blijven in deze browser bewaard. Google geeft tijdelijk leestoegang tot afspraken op je agenda’s. Dit dashboard haalt één agenda op.</small>
+</details>
 <p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
 <p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels en oppasnotities blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
@@ -1277,17 +1280,21 @@ function googleStatus(value){
  disconnectBtn.hidden=!config
 }
 function prepareGoogle(){
+ googleIds.open=!config?.id
  useDrive.checked=!!config?.cloud
  useLabels.checked=!!config?.categories;renderLabels()
  clientField.value=config?.id||''
  calendarField.value=config?.calendar||''
  googleStatus(statusText||'Nog niet verbonden. Je ziet nu voorbeeldafspraken.')
- if(window.google?.accounts?.oauth2||document.getElementById('identityScript'))return
+ loadGoogleLogin()
+}
+function loadGoogleLogin(){
+ if(window.google?.accounts?.oauth2||document.getElementById?.('identityScript')||!document.head)return
  const script=document.createElement('script')
  script.id='identityScript'
  script.src='https://accounts.google.com/gsi/client'
  script.async=true
- script.onerror=()=>{script.remove();googleStatus('Google kon niet laden. Controleer je verbinding en open Instellingen opnieuw.')}
+ script.onerror=()=>{script.remove();googleStatus('Google kon niet laden. Controleer je verbinding en probeer opnieuw.')}
  document.head.appendChild(script)
 }
 function clearAccess(){
@@ -1308,22 +1315,28 @@ function expireAccess(){
 function disconnectGoogle(){
  try{localStorage.removeItem(configKey)}catch{googleStatus('Lokale instellingen konden niet worden verwijderd.');return}
  clearAccess()
- config=null;items=demoItems
+ config=null;items=demoItems;googleIds.open=true
  clientField.value='';calendarField.value=''
  googleStatus('Lokaal losgekoppeld. De demo is weer actief.')
  repaint()
 }
-function connectGoogle(){
- if(dirty()){googleStatus('Sla de gewijzigde profielen en tags eerst op.');return}
- const id=clientField.value.trim(),calendar=calendarField.value.trim()
+function connectGoogle(direct=false){
+ if(direct&&!config?.id){editNames();return}
+ if(!direct&&dirty()){googleStatus('Sla de gewijzigde profielen en tags eerst op.');return}
+ const id=direct?config.id:clientField.value.trim()
+ const calendar=direct?config.calendar:calendarField.value.trim()
  if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)){
+  if(direct)editNames()
+  googleIds.open=true
   googleStatus('Vul de volledige Client ID in die eindigt op .apps.googleusercontent.com.');return
  }
  if(calendar&&(!calendar.includes('@')||/[\s/:]/.test(calendar))){
+  if(direct)editNames()
+  googleIds.open=true
   googleStatus('Gebruik een agenda-ID met @, geen link. Laat leeg voor je primaire agenda.');return
  }
- if(!window.google?.accounts?.oauth2){prepareGoogle();googleStatus('Google wordt geladen. Tik zo nog eens op Verbinden.');return}
- const categories=!!useLabels.checked,cloud=!!useDrive.checked
+ if(!window.google?.accounts?.oauth2){loadGoogleLogin();googleStatus('Google wordt geladen. Tik zo nogmaals om te verbinden.');return}
+ const categories=direct?!!config.categories:!!useLabels.checked,cloud=direct?!!config.cloud:!!useDrive.checked
  try{localStorage.setItem(configKey,JSON.stringify({id,calendar,categories,cloud}))}
  catch{googleStatus('Sta lokale opslag in deze browser toe om te koppelen.');return}
  clearAccess()
@@ -1349,8 +1362,8 @@ function connectGoogle(){
     until=Date.now()+ttl
     expiryTimer=setTimeout(expireAccess,ttl)
     googleStatus('Agenda ophalen…')
-    if(!namesDialog.hidden)cancelNames()
-    else redraw()
+    if(!namesDialog.hidden&&!direct)cancelNames()
+    else repaint()
     if(driveOn)syncCloud()
    }
   })
@@ -2268,7 +2281,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.58')}
+  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.59')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false;refreshButton.disabled=false}
 }
@@ -2441,7 +2454,7 @@ setInterval(syncCloud,60000)
 function resumeDashboard(){if(!document.hidden){checkDay();syncCloud();resumeSync();checkUpdate()}}
 tick();setInterval(()=>{tick();checkDay()},10000)
 setInterval(()=>{resumeSync();checkUpdate()},300000)
-if(config)googleStatus(statusText)
+if(config){googleStatus(statusText);loadGoogleLogin()}
 document.addEventListener('visibilitychange',resumeDashboard)
 window.addEventListener('online',resumeDashboard)
 let view
