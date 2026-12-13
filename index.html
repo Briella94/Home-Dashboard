@@ -451,7 +451,18 @@ nav #clock{margin-bottom:0}
 #shadeBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
 #shadeBar input{flex:1;min-width:130px;accent-color:#215746;padding:0;height:32px}
 #shadeBar output{font-weight:650;font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
-@media (orientation:portrait){#head:has(.dateNav)>div:first-child>small{display:none}}
+#head .dateInfo>button,#head .agendaYear{display:none}
+@media (orientation:landscape){
+ #head .dateNav .border{display:none}
+ #head .dateNav .agendaYear{display:block;font-size:12px;font-weight:650;letter-spacing:.04em}
+ #head:has(.dateNav)>.dateInfo:first-child,
+ #head:has(.dateNav)>.dateInfo:first-child:has(#dayWeather:not(:empty)){
+  width:100%;grid-template-columns:max-content minmax(0,1fr);column-gap:8px
+ }
+ #head .dateInfo>button{display:block;grid-column:1;grid-row:1/3;justify-self:start}
+ #head .dateInfo h1,#head .dateInfo #dayWeather{grid-column:2}
+ #head .dateInfo h1:not(:has(+ #dayWeather:not(:empty))){grid-row:1/3}
+}
 /* Let the profile backgrounds carry the week view. */
 #board.week .trio :is(.card,.band,.highlights button){
  background:transparent;color:#223f38;border:0;box-shadow:none
@@ -483,7 +494,7 @@ nav #clock{margin-bottom:0}
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="connectGoogle(true)">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.59</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.60</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <details id="googleIds"><summary>Client-ID en agenda-ID</summary>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
@@ -2167,7 +2178,8 @@ if(window.ResizeObserver)new ResizeObserver(fitWeek).observe(board.parentElement
 function showDay(n,w=false){
 board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-head.innerHTML='<div><small>'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row dateNav"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
+const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
+head.innerHTML='<div class="dateInfo">'+todayButton+'<h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row dateNav"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><small class="agendaYear">'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small>'+todayButton+'<button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML='';board.className=w?'grid week':'grid timeline'
 const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
 if(!w){board.innerHTML=timeline(n,headers);markTime();renderWeather(n);return}
@@ -2281,7 +2293,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.59')}
+  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.60')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false;refreshButton.disabled=false}
 }
