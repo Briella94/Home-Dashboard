@@ -38,7 +38,7 @@ header{flex-wrap:wrap}
 #namesDialog input{margin-bottom:3px}#namesDialog output{display:block;color:#286454;font-weight:650;margin-bottom:14px}#namesError{color:#953d1a}.person h2{overflow-wrap:anywhere;min-width:0}.person .person button{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0;font:inherit}.person button:hover{background:transparent;text-decoration:underline}nav button{max-width:100%;padding-inline:3px}
 .scroll{overflow-x:auto;padding-bottom:5px}.grid:not(.week){min-width:calc(var(--count,3) * 180px)}.grid.week{min-width:calc(210px + var(--count,3) * 155px)}#namesDialog .row label{min-width:0}#namesDialog button:disabled{opacity:.35}#namesDialog output{overflow-wrap:anywhere}
 #namesForm{max-width:620px;background:white;border-radius:20px;margin-top:18px;padding:24px}#namesForm input{display:block;width:100%;border:1px solid #becfc8;padding:10px;border-radius:10px;font:inherit;color:inherit}#namesForm label{flex:1}#namesForm p{line-height:1.45}#namesForm .row{justify-content:flex-end}
-nav{overflow-y:auto}nav button{font-size:11px}
+nav{overflow-y:auto}nav button{font-size:11px}.person h2 button{min-height:32px}
 #dashboard:has(.grid){height:100dvh;display:flex;flex-direction:column;padding:10px 16px}
 #dashboard[hidden]{display:none!important}
 #dashboard:has(.grid) footer{display:none}
@@ -133,6 +133,46 @@ button.card{font-weight:inherit}
 .lunchTimes input{padding:7px;min-width:0;border:1px solid #d5c6a9;border-radius:8px;font:inherit;color:inherit}
 .block.workItem.lunchItem,.card.workItem.lunchItem,.week .card.workItem.lunchItem{background:#ffedc5;color:#66451b;border-left-color:#d6953b}
 .block.workItem.lunchItem{min-height:14px;font-size:12px;padding:0 4px;align-items:center;z-index:1}
+.careOpen{background:#dce7fe;color:#244b71}
+.week .careOpen{font-size:12px;width:100%;padding:4px;min-height:34px}
+.weekDay{align-self:center}
+#careEdit{width:min(670px,96vw);padding:22px}
+#careEdit h2{margin:5px 0}
+#careEdit p{font-size:14px}
+.careOption,.careActions,.careMeeting{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.careOption{padding:9px 0;border-top:1px solid #dfe6de}
+.careOption>label{flex:1;min-width:170px;font-size:15px;display:flex;align-items:center;gap:9px;font-weight:600;min-height:38px}
+#careEdit input{color:inherit;font:inherit;width:auto;border:1px solid #c7d4cb;border-radius:9px;padding:8px;margin:0;background:white;max-width:100%}
+#careEdit input[type=checkbox]{width:21px;height:21px;accent-color:#215646}
+#careEdit input:disabled{opacity:.5}
+#careEdit .careMeeting input[type=text]{min-width:100px;flex:1}
+#careMeetings{background:#edf4ee;border-radius:12px;padding:0 10px}
+.careMeeting{padding:8px 0}
+.careMeeting button{padding:6px;color:#923c2b}
+.careActions{justify-content:flex-end;position:sticky;bottom:-22px;background:white;padding:10px 0}
+#careError{color:#943718}
+#careView{margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;background:#f8f8f3;border-radius:0;padding:16px 4vw}
+#careView[open]{display:flex;flex-direction:column}
+#careView::backdrop{background:#f8f8f3}
+#careView header,#careCanvas{width:min(100%,1080px);margin:0 auto}
+#careView header{padding-bottom:14px;flex-wrap:wrap}
+#careCanvas{padding:12px 0 16px 56px;flex:1;display:flex}
+.careTrack{position:relative;flex:1;background:white;border-radius:12px;isolation:isolate}
+.careHour{position:absolute;width:100%;border-top:1px solid #214e421c;z-index:1}
+.careHour time{position:absolute;right:calc(100% + 10px);transform:translateY(-55%)}
+.careWork,.careEvent{position:absolute;border-radius:9px;overflow-wrap:anywhere}
+.careWork{background:#e2efe5;border-left:5px solid #609577;width:100%;padding:8px;font-size:15px}
+.careWork strong,.careWork time{position:relative;display:block;z-index:2}
+.careWork time{font-size:12px}
+.careEvent{z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#d9e8ff;border-left:4px solid #6691ce;padding:0 8px;box-shadow:inset 0 0 0 1px #fff;font-size:14px}
+.careEvent.stand{background:#e9e1fa;border-left-color:#966fc0}
+.careEvent.food{background:#ffedc5;border-left-color:#dfaa4c}
+.careEvent time{color:inherit;white-space:nowrap}
+.careEnd{position:absolute;z-index:2;width:100%;border-top:2px dashed #b45137}
+.careEnd span{position:absolute;right:0;transform:translateY(-50%);background:#933e27;color:white;border-radius:9px;padding:6px 9px;font-size:13px;font-weight:600}
+.careNow{position:absolute;width:100%;height:2px;background:#d35236;z-index:4;pointer-events:none}
+.careNow:before{content:'';position:absolute;top:-3px;left:-4px;width:8px;height:8px;border-radius:100%;background:#d35236}
+@media(max-width:700px){#careCanvas{min-width:620px}#careView header{position:sticky;left:0}.careActions button{font-size:13px;padding:6px}}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -148,9 +188,22 @@ button.card{font-weight:inherit}
 <h2 id="namesTitle">Kolommen</h2>
 <p>De naam telt altijd mee. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere kolommen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Kolom toevoegen</button>
-<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>Zonder herkende tag ziet iedereen de afspraak. Met <b>#verberg</b> blijft die overal op dit dashboard verborgen, ook samen met andere tags. Met <b>#oppas</b> in de beschrijving verschijnt die dag de knop Oppas. Daar maak je een aparte, lokale dagplanning. De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
+<dialog id="careEdit" aria-labelledby="careHeading">
+<form id="careForm">
+<small>OPPAS · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
+<p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Je aanpassingen blijven op dit apparaat.</p>
+<div id="careChoices"></div>
+<p id="careError" role="alert"></p>
+<div class="careActions"><button type="button" onclick="careEdit.close()">Annuleren</button><button type="submit" value="save" class="border">Opslaan</button><button type="submit" value="view" class="add">Opslaan en tonen</button></div>
+</form>
+</dialog>
+<dialog id="careView" aria-labelledby="viewDate">
+<header><div><small>OPPAS · DAGPLANNING</small><h1 id="viewDate"></h1></div><div class="row"><button class="border" onclick="careView.close();editCare(careOffset)">Aanpassen</button><button class="add" onclick="careView.close()">Terug naar agenda</button></div></header>
+<div id="careCanvas"></div>
+</dialog>
 <dialog id="workDialog"><h2>Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
 <button onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
 <p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
@@ -375,15 +428,7 @@ function workFields(i){
   const parts=plan.days[j]
   return '<div class="shiftLine"><label><input type="checkbox" '+(parts?'checked':'')+' onchange="toggleDay(this)">'+name+'</label><div class="parts" data-col="'+i+'" data-day="'+j+'" data-name="'+name+'" oninput="syncParts(this)" '+(parts?'':'hidden')+'>'+(parts?segments(parts,name):'')+'</div></div>'
  }).join('')
- return '<details class="roster"><summary>Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Maximaal twee blokken per dag tussen 06.00 en middernacht. Tik op een werkblok in de agenda om alleen die datum te wijzigen.</small>'+lines+'<div class="exceptions">'+exceptions(i)+'</div><div class="dateChoice"><label>Losse datum<input type="date" value="'+key(isHome?0:offset)+'"></label><button type="button" class="border" onclick="editDate(this,'+i+')">Aanpassen</button></div></details>'
-}
-function exceptions(i){
- const days=Object.keys(workDraft[i].changes).sort()
- return days.length?'<small>Afwijkende werkdagen · tik om het weekschema te herstellen</small>'+days.map(d=>'<button type="button" class="undoDay" onclick="restoreShift(this,'+i+',\''+d+'\')">Herstel '+d.split('-').reverse().join('-')+(workDraft[i].changes[d].length?'':' (vrij)')+'</button>').join(''):''
-}
-function restoreShift(btn,i,d){
- delete workDraft[i].changes[d]
- btn.parentElement.innerHTML=exceptions(i)
+ return '<details class="roster"><summary>Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Maximaal twee blokken per dag tussen 06.00 en middernacht. Tik in de dagweergave op de kolomnaam of op een werkblok voor één datum.</small>'+lines+'</details>'
 }
 function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
 function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
@@ -486,7 +531,7 @@ function add(a,b,t,s){items.push({date:key(n),a,b,t,notes:s,demoNotes:s})}
 add('08:00','08:30','Samen ontbijten','#mama #papa #kind')
 add('09:30','10:30',free?'Naar de markt':'Teamoverleg','#mama')
 add('10:00','11:30',free?'Babyzwemmen':'Wandelen','#papa #kind')
-add('12:30','14:00','Middagslaapje','#kind')
+add('12:30','14:00','Middagslaapje',n%2===0?'#kind #oppas':'#kind')
 add('14:30','15:30',['Op bezoek bij oma','Bibliotheek','Boodschappen'][Math.abs(n)%3],n%2?'#papa':'#mama #kind')
 add('17:00','17:45','Koken','#papa')
 
@@ -716,37 +761,28 @@ function workItems(n,i){
   return [...blocks,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,t:(place==='lunch'?'Lunchpauze':place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
  })
 }
-function editDate(button,i){
- const field=button.parentElement.querySelector('input')
- if(!field.value){field.focus();return}
- showShift(field.value,i,true)
-}
-function openShift(n,i){showShift(key(n),i,false)}
-function showShift(d,col,draftMode){
- selectedShift={date:d,col,draftMode}
- const plan=(draftMode?workDraft:work)[col]
- const label=draftMode?inputs()[col].value:people[col][0]
+function openShift(n,col){
+ const d=key(n)
+ selectedShift={date:d,col}
+ const plan=work[col]
+ const label=people[col][0]
  shiftInfo.textContent=label+' · '+new Date(d+'T12:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
  dateParts.innerHTML=segments(partsFor(plan,d),'Werk')
  refreshRides(dateParts)
  resetDay.hidden=!Object.hasOwn(plan.changes,d)
- saveDay.textContent=draftMode?'Toepassen':'Opslaan'
- dateHint.textContent=draftMode?'Alleen voor deze datum. Sla daarna de instellingen op.':'Alleen voor deze datum. Je vaste weekschema blijft hetzelfde.'
+ saveDay.textContent='Opslaan'
+ dateHint.textContent='Alleen voor deze datum. Je vaste weekschema blijft hetzelfde.'
  shiftError.textContent=''
  workDialog.showModal()
 }
 function saveShift(mode){
- const {date:d,col,draftMode}=selectedShift
- const plans=draftMode?workDraft:work.map(readWork)
+ const {date:d,col}=selectedShift
+ const plans=work.map(readWork)
  const parts=mode==='save'?getParts(dateParts):[]
  const error=shiftErrorText(parts)
  if(error){shiftError.textContent=error;return}
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
- if(draftMode){
-  columnRows.querySelectorAll('.exceptions')[col].innerHTML=exceptions(col)
-  workDialog.close();return
- }
  try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),extras,work:plans}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  work=plans
@@ -846,18 +882,151 @@ function markTime(){
  const now=new Date(),m=now.getHours()*60+now.getMinutes()
  board.style.setProperty('--now',offset===0&&m>=360?((m-360)/10.8)+'%':'-5px')
 }
+let careOffset=0,careDay='',careScale=null
+const careKey=d=>'thuis.oppas.v1.'+d
+function hasCare(d){
+ return items.some(x=>x.date===d&&!hiddenEvent(x.notes)&&/(?:^|[^#\p{L}\p{N}_])#oppas(?![\p{L}\p{N}_-])/iu.test(x.notes||''))
+}
+function careButton(n){
+ return hasCare(key(n))?'<button class="careOpen" onclick="editCare('+n+')">Oppas</button>':''
+}
+function defaultCare(){
+ return {work:['08:30','17:00'],stand:['09:30','10:00'],food:['12:00','12:30'],partner:['15:30'],show:{stand:false,food:false,partner:false,meetings:false},meetings:[]}
+}
+function careSettings(d){
+ try{return JSON.parse(localStorage.getItem(careKey(d)))||defaultCare()}catch{return defaultCare()}
+}
+function careTime(label,t){
+ return '<input type="time" required aria-label="'+label+'" value="'+(/^\d\d:\d\d$/.test(t)?t:'')+'">'
+}
+function careOption(p,id,label){
+ const times=p[id]||[]
+ const toggle=id==='work'?'':'<input type="checkbox" data-flag="'+id+'" '+(p.show[id]?'checked':'')+' onchange="updateCareFields()">'
+ return '<div class="careOption" data-part="'+id+'"><label>'+toggle+label+'</label>'+times.map((t,i)=>(i?'– ':'')+careTime(label+(i?' tot':' van'),t)).join('')+'</div>'
+}
+function addMeeting(m={title:'',a:'10:00',b:'10:30'}){
+ const line=document.createElement('div')
+ line.className='careMeeting'
+ line.innerHTML='<input type="text" aria-label="Naam meeting" maxlength="64" placeholder="Meeting">'+careTime('Meeting van',m.a)+'–'+careTime('Meeting tot',m.b)+'<button type="button" aria-label="Meeting verwijderen" onclick="this.parentElement.remove()">Verwijder</button>'
+ line.querySelector('input').value=m.title
+ document.getElementById('careMeetings').appendChild(line)
+}
+function updateCareFields(){
+ for(const el of careChoices.querySelectorAll('[data-flag]')){
+  el.closest('.careOption').querySelectorAll('input[type=time]').forEach(t=>t.disabled=!el.checked)
+  if(el.dataset.flag==='meetings'){
+   const box=document.getElementById('careMeetings')
+   box.hidden=!el.checked
+   box.querySelectorAll('input').forEach(t=>t.disabled=!el.checked)
+  }
+ }
+}
+function editCare(n){
+ if(!hasCare(key(n))){notice('Geen oppasafspraak op deze datum.');return}
+ careOffset=n;careDay=key(n)
+ careHeading.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+ const p=careSettings(careDay)
+ careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon eindtijd partner')
+ p.meetings.forEach(addMeeting)
+ updateCareFields()
+ careError.textContent=''
+ careEdit.showModal()
+}
+const careEndMin=b=>b==='00:00'?1440:minutes(b)
+function validateCare(p){
+ const intervals=[p.work,...['stand','food'].filter(k=>p.show[k]).map(k=>p[k]),...(p.show.meetings?p.meetings.map(m=>[m.a,m.b]):[])]
+ if(intervals.some(([a,b])=>!a||!b||minutes(a)>=careEndMin(b)))return 'Vul voor elk blok een eindtijd na de begintijd in.'
+ if(p.show.partner&&!p.partner[0])return 'Vul de eindtijd van je partner in.'
+ return ''
+}
+careForm.onsubmit=e=>{
+ e.preventDefault()
+ const p=defaultCare()
+ for(const line of careChoices.querySelectorAll('[data-part]')){
+  const id=line.dataset.part
+  if(id!=='work')p.show[id]=line.querySelector('input').checked
+  if(id!=='meetings'){
+   const times=Array.from(line.querySelectorAll('input[type=time]'),el=>el.value)
+   if(times.every(Boolean))p[id]=times
+  }
+ }
+ p.meetings=Array.from(careChoices.querySelectorAll('.careMeeting'),line=>{
+  const [name,a,b]=line.querySelectorAll('input')
+  return {title:name.value.trim()||'Meeting',a:a.value,b:b.value}
+ })
+ careError.textContent=validateCare(p)
+ if(careError.textContent)return
+ try{localStorage.setItem(careKey(careDay),JSON.stringify(p))}
+ catch{careError.textContent='Opslaan lukt niet. Controleer de lokale opslag.';return}
+ careEdit.close()
+ if(e.submitter?.value==='view')showCare(p)
+ else notice('Oppasplanning voor deze dag opgeslagen')
+}
+function careLayout(p){
+ const blocks=[]
+ function add(title,a,b,kind){
+  blocks.push({title,a,b,kind,start:minutes(a),end:careEndMin(b)})
+ }
+ if(p.show.stand)add('Stand-up',...p.stand,'stand')
+ if(p.show.food)add('Lunch',...p.food,'food')
+ if(p.show.meetings)p.meetings.forEach(m=>add(m.title,m.a,m.b,'meeting'))
+ blocks.sort((a,b)=>a.start-b.start||a.end-b.end)
+ let group,finish=-1,ends=[]
+ for(const event of blocks){
+  if(event.start>=finish){group={width:0};finish=-1;ends=[]}
+  let col=ends.findIndex(t=>t<=event.start)
+  if(col<0)col=ends.length
+  ends[col]=event.end;finish=Math.max(finish,event.end)
+  group.width=ends.length;event.col=col;event.group=group
+ }
+ const partner=p.show.partner?careEndMin(p.partner[0]):null
+ const begin=minutes(p.work[0]),end=careEndMin(p.work[1])
+ const first=Math.floor(Math.min(begin,partner??begin,...blocks.map(x=>x.start))/60)*60
+ const last=Math.ceil(Math.max(end,partner??end,...blocks.map(x=>x.end))/60)*60
+ return {first,last,blocks,partner,begin,end}
+}
+function careClock(){
+ if(!careView.open||!careScale)return
+ const now=new Date(),m=now.getHours()*60+now.getMinutes()
+ const line=document.getElementById('careNow')
+ line.hidden=careDay!==now.toLocaleDateString('sv-SE')||m<careScale.first||m>=careScale.last
+ line.style.top=careScale.at(m)+'%'
+}
+function showCare(p){
+ const {first,last,blocks,partner,begin,end}=careLayout(p)
+ const at=m=>100*(m-first)/(last-first)
+ const span=(a,b)=>'top:'+at(a)+'%;height:'+(at(b)-at(a))+'%;'
+ careScale={at,first,last}
+ viewDate.textContent=careHeading.textContent
+ const minHeight=Math.max(42*(last-first)/60,...blocks.map(x=>Math.ceil(28*(last-first)/(x.end-x.start))))
+ let html='<div class="careTrack" style="min-height:'+Math.min(2400,minHeight)+'px">'
+ for(let i=first;i<=last;i+=60)html+='<div class="careHour" style="top:'+at(i)+'%"><time>'+String(i/60%24).padStart(2,'0')+':00</time></div>'
+ html+='<div class="careWork" style="'+span(begin,end)+'"><strong>Werk</strong><time>'+p.work.join('–')+'</time></div>'
+ const width=Math.max(1,...blocks.map(x=>x.group.width))
+ careCanvas.style.minWidth=(56+116+width*175+(partner===null?0:157))+'px'
+ for(const x of blocks){
+  const area='(100% - '+(partner===null?120:277)+'px)'
+  html+='<div class="careEvent '+x.kind+'" style="'+span(x.start,x.end)+'left:calc(116px + '+area+' * '+(x.col/x.group.width)+');width:calc('+area+' / '+x.group.width+' - 4px)"><strong>'+esc(x.title)+'</strong><time>'+x.a+'–'+x.b+'</time></div>'
+ }
+ if(partner!==null)html+='<div class="careEnd" style="top:'+at(partner)+'%"><span>Partner klaar · '+p.partner[0]+'</span></div>'
+ careCanvas.innerHTML=html+'<div class="careNow" id="careNow" hidden></div></div>'
+ careView.showModal()
+ careView.scrollTop=0;careView.scrollLeft=0;careClock()
+}
+
 function showDay(n,w=false){
 board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 head.innerHTML='<div><small>'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
+if(!w)head.innerHTML+=careButton(n)
 dinner.innerHTML=w?'':meal(n);board.className=w?'grid week':'grid timeline'
-const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
+const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2>'+(w?'<span>'+esc(name)+'</span>':'<button title="Werk voor deze datum aanpassen" onclick="openShift('+n+','+i+')">'+esc(name)+' · '+(Object.hasOwn(work[i]?.changes||{},key(n))?'aangepast':'✎')+'</button>')+'</h2></section>').join('')
 if(!w){board.innerHTML=timeline(n,headers);markTime();return}
 let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
-for(let d=mon;d<mon+7;d++)html+='<button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+trio(d,true)+meal(d,true)
+for(let d=mon;d<mon+7;d++)html+='<div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+careButton(d)+'</div>'+trio(d,true)+meal(d,true)
 board.innerHTML=html
 }
-function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1><button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
+function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+careButton(0)+'<button class="add" onclick="importAH()">AH-menu plakken</button>';board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
 function parseAH(raw){
@@ -907,7 +1076,7 @@ function applyAH(){
  }catch{previewAH();problemAH.textContent='Opslaan is niet volledig gelukt. Controleer de lokale opslag in je browser.';return}
  ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
-function tick(){markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
+function tick(){careClock();markTime();clock.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 // Snapshot static markup before rendering, so edits need no manual version bump.
 const snapshot=doc=>['#thuisStyle','#thuisCode','nav'].map(sel=>doc.querySelector(sel)?.outerHTML).join('')
 const original=snapshot(document)
@@ -917,7 +1086,7 @@ function notice(text){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>message.textContent='',4000)
 }
-function busy(){return workDialog.open||detail.open||!namesDialog.hidden||menuDialog.open||ahDialog.open}
+function busy(){return careView.open||careEdit.open||workDialog.open||detail.open||!namesDialog.hidden||menuDialog.open||ahDialog.open}
 function redraw(){isHome?home():showDay(offset,week)}
 async function checkUpdate(manual=false){
  if(manual)resumeSync()
