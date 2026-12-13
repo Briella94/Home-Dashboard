@@ -176,6 +176,8 @@ button.card{font-weight:inherit}
 #columnRows .columnEntry .childFlag{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:8px 14px;min-height:44px;background:#eff2ed;cursor:pointer;margin:0 0 12px}
 #columnRows .childFlag:has(:checked){background:#d7eae0;color:#174e3d}
 #namesForm .childFlag input.isChild{width:20px;height:20px;accent-color:#215746;margin:0;padding:0}
+.freeWork{display:grid;grid-column:1/-1;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:8px}.restoreWork{background:#e2eee6;font-size:13px;padding:4px;min-height:32px}
+.block[disabled]{opacity:1;cursor:default}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -231,7 +233,7 @@ const reserved=new Set(['#afval','#verberg'])
 const namesKey='thuis.columns.v2'
 let childProfiles=people.map(()=>false)
 let extras=people.map(()=>[])
-const workDays=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag']
+const workDays=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag' ]
 const blankWork=()=>({days:Array(7).fill(null),changes:{}})
 let work=people.map(blankWork),workDraft=[],selectedShift
 const defaults=people.map(p=>p[0])
@@ -355,6 +357,7 @@ function shiftErrorText(parts){
  if(lunch){
   const [a,b]=lunch
   if(!a||!b||a>=b||a<parts[0][0]||minutes(b)>last)return 'Kies voor de lunch een begin- en eindtijd binnen de werkdag.'
+  if(parts.every(([s,e])=>s>=a&&e!=='00:00'&&e<=b))return 'Laat naast de lunch ook werktijd over.'
   if(result.rides.some(([s,e])=>s<b&&(e==='00:00'||e>a)))return 'De lunch overlapt met een rit. Pas de tijden aan.'
  }
  return ''
@@ -417,7 +420,7 @@ function syncParts(box){
  if(box===dateParts){shiftError.textContent='';return}
  const {col,day}=box.dataset
  workDraft[col].days[day]=box.hidden?null:getParts(box)
- const count=workDraft[col].days.filter(Boolean).length
+ const count=workDraft[col].days.slice(0,5).filter(Boolean).length
  box.closest('details').querySelector('summary').textContent='Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')
  namesError.textContent=''
 }
@@ -428,12 +431,12 @@ function toggleDay(el){
  syncParts(box)
 }
 function workFields(i){
- const plan=workDraft[i],count=plan.days.filter(Boolean).length
+ const plan=workDraft[i],count=plan.days.slice(0,5).filter(Boolean).length
  const lines=workDays.map((name,j)=>{
   const parts=plan.days[j]
   return '<div class="shiftLine"><label><input type="checkbox" '+(parts?'checked':'')+' onchange="toggleDay(this)">'+name+'</label><div class="parts" data-col="'+i+'" data-day="'+j+'" data-name="'+name+'" oninput="syncParts(this)" '+(parts?'':'hidden')+'>'+(parts?segments(parts,name):'')+'</div></div>'
  }).join('')
- return '<details class="roster"><summary>Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Maximaal twee blokken per dag tussen 06.00 en middernacht. Tik in de dagweergave op de kolomnaam of op een werkblok voor één datum.</small>'+lines+'</details>'
+ return '<details class="roster"><summary>Werk · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Maximaal twee blokken per dag tussen 06.00 en middernacht. Tik in de dagweergave op Werk om alleen die datum te wijzigen.</small>'+lines+'</details>'
 }
 function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
 function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
@@ -490,7 +493,7 @@ namesForm.onsubmit=e=>{
  const plans=profiles.map(r=>r[2])
  const flags=profiles.map(r=>r[3])
  for(const [i,plan] of plans.entries()){
-  const bad=plan.days.findIndex(p=>shiftErrorText(p))
+  const bad=plan.days.slice(0,5).findIndex(p=>shiftErrorText(p))
   if(bad!==-1){
    namesError.textContent=names[i]+' · '+workDays[bad]+' · '+shiftErrorText(plan.days[bad])
    columnRows.querySelectorAll('details')[i].open=true
@@ -748,8 +751,10 @@ function syncCalendar(force=false){
 }
 function resumeSync(){if(!document.hidden){if(token&&Date.now()>=until)expireAccess();else syncCalendar(true)}}
 
+function workIndex(d){return (new Date(d+'T12:00').getDay()+6)%7}
 function partsFor(plan,d){
- return plan?.changes?.[d]??plan?.days[(new Date(d+'T12:00').getDay()+6)%7]??[]
+ const j=workIndex(d)
+ return j<5?(plan?.changes?.[d]??plan?.days[j]??[]):[]
 }
 function workItems(n,i){
  const d=key(n)
@@ -772,6 +777,7 @@ function workItems(n,i){
 }
 function openShift(n,col){
  const d=key(n)
+ if(workIndex(d)>=5||!partsFor(work[col],d).length)return
  selectedShift={date:d,col}
  const plan=work[col]
  const label=people[col][0]
@@ -837,7 +843,7 @@ function meal(n,compact=false){
 function cards(n,i,compact=false){return list(n,i).map(x=>{
  const title=(x.col==null?'':workIcon(x.place))+esc(x.t)
  const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
- return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='lunch'?' lunchItem':x.place==='car'?' ride':'')+'" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
+ return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='lunch'?' lunchItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
@@ -878,13 +884,22 @@ function track(n,i){
  }
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
   const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='lunch'||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
-  const click=x.col==null?'editEvent('+items.indexOf(x)+')':'openShift('+n+','+i+')'
-  return '<button class="block'+(x.col==null?'':x.place==='lunch'?' workItem lunchItem':x.place==='car'?' workItem ride':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+  const click=x.col==null?'editEvent('+items.indexOf(x)+')':x.place==='office'||x.place==='home'?'openShift('+n+','+i+')':''
+  return '<button class="block'+(x.col==null?'':x.place==='lunch'?' workItem lunchItem':x.place==='car'?' workItem ride':' workItem')+'" '+(click?'onclick="'+click+'"':'disabled')+' title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
+}
+function restoreWork(n,col){
+ const d=key(n)
+ if(workIndex(d)<5&&work[col]?.changes[d]?.length===0){
+  selectedShift={date:d,col}
+  saveShift('reset')
+ }
 }
 function timeline(n,headers){
  const hours=Array.from({length:19},(_,i)=>'<time style="top:'+i*100/18+'%">'+String((i+6)%24).padStart(2,'0')+':00</time>').join('')
- const top=bands(n)
+ const d=key(n),j=workIndex(d)
+ const free=j>=5?'':people.map((_,i)=>work[i]?.days[j]?.length&&work[i].changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">Vrij · Werk herstellen</button>':'').join('')
+ const top=bands(n)+(free?'<div class="freeWork">'+free+'</div>':'')
  return '<div></div>'+headers+(top?'<div class="day-bands">'+top+'</div>':'')+'<div class="hours">'+hours+'</div>'+people.map((_,i)=>track(n,i)).join('')
 }
 function markTime(){
@@ -1029,7 +1044,7 @@ let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 head.innerHTML='<div><small>'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">❮</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">❯</button></div><div class="row"><div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div><button class="add" onclick="importAH()">AH-menu plakken</button></div>'
 if(!w)head.innerHTML+=careButton(n)
 dinner.innerHTML=w?'':meal(n);board.className=w?'grid week':'grid timeline'
-const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2>'+(w?'<span>'+esc(name)+'</span>':'<button title="Werk voor deze datum aanpassen" onclick="openShift('+n+','+i+')">'+esc(name)+' · '+(Object.hasOwn(work[i]?.changes||{},key(n))?'aangepast':'✎')+'</button>')+'</h2></section>').join('')
+const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
 if(!w){board.innerHTML=timeline(n,headers);markTime();return}
 let html='<div></div>'+headers+'<h2 class="meal">'+dish+' Avondeten</h2>'
 for(let d=mon;d<mon+7;d++)html+='<div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+fmt(d,{weekday:'short',day:'numeric',month:'short'})+'</button>'+careButton(d)+'</div>'+trio(d,true)+meal(d,true)
