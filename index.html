@@ -127,6 +127,12 @@ button.card{font-weight:inherit}
 .block.workItem.ride{padding:0 4px;align-items:center;font-size:12px;min-height:14px;z-index:1}
 .block.ride time{font-size:10px}.block.ride .workIcon{width:14px;height:14px}
 .track:after{z-index:2}
+.lunchBox{background:#fff1cf;border-radius:12px;padding:4px 10px;margin:6px 0}
+.lunchBox>label,.lunchTimes:not([hidden]){display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600}
+.lunchBox input[type=checkbox]{width:19px;height:19px;accent-color:#225547}
+.lunchTimes input{padding:7px;min-width:0;border:1px solid #d5c6a9;border-radius:8px;font:inherit;color:inherit}
+.block.workItem.lunchItem,.card.workItem.lunchItem,.week .card.workItem.lunchItem{background:#ffedc5;color:#66451b;border-left-color:#d6953b}
+.block.workItem.lunchItem{min-height:14px;font-size:12px;padding:0 4px;align-items:center;z-index:1}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -203,12 +209,13 @@ try{
   extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  }
 }catch{}
-const workIcon=place=>'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(place==='car'?'M3 11l2-6h14l2 6v8h-3v-2H6v2H3zM3 11h18M6 14h2m8 0h2':place==='office'?'M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5':'M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7')+'"/></svg>'
-const placeName=x=>x.place==='car'?'Onderweg':x.place==='office'?'Kantoor':'Thuis'
+const workIcon=place=>place==='lunch'?'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v6q3 4 6 0V3M7 3v18M17 21V3q-4 3-4 10h4"/></svg>':'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(place==='car'?'M3 11l2-6h14l2 6v8h-3v-2H6v2H3zM3 11h18M6 14h2m8 0h2':place==='office'?'M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5':'M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7')+'"/></svg>'
+const placeName=x=>x.place==='lunch'?'Lunchpauze':x.place==='car'?'Onderweg':x.place==='office'?'Kantoor':'Thuis'
 function routeOptions(parts){
  const data=parts?.[0]?.[3]||{}
  const duration=v=>Number.isInteger(v)&&v>=0?v:0
- return {before:duration(data.before),after:duration(data.after),gap:data.gap==null?'auto':['auto','off'].includes(data.gap)?data.gap:duration(data.gap)}
+ const lunch=Array.isArray(data.lunch)&&data.lunch.length===2&&data.lunch.every(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t))?[...data.lunch]:null
+ return {lunch,before:duration(data.before),after:duration(data.after),gap:data.gap==null?'auto':['auto','off'].includes(data.gap)?data.gap:duration(data.gap)}
 }
 function routeInfo(parts){
  if(!parts?.length)return {rides:[]}
@@ -225,7 +232,15 @@ function routeInfo(parts){
  }
  if(first[2]!==last[2]&&route.gap!=='off'){
   const a=minutes(first[1]),b=minutes(last[0])
-  const length=route.gap==='auto'?b-a:route.gap
+  let length=route.gap==='auto'?b-a:route.gap
+  if(route.gap==='auto'&&route.lunch){
+   const [start,end]=route.lunch.map(minutes)
+   if(start<b&&end>a){
+    if(start<=a){add(Math.min(end,b),b);length=0}
+    else if(end>=b){add(a,start);length=0}
+    else{add(a,start);add(end,b);length=0}
+   }
+  }
   if(length>b-a)return {error:'De rit past niet tussen de twee werkblokken.'}
   if(first[2]==='office')add(a,a+length)
   else add(b-length,b)
@@ -237,11 +252,19 @@ function routeInfo(parts){
  }
  return {rides}
 }
+function lunchFields(parts){
+ if(!parts.length)return ''
+ const lunch=routeOptions(parts).lunch
+ const [start,end]=lunch||['12:00','12:30']
+ return '<div class="lunchBox"><label><input class="lunchOn" type="checkbox" '+(lunch?'checked':'')+'>Lunchpauze</label><div class="lunchTimes" '+(lunch?'':'hidden')+'><label>Van<input type="time" class="lunchStart" value="'+start+'"></label><label>Tot<input type="time" class="lunchEnd" value="'+end+'"></label></div></div>'
+}
 function travelFields(parts){
  const {before,after,gap}=routeOptions(parts)
  return '<div class="travel"><b>'+workIcon('car')+' Onderweg</b><div class="rideOptions"><label>Heen (min)<input type="number" inputmode="numeric" min="0" step="1" class="before" value="'+before+'"></label><label>Tussen de blokken<select class="gapMode"><option value="auto" '+(gap==='auto'?'selected':'')+'>Hele tussenruimte</option><option value="custom" '+(typeof gap==='number'?'selected':'')+'>Aantal minuten</option><option value="off" '+(gap==='off'?'selected':'')+'>Geen rit</option></select></label><label>Rit (min)<input type="number" class="gapLength" inputmode="numeric" min="0" step="1" value="'+(typeof gap==='number'?gap:30)+'"></label><label>Terug (min)<input type="number" class="after" inputmode="numeric" min="0" step="1" value="'+after+'"></label></div><small class="rideHint"></small></div>'
 }
 function refreshRides(box){
+ const lunchToggle=box.querySelector('.lunchOn')
+ if(lunchToggle)box.querySelector('.lunchTimes').hidden=!lunchToggle.checked
  const panel=box.querySelector('.travel')
  if(!panel)return
  const parts=getParts(box)
@@ -268,7 +291,15 @@ function shiftErrorText(parts){
   if(minutes(a)<last)return 'Laat het tweede blok beginnen na afloop van het eerste blok.'
   last=b==='00:00'?1440:minutes(b)
  }
- return routeInfo(parts).error||''
+ const result=routeInfo(parts)
+ if(result.error)return result.error
+ const lunch=parts?.[0]?.[3]?.lunch
+ if(lunch){
+  const [a,b]=lunch
+  if(!a||!b||a>=b||a<parts[0][0]||minutes(b)>last)return 'Kies voor de lunch een begin- en eindtijd binnen de werkdag.'
+  if(result.rides.some(([s,e])=>s<b&&(e==='00:00'||e>a)))return 'De lunch overlapt met een rit. Pas de tijden aan.'
+ }
+ return ''
 }
 function readWork(value){
  const row=blankWork()
@@ -289,7 +320,7 @@ function segments(parts,name){
  return parts.map(([a,b,place],k)=>{
   const label=name+' blok '+(k+1)
   return '<div class="segment"><div class="times">'+[a,b].map((t,j)=>'<label>'+(j?'Tot':'Van')+'<input type="time" aria-label="'+label+(j?' tot':' van')+'" value="'+t+'"></label>').join('')+'</div><div class="places">'+['home','office'].map(p=>'<button type="button" aria-pressed="'+(place===p)+'" onclick="pickPlace(this,\''+p+'\')">'+workIcon(p)+(p==='home'?'Thuis':'Kantoor')+'</button>').join('')+'</div>'+(parts.length===2?'<button type="button" class="cut" aria-label="Verwijder '+label+'" onclick="alterParts(this,'+k+')">×</button>':'')+'</div>'
- }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Werkblok')+'</button>' :'')+travelFields(parts)
+ }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Werkblok')+'</button>' :'')+lunchFields(parts)+travelFields(parts)
 }
 function getParts(box){
  const parts=[...box.querySelectorAll('.segment')].map(el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),el.querySelector('.places button').getAttribute('aria-pressed')==='true'?'home':'office'])
@@ -297,7 +328,8 @@ function getParts(box){
  if(panel&&parts.length){
   const value=cls=>panel.querySelector('.'+cls).value
   const gap=value('gapMode')
-  parts[0].push({before:Number(value('before')),after:Number(value('after')),gap:gap==='custom'?Number(value('gapLength')):gap})
+  const lunch=box.querySelector('.lunchOn')?.checked?[box.querySelector('.lunchStart').value,box.querySelector('.lunchEnd').value]:null
+  parts[0].push({lunch,before:Number(value('before')),after:Number(value('after')),gap:gap==='custom'?Number(value('gapLength')):gap})
  }
  return parts
 }
@@ -671,7 +703,17 @@ function workItems(n,i){
   if(i!=null&&i!==col)return []
   const parts=partsFor(work[col],d)
   const rides=routeInfo(parts).rides||[]
-  return [...parts,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,t:(place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
+  const lunch=routeOptions(parts).lunch
+  let blocks=parts
+  if(lunch){
+   const [a,b]=lunch
+   blocks=parts.flatMap(([s,e,p])=>{
+    if((e!=='00:00'&&e<=a)||s>=b)return [[s,e,p]]
+    return [...(s<a?[[s,a,p]]:[]),...(e==='00:00'||b<e?[[b,e,p]]:[])]
+   })
+   blocks.push([a,b,'lunch'])
+  }
+  return [...blocks,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,t:(place==='lunch'?'Lunchpauze':place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
  })
 }
 function editDate(button,i){
@@ -750,7 +792,7 @@ function meal(n,compact=false){
 function cards(n,i,compact=false){return list(n,i).map(x=>{
  const title=(x.col==null?'':workIcon(x.place))+esc(x.t)
  const body='<time>'+x.a+(compact&&x.col==null?'':' – '+x.b)+'</time>'+(compact?title:'<strong>'+title+'</strong>')
- return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='car'?' ride':'')+'" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
+ return x.col==null?'<button class="card" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button class="card workItem'+(x.place==='lunch'?' lunchItem':x.place==='car'?' ride':'')+'" onclick="openShift('+n+','+x.col+')">'+body+'</button>'
 }).join('')||'<small>Geen afspraken</small>'}
 const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
 function bands(n,compact=false,overviewMode=false){
@@ -790,9 +832,9 @@ function track(n,i){
   cluster.width=ends.length;event.col=col;event.cluster=cluster
  }
  return '<div class="track" '+style(i)+'>'+events.map(({x,start,end,col,cluster})=>{
-  const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
+  const label=esc(x.a+' – '+x.b+' · '+x.t+(x.col==null||x.place==='lunch'||x.place==='car'?'':' · '+placeName(x))).replaceAll('"','&quot;')
   const click=x.col==null?'editEvent('+items.indexOf(x)+')':'openShift('+n+','+i+')'
-  return '<button class="block'+(x.col==null?'':x.place==='car'?' workItem ride':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
+  return '<button class="block'+(x.col==null?'':x.place==='lunch'?' workItem lunchItem':x.place==='car'?' workItem ride':' workItem')+'" onclick="'+click+'" title="'+label+'" style="top:'+((start-360)/10.8)+'%;height:'+((end-start)/10.8)+'%;left:'+(100*col/cluster.width)+'%;width:'+(100/cluster.width)+'%"><span>'+(x.col==null?'':workIcon(x.place))+esc(x.t)+'</span><time>'+x.a+'–'+x.b+'</time></button>'
  }).join('')+'</div>'
 }
 function timeline(n,headers){
