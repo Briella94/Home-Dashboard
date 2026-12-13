@@ -349,12 +349,44 @@ nav #clock{margin-bottom:0}
 #board.week .weekDay .date span{font-size:inherit}
 #board.week .weekDay .date:not(.selected){color:#264c41}
 @supports(grid-template-columns:subgrid){#board.week .weekRow{grid-template-columns:subgrid}}
+#board.week{row-gap:8px;grid-template-rows:max-content;grid-auto-rows:auto}
+#board.week .weekRow{row-gap:3px}
+#board.week .trio{grid-template-rows:1fr}
+#board.week .trio:has(>.day-bands),#board.week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
+#board.week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
+#board.week .events{min-width:0}
+#board.week .card{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 4px;line-height:1.15}
+#board.week .card strong{min-width:0;overflow-wrap:anywhere}
+#board.week .card time{flex:none;margin:0;font:500 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
+@media (orientation:landscape){
+ #board.week{row-gap:7px}
+ #board.week .weekDay .date{min-height:21px;padding:1px 12px}
+ #board.week .card{font-size:clamp(12px,1.65vh,14px)}
+ #board.week .meal a.recipe{min-height:21px;padding:1px 4px}
+ #board.week.compactWeek{row-gap:6px}
+ #board.week.compactWeek .weekRow{row-gap:2px}
+ #board.week.compactWeek .events{padding:1px 2px}
+ #board.week.compactWeek .card{font-size:12px;padding:1px 3px;margin:1px 0}
+ #board.week.compactWeek .card time{font-size:10px}
+ #board.week.compactWeek .weekDay .date{min-height:18px;font-size:12px}
+ #board.week.compactWeek .mealPlus{width:24px;height:24px}
+ #board.week.compactWeek .meal{padding:1px 4px}
+ #board.week.compactWeek .meal .editMeal strong{font-size:11px!important}
+ #board.week.compactWeek .highlights button,#board.week.compactWeek button.band.allDay{min-height:18px;padding-block:0}
+ #board.week.tightWeek .card strong,#board.week.tightWeek button.band.allDay>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #board.week.tightWeek .card{margin:0;padding-block:1px}
+ #board.week.tightWeek .meal .editMeal strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media (orientation:portrait) and (max-width:900px){
+ #board.week .card{flex-wrap:wrap;font-size:12px;gap:2px}
+ #board.week .card time{font-size:10px;margin-left:auto}
+}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.31</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.32</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -1750,6 +1782,17 @@ function swipeDays(element){
  },{passive:false})
 }
 if(dashboard.addEventListener)swipeDays(dashboard)
+function fitWeek(){
+ const viewport=board.parentElement
+ if(!viewport||!viewport.clientHeight||!board.classList.contains('week'))return
+ board.classList.remove('compactWeek','tightWeek')
+ if(!window.matchMedia('(orientation: landscape)').matches)return
+ for(const mode of ['compactWeek','tightWeek']){
+  if(viewport.scrollHeight<=viewport.clientHeight+1)break
+  board.classList.add(mode)
+ }
+}
+if(window.ResizeObserver)new ResizeObserver(fitWeek).observe(board.parentElement)
 function showDay(n,w=false){
 board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
@@ -1760,6 +1803,7 @@ if(!w){board.innerHTML=timeline(n,headers);markTime();return}
 let html=headers+'<h2 class="meal" aria-label="Avondeten">'+dish+'<span>Avondeten</span></h2>'
 for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'long'})+'</span><span>'+fmt(d,{day:'numeric',month:'long'})+'</span></button></div>'+trio(d,true)+meal(d,true)+'</div>'
 board.innerHTML=html
+fitWeek()
 }
 function home(){dinner.innerHTML=meal(0);isHome=true;syncCalendar();overview.className='on';agenda.className='';head.innerHTML='<h1>Vandaag thuis</h1>'+(readMeal(0)?'':mealPlus(0))+careButton(0);board.className='';board.innerHTML='<section class="home"><h2>Agenda <small>Vandaag</small><button class="add" onclick="showDay(0)">Open agenda →</button></h2>'+highlights(0)+bands(0,false,true)+cards(0)+'</section>'}
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
@@ -1854,7 +1898,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.31')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.32')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
