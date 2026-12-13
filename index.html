@@ -329,9 +329,9 @@ nav #clock{margin-bottom:0}
 #board.week div.meal{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px}
 #board.week .meal .editMeal{flex:none!important;width:100%;min-height:0;text-align:center;line-height:1.2}
 #board.week .meal a.recipe{margin:0 auto;justify-content:center;padding:3px 4px;min-height:26px;font-size:12px}
-#board.week{grid-template-columns:repeat(var(--count,3),minmax(0,1fr)) minmax(120px,.8fr);min-width:calc(130px + var(--count,3) * 155px)}
+#board.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(120px,.8fr);min-width:calc(181px + var(--count,3) * 155px)}
 @media (orientation:portrait){
- #board.week{grid-template-columns:repeat(var(--count,3),minmax(0,1fr)) minmax(96px,.8fr);min-width:calc(106px + var(--count,3) * 138px)}
+ #board.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(96px,.8fr);min-width:calc(157px + var(--count,3) * 138px)}
  #board.week h2.meal span{display:none}
  #board.week .trio:has(>.day-bands),#board.week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
  #board.week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
@@ -342,14 +342,12 @@ nav #clock{margin-bottom:0}
  #board button.band.allDay>span,#board.week .highlights button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 }
 #board.week .weekRow{display:grid;grid-column:1/-1;grid-template-columns:inherit;column-gap:inherit;min-width:0;position:relative}
-#board.week .weekRow{grid-template-rows:auto 1fr;row-gap:2px}
-#board.week .weekDay{grid-column:1/-1;display:flex;align-items:center;gap:10px}
-#board.week .weekDay::before,#board.week .weekDay::after{content:"";flex:1;height:1px;background:#95aba3}
-#board.week .weekDay .date{width:auto;display:flex;align-items:center;justify-content:center;gap:5px;min-height:24px;padding:2px 12px;font-size:13px;border-radius:12px}
-#board.week .weekDay .date span{font-size:inherit}
+#board.week .weekDay{grid-column:1;align-self:center;min-width:0}
+#board.week .weekDay .date{display:block;width:100%;padding:3px 0;min-height:38px;line-height:1.2;font-size:14px;border-radius:10px}
 #board.week .weekDay .date:not(.selected){color:#264c41}
+#board.week .weekRow+.weekRow::before{content:"";position:absolute;inset:calc(-1 * var(--week-gap) / 2) 0 auto;height:1px;background:#95aba3;pointer-events:none}
 @supports(grid-template-columns:subgrid){#board.week .weekRow{grid-template-columns:subgrid}}
-#board.week{row-gap:8px;grid-template-rows:max-content;grid-auto-rows:auto}
+#board.week{--week-gap:8px;row-gap:var(--week-gap);grid-template-rows:max-content;grid-auto-rows:auto}
 #board.week .weekRow{row-gap:3px}
 #board.week .trio{grid-template-rows:1fr}
 #board.week .trio:has(>.day-bands),#board.week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
@@ -359,11 +357,11 @@ nav #clock{margin-bottom:0}
 #board.week .card strong{min-width:0;overflow-wrap:anywhere}
 #board.week .card time{flex:none;margin:0;font:500 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
 @media (orientation:landscape){
- #board.week{row-gap:7px}
+ #board.week{--week-gap:8px}
  #board.week .weekDay .date{min-height:21px;padding:1px 12px}
  #board.week .card{font-size:clamp(12px,1.65vh,14px)}
  #board.week .meal a.recipe{min-height:21px;padding:1px 4px}
- #board.week.compactWeek{row-gap:6px}
+ #board.week.compactWeek{--week-gap:6px}
  #board.week.compactWeek .weekRow{row-gap:2px}
  #board.week.compactWeek .events{padding:1px 2px}
  #board.week.compactWeek .card{font-size:12px;padding:1px 3px;margin:1px 0}
@@ -381,12 +379,22 @@ nav #clock{margin-bottom:0}
  #board.week .card{flex-wrap:wrap;font-size:12px;gap:2px}
  #board.week .card time{font-size:10px;margin-left:auto}
 }
+#weatherPanel input{min-width:0;flex:1;padding:10px;border:1px solid #becfc8;border-radius:10px}
+#weatherResults button{display:block;width:100%;text-align:left}
+#head:has(.dateNav)>div:first-child:has(#dayWeather:not(:empty)){grid-template-columns:minmax(0,1fr) max-content;gap:0 7px}
+#head:has(#dayWeather:not(:empty)) small{grid-column:1/-1}
+#dashboard #head:has(#dayWeather:not(:empty)) h1{font-size:clamp(16px,1.7vw,23px)}
+#dayWeather:empty{display:none}
+#dayWeather{display:flex;align-items:center;gap:5px;color:#245948;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+#dayWeather .rain{display:flex;align-items:center;gap:2px;color:#315d7e}
+#dayWeather .rain svg{width:15px;height:17px}
+@media(min-width:681px) and (max-width:1080px){#dayWeather{display:grid;grid-template-columns:auto auto;gap:2px}#dayWeather>svg{grid-row:1/3}}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="refreshButton" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Verversen</button><b id="clock"></b><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span> <button id="connectAgain" onclick="editNames()">Koppelen</button></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.32</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><h1>Instellingen</h1><small>Versie 2026.12.13.33</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
 <label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
@@ -394,7 +402,11 @@ nav #clock{margin-bottom:0}
 <p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
 <p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels en oppasnotities blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
-</details><details class="settingsBox"><summary>Google-categorieën</summary><p id="categoryStatus"></p><div id="categoryRows"></div></details>
+</details><details class="settingsBox" id="weatherPanel"><summary>Weer in de dagweergave</summary>
+<p id="weatherCurrent" role="status"></p><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
+<div id="weatherResults" aria-live="polite"></div><button id="weatherOff" type="button" onclick="selectPlace(null)">Weer uitzetten</button>
+<p><small>Vandaag en de komende zeven dagen. Het percentage is de hoogste neerslagkans per uur. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> ontvangt de zoekterm en de coördinaten van de gekozen plaats. Je keuze wordt direct opgeslagen.</small></p></details>
+<details class="settingsBox"><summary>Google-categorieën</summary><p id="categoryStatus"></p><div id="categoryRows"></div></details>
 <form id="namesForm">
 <h2 id="namesTitle">Profielen</h2>
 <p>Elk profiel heeft een eigen kolom in de agenda. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
@@ -822,7 +834,7 @@ function editNames(i=0){
  commonPattern.updateTexture?.()
  fillRows(currentRows())
  document.getElementById("connection").open=!token
- prepareGoogle();window.scrollTo(0,0)
+ weatherSettings();prepareGoogle();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
@@ -1782,6 +1794,95 @@ function swipeDays(element){
  },{passive:false})
 }
 if(dashboard.addEventListener)swipeDays(dashboard)
+const weatherKey='thuis.weather.v1'
+function weatherPlace(){
+ try{
+  const p=JSON.parse(localStorage.getItem(weatherKey))
+  if(p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180)return p
+ }catch{}
+ return null
+}
+function weatherSettings(){
+ const p=weatherPlace()
+ weatherCurrent.textContent=p?'Weer voor '+p.name:'Kies een Nederlandse plaats.'
+ weatherOff.hidden=!p
+ weatherResults.textContent=''
+}
+function selectPlace(p){
+ try{
+  if(p)localStorage.setItem(weatherKey,JSON.stringify(p))
+  else localStorage.removeItem(weatherKey)
+ }catch{weatherCurrent.textContent='Opslaan is niet gelukt.';return}
+ weatherQuery.value=''
+ weatherSettings()
+ scheduleCloud()
+}
+async function findPlace(e){
+ e.preventDefault()
+ const q=weatherQuery.value.trim()
+ if(q.length<2)return
+ weatherResults.textContent='Zoeken…'
+ try{
+  const params=new URLSearchParams({name:q,language:'nl',countryCode:'NL',count:'8'})
+  const response=await fetch('https://geocoding-api.open-meteo.com/v1/search?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)})
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(q!==weatherQuery.value.trim())return
+  weatherResults.textContent=data.results?.length?'':'Geen plaats gevonden.'
+  for(const item of data.results||[]){
+   const p={name:[item.name,item.admin2!==item.name?item.admin2:'',item.admin1].filter(Boolean).join(', '),lat:item.latitude,lon:item.longitude}
+   const b=document.createElement('button')
+   b.type='button';b.textContent=p.name;b.onclick=()=>selectPlace(p)
+   weatherResults.appendChild(b)
+  }
+ }catch{weatherResults.textContent='Zoeken lukt nu niet. Probeer het later opnieuw.'}
+}
+function weatherSymbol(code){
+ const cloud='M5 16a4 4 0 0 1 0-8A6 6 0 0 1 16.7 7 4.5 4.5 0 1 1 18 16Z'
+ const sun='M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'
+ if(code===0)return ['Zonnig',sun]
+ if(code<=2)return ['Licht bewolkt','M7 11a4 4 0 0 1 8 0M11 2v2M2 11h2M4 4l2 2m12-2-2 2M8 21a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1A3.5 3.5 0 1 1 18 21Z']
+ if(code===3)return ['Bewolkt',cloud]
+ if(code<=48)return ['Mist','M3 6h14M7 10h14M3 14h14M7 18h14']
+ if(code>=95)return ['Onweer',cloud+'M12 11l-3 7h5l-3 5']
+ if(code>=71&&code<=77||code===85||code===86)return ['Sneeuw','M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3']
+ return ['Regen',cloud+'M7 19l-1 3m6-3-1 3m6-3-1 3']
+}
+function weatherHTML(d,day){
+ const i=d.time.indexOf(day)
+ if(i<0)return ''
+ const [code,lo,hi,rain]=['weather_code','temperature_2m_min','temperature_2m_max','precipitation_probability_max'].map(k=>d[k]?.[i])
+ if(![code,lo,hi].every(Number.isFinite))return ''
+ const [name,path]=weatherSymbol(code)
+ const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'
+ return '<span class="srKind">'+name+' </span>'+svg(path)+'<span>'+Math.round(lo)+'° / '+Math.round(hi)+'°</span>'+(Number.isFinite(rain)?'<span class="rain">'+svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')+Math.round(rain)+'%</span>':'')
+}
+let forecastCache
+async function renderWeather(n){
+ if(n<0||n>7||week||isHome)return
+ const p=weatherPlace()
+ if(!p)return
+ const target=document.getElementById('dayWeather')
+ if(!target)return
+ const day=key(n),id=[p.lat,p.lon,key(0)].join('/')
+ try{
+  if(!forecastCache||forecastCache.id!==id||Date.now()>=forecastCache.until){
+   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max'})
+   const result=fetch('https://api.open-meteo.com/v1/forecast?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
+   forecastCache={id,result,until:Date.now()+1800000}
+  }
+  const {daily}=await forecastCache.result
+  if(!target.isConnected)return
+  target.innerHTML=weatherHTML(daily,day)
+  if(!target.innerHTML)throw Error()
+  target.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur · Open-Meteo'
+ }catch{
+  if(forecastCache?.id===id)forecastCache.until=Math.min(forecastCache.until,Date.now()+60000)
+  target.textContent='Weer —';target.title='Weer tijdelijk niet beschikbaar'
+ }
+}
+setInterval(()=>{if(!document.hidden&&!busy()&&namesDialog.hidden)renderWeather(offset)},1800000)
+
 function fitWeek(){
  const viewport=board.parentElement
  if(!viewport||!viewport.clientHeight||!board.classList.contains('week'))return
@@ -1796,12 +1897,12 @@ if(window.ResizeObserver)new ResizeObserver(fitWeek).observe(board.parentElement
 function showDay(n,w=false){
 board.style.setProperty("--count",people.length);offset=n;week=w;isHome=false;syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-head.innerHTML='<div><small>'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1></div><div class="row dateNav"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
+head.innerHTML='<div><small>'+(config?'AGENDA':'DEMO')+' &nbsp; / &nbsp; '+date(n).getFullYear()+'</small><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(!w&&n>=0&&n<=7?'<a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer"></a>':'')+'</div><div class="row dateNav"><button aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" onclick="showDay(0,week)">Vandaag</button><button aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button></div><div class="row agendaActions">'+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML='';board.className=w?'grid week':'grid timeline'
 const headers=people.map(([name],i)=>'<section class="person" '+style(i)+'><h2><span>'+esc(name)+'</span></h2></section>').join('')
-if(!w){board.innerHTML=timeline(n,headers);markTime();return}
-let html=headers+'<h2 class="meal" aria-label="Avondeten">'+dish+'<span>Avondeten</span></h2>'
-for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'long'})+'</span><span>'+fmt(d,{day:'numeric',month:'long'})+'</span></button></div>'+trio(d,true)+meal(d,true)+'</div>'
+if(!w){board.innerHTML=timeline(n,headers);markTime();renderWeather(n);return}
+let html='<div aria-hidden="true"></div>'+headers+'<h2 class="meal" aria-label="Avondeten">'+dish+'<span>Avondeten</span></h2>'
+for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button></div>'+trio(d,true)+meal(d,true)+'</div>'
 board.innerHTML=html
 fitWeek()
 }
@@ -1898,7 +1999,7 @@ async function checkUpdate(manual=false){
    location.replace(target.href)
    return
   }
-  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.32')}
+  if(manual){if(!config)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.33')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false}
 }
@@ -1923,7 +2024,7 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
+ return k===weatherKey||k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
 }
 function localData(){
  const data={calendar:config.calendar,categories:!!config.categories}
