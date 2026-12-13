@@ -571,6 +571,7 @@ nav #clock{margin-bottom:0}
 <details id="holidayPanel"><summary>Feestdagenkalender</summary>
 <label>Agenda-ID van feestdagen<input id="holidayField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…@group.v.calendar.google.com"></label>
 <small>Open Google Agenda op een computer. Kies onder Instellingen de feestdagenkalender en kopieer bij Agenda integreren de Agenda-ID. Alleen hele dagen worden getoond. Maak het veld leeg om feestdagen uit te zetten.</small>
+<label>Kleur van feestdagen<input type="color" id="holidayColor" value="#e1e9fa"></label>
 <button class="border" type="button" onclick="saveHolidays()">Feestdagen opslaan</button>
 <small id="holidayInfo" role="status"></small></details>
 <p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
@@ -1120,7 +1121,10 @@ function anniversaryTitle(x){
  return name?name+' ('+age+' jaar)':age+' jaar'
 }
 function highlightPaint(x,compact){
- if(x.holiday)return 'background:#e1e9fa;color:#29446b'
+ if(x.holiday){
+  const color=readHolidayColor()
+  return color==='#e1e9fa'?'background:#e1e9fa;color:#29446b':paint(color,'plain')
+ }
  const cat=labels.get(x.category)
  if(!compact)return cat?eventPaint(x):''
  if(!isBirthday(x)&&!isWaste(x))return ''
@@ -1213,7 +1217,7 @@ function paint(color,pattern){
  const dark=.2126*r+.7152*g+.0722*b<.179
  const ink=dark?'#ffffff':'#000000',tint=ink+'18'
  const image={
-  stripe:'repeating-linear-gradient(45deg,'+tint+' 0 2px,transparent 2px 10px)',
+  stripe:'repeating-linear-gradient(135deg,'+tint+' 0 2px,transparent 2px 10px)',
   dot:'radial-gradient('+tint+' 1.5px,transparent 1.6px)',
   grid:'linear-gradient('+tint+' 1px,transparent 1px),linear-gradient(90deg,'+tint+' 1px,transparent 1px)'
  }
@@ -1379,6 +1383,13 @@ function googleStatus(value){
  disconnectBtn.hidden=!config
 }
 const holidayKey='thuis.holidays.v1'
+function readHolidayColor(){
+ try{
+  const color=JSON.parse(localStorage.getItem(holidayKey))?.color
+  if(hexColor(color))return color.toLowerCase()
+ }catch{}
+ return '#e1e9fa'
+}
 function holidayId(){
  try{
   const id=JSON.parse(localStorage.getItem(holidayKey))?.id
@@ -1391,7 +1402,7 @@ function saveHolidays(){
   holidayInfo.textContent='Gebruik de aparte Agenda-ID van de feestdagenkalender, geen link.';return
  }
  try{
-  if(id)localStorage.setItem(holidayKey,JSON.stringify({id}))
+  if(id||holidayColor.value!=='#e1e9fa')localStorage.setItem(holidayKey,JSON.stringify({id,color:holidayColor.value}))
   else localStorage.removeItem(holidayKey)
  }catch{holidayInfo.textContent='Opslaan mislukt.';return}
  requestNo++;pending='';loaded='';items=items.filter(x=>!x.holiday)
@@ -1400,6 +1411,7 @@ function saveHolidays(){
 }
 function prepareGoogle(){
  holidayField.value=holidayId()
+ holidayColor.value=readHolidayColor()
  googleIds.open=!config?.id
  useDrive.checked=!!config?.cloud
  useLabels.checked=!!config?.categories;renderLabels()
@@ -2447,7 +2459,7 @@ function notice(text){
 function busy(allowSettings=false){return careView.open||careEdit.open||workDialog.open||detail.open||(!allowSettings&&!namesDialog.hidden)||menuDialog.open||ahDialog.open}
 function canReloadSettings(){
  if(namesDialog.hidden)return true
- const edited=dirty()||(holidayField.value||'').trim()!==holidayId()||clientField.value!==(config?.id||'')||calendarField.value!==(config?.calendar||'')||
+ const edited=dirty()||(holidayField.value||'').trim()!==holidayId()||holidayColor.value!==readHolidayColor()||clientField.value!==(config?.id||'')||calendarField.value!==(config?.calendar||'')||
   useDrive.checked!==!!config?.cloud||useLabels.checked!==!!config?.categories
  return !edited||confirm('Verversen wist je niet-opgeslagen wijzigingen. Toch doorgaan?')
 }
