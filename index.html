@@ -1229,7 +1229,7 @@ function paint(color,pattern){
  image.diamond=line(45,12)+','+line(135,12)
  image.offset=point(3,3)+','+point(10,10)
  image.cross='linear-gradient(35deg,transparent 46%,'+tint+' 47% 53%,transparent 54%),linear-gradient(-35deg,transparent 46%,'+tint+' 47% 53%,transparent 54%)'
- image.band='repeating-linear-gradient(45deg,'+ink+'0f 0 12px,transparent 12px 24px)'
+ image.band='repeating-linear-gradient(135deg,'+ink+'0f 0 12px,transparent 12px 24px)'
  const sizes={dot:'9px 9px',grid:'12px 12px',offset:'14px 14px',cross:'16px 22px'}
  const size=Object.hasOwn(sizes,pattern)?sizes[pattern]:'auto'
  return 'background-color:'+color+';background-image:'+(Object.hasOwn(image,pattern)?image[pattern]:'none')+';background-size:'+size+';color:'+ink+';border-left-color:'+ink+'55;'
