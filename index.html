@@ -79,6 +79,10 @@ nav{overflow-y:auto}nav button{font-size:11px}
 #googlePanel small{display:block;line-height:1.55}
 #syncStrip{font-size:13px;font-weight:600;color:#285b4a;margin-bottom:4px}
 #syncStrip button{background:#d9ebd0;min-height:32px;padding:4px 12px}
+#columnRows .columnEntry{border-top:1px solid #d6e1d9;padding:16px 0}
+#columnRows .columnEntry label{display:block;font-size:14px;font-weight:600}
+#columnRows .columnEntry output{display:block;overflow-wrap:anywhere;margin:8px 0 0;font-size:14px}
+#columnRows .columnEntry .row{margin-bottom:8px}
 </style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
@@ -92,9 +96,9 @@ nav{overflow-y:auto}nav button{font-size:11px}
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
 <form id="namesForm">
 <h2 id="namesTitle">Kolommen</h2>
-<p>Gebruik de tag onder elke naam in de beschrijving van een afspraak. Hoofdletters maken niet uit.</p>
+<p>De naam telt altijd mee. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere kolommen voor gedeelde afspraken.</p>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Kolom toevoegen</button>
-<p><small>De namen blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
+<p><small>De namen en tags blijven in deze browser. #afval hoort altijd bij de eerste twee kolommen, of bij de enige kolom.</small></p>
 <p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></form></main>
 <dialog id="detail"><p id="detailText"></p><button class="add" onclick="detail.close()">Sluiten</button></dialog><dialog id="menuDialog"><form id="menuForm"><h2 id="menuDate"></h2>
@@ -111,7 +115,8 @@ let offset=0,week=false,items=[],isHome=false
 const base=new Date();base.setHours(12,0,0,0)
 function date(n){let d=new Date(base);d.setDate(d.getDate()+n);return d}
 const fmt=(n,opt)=>date(n).toLocaleDateString('nl-NL',opt), key=n=>fmt(n,{year:'numeric',month:'2-digit',day:'2-digit'}).split('-').reverse().join('-')
-const namesKey='thuis.columns.v1'
+const namesKey='thuis.columns.v2'
+let extras=people.map(()=>[])
 const defaults=people.map(p=>p[0])
 const tagFor=name=>'#'+name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'')
 const tag=i=>tagFor(people[i][0])
@@ -131,18 +136,37 @@ function useNames(names){
   people.push([name,i<3?bg:'hsl('+hue+' 50% 92%)',i<3?accent:'hsl('+hue+' 55% 78%)'])
  })
 }
-try{const names=JSON.parse(localStorage.getItem(namesKey));if(!nameError(names))useNames(names)}catch{}
-function inputs(){return Array.from(columnRows.querySelectorAll('input'))}
-function fillRows(names){
- columnRows.innerHTML=names.map((_,i)=>'<div class="row"><label>Kolom '+(i+1)+'<input maxlength="32" required autocomplete="off"><output></output></label><button type="button" aria-label="Verwijder kolom '+(i+1)+'" onclick="removeColumn('+i+')" '+(names.length===1?'disabled':'')+'>Verwijder</button></div>').join('')
- inputs().forEach((el,i)=>el.value=names[i])
+function parseExtras(text){
+ return [...new Set(text.normalize('NFC').toLowerCase().split(/[,;\s]+/u).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))]
+}
+function validExtra(t){return /^#[\p{L}\p{N}_-]+$/u.test(t)&&t!=='#afval'}
+try{
+ const saved=JSON.parse(localStorage.getItem(namesKey)||'null')
+ const names=saved?.names??JSON.parse(localStorage.getItem('thuis.columns.v1'))
+ if(!nameError(names)){
+  useNames(names)
+  extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
+ }
+}catch{}
+function inputs(){return Array.from(columnRows.querySelectorAll('.colName'))}
+function extraInputs(){return Array.from(columnRows.querySelectorAll('.extraTags'))}
+function draft(){
+ const fields=extraInputs()
+ return inputs().map((el,i)=>[el.value,fields[i].value])
+}
+function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' ')])}
+function dirty(){return JSON.stringify(draft())!==JSON.stringify(currentRows())}
+function fillRows(rows){
+ columnRows.innerHTML=rows.map((_,i)=>'<div class="columnEntry"><div class="row"><label>Kolom '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder kolom '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output></div>').join('')
+ const fields=extraInputs()
+ inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
  namesForm.oninput()
 }
-function removeColumn(i){fillRows(inputs().filter((_,j)=>j!==i).map(el=>el.value))}
-function addColumn(){fillRows([...inputs().map(el=>el.value),'']);inputs().at(-1).focus()}
+function removeColumn(i){fillRows(draft().filter((_,j)=>j!==i))}
+function addColumn(){fillRows([...draft(),['','']]);inputs().at(-1).focus()}
 function leaveSettings(action){
  if(!namesDialog.hidden){
-  if(JSON.stringify(inputs().map(el=>el.value))!==JSON.stringify(people.map(p=>p[0]))&&!confirm('Wijzigingen in kolommen weggooien?'))return
+  if(dirty()&&!confirm('Wijzigingen in kolommen weggooien?'))return
   cancelNames()
  }
  action()
@@ -155,26 +179,31 @@ function editNames(i=0){
  if(!namesDialog.hidden)return
  namesDialog.hidden=false;dashboard.hidden=true;settingsTab.className='on'
  refreshButton.disabled=true;agenda.className='';overview.className=''
- fillRows(people.map(p=>p[0]))
+ fillRows(currentRows())
  prepareGoogle();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
- inputs().forEach(el=>el.nextElementSibling.textContent=tagFor(el.value))
+ const outputs=columnRows.querySelectorAll('output')
+ draft().forEach(([name,text],i)=>outputs[i].textContent=[...new Set([tagFor(name),...parseExtras(text)])].join(' · '))
 }
 namesForm.onsubmit=e=>{
  e.preventDefault()
  const names=inputs().map(f=>f.value.trim())
  const error=nameError(names)
  if(error){namesError.textContent=error;return}
- try{localStorage.setItem(namesKey,JSON.stringify(names))}
+ const tags=extraInputs().map(el=>parseExtras(el.value))
+ if(tags.flat().includes('#afval')){namesError.textContent='De tag #afval hoort automatisch bij de eerste twee kolommen.';return}
+ if(!tags.flat().every(validExtra)){namesError.textContent='Gebruik letters, cijfers, streepjes of underscores in een tag.';return}
+ try{localStorage.setItem(namesKey,JSON.stringify({names,extras:tags}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
  useNames(names)
+ extras=tags
  cancelNames()
 }
 const style=i=>'style="--bg:'+people[i][1]+';--accent:'+people[i][2]+'"'
 function esc(s){let e=document.createElement('span');e.textContent=s;return e.innerHTML}
-const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_])/iu.test(x.notes)
+const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_-])/iu.test(x.notes)
 const isBand=x=>x.allDay||x.early||isWaste(x)
 const binIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg>'
 function group(x){
@@ -186,8 +215,8 @@ function group(x){
   if(!original.length||original.length===defaults.length)return all
   return original.filter(i=>i<people.length)
  }
- const tags=(x.notes||'').normalize('NFC').toLowerCase().split(/[^#\p{L}\p{N}_]+/u)
- const ids=people.map((_,i)=>i).filter(i=>tags.includes(tag(i)))
+ const tags=new Set((x.notes||'').normalize('NFC').toLowerCase().match(/#[\p{L}\p{N}_-]+/gu)||[])
+ const ids=all.filter(i=>tags.has(tag(i))||(extras[i]||[]).some(t=>tags.has(t)))
  return ids.length?ids:all
 }
 for(let n=-14;n<=14;n++){
@@ -261,7 +290,7 @@ function disconnectGoogle(){
  repaint()
 }
 function connectGoogle(){
- if(JSON.stringify(inputs().map(el=>el.value))!==JSON.stringify(people.map(p=>p[0]))){googleStatus('Sla de gewijzigde kolomnamen eerst op.');return}
+ if(dirty()){googleStatus('Sla de gewijzigde kolommen en tags eerst op.');return}
  const id=clientField.value.trim(),calendar=calendarField.value.trim()
  if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)){
   googleStatus('Vul de volledige Client ID in die eindigt op .apps.googleusercontent.com.');return
