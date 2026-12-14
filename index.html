@@ -597,6 +597,12 @@ nav #clock{margin-bottom:0}
 .todayEntry>b+.card time{padding-right:36px}
 .moreToday{background:transparent;text-decoration:underline;padding:8px 0 0}
 body:has(#homeTime) nav #clock{display:none}
+#rotatePhone[open]{display:grid;place-items:center;text-align:center;background:#f8f8f3;color:#214e42}
+#rotatePhone>div{max-width:320px}
+#rotatePhone h2{justify-content:center;margin:14px 0}
+#rotatePhone p{line-height:1.5}
+#rotatePhone button{width:100%;margin-top:8px}
+#rotatePhone button[hidden]{display:none}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=1" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -2750,4 +2756,54 @@ try{
 if(view?.isHome)home()
 else showDay(Number.isInteger(view?.offset)?view.offset:0,view?.week===true)
 if(view?.settings)editNames()
+
+// Use the physical screen in CSS pixels, not the width of a tablet window.
+function phoneScreen(){
+ const shortSide=Math.min(screen.width,screen.height)
+ return shortSide>0&&shortSide<600&&matchMedia('(pointer: coarse)').matches&&
+  (navigator.userAgentData?.mobile??/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent))
+}
+function setupPhoneOrientation(){
+ if(!phoneScreen())return
+ const prompt=document.createElement('dialog')
+ prompt.id='rotatePhone'
+ prompt.setAttribute('aria-labelledby','rotateTitle')
+ prompt.innerHTML='<div><svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="7" y="21" width="50" height="28" rx="5"/><path d="M48 32v6M13 14Q27 0 43 12m-1-8 2 9-9 1"/></svg><h2 id="rotateTitle">Draai je telefoon</h2><p>Houd je telefoon horizontaal. Zet zo nodig automatisch draaien aan.</p><button class="primary" type="button">Liggend openen op volledig scherm</button><button type="button">Toch rechtop gebruiken</button></div>'
+ document.body.append(prompt)
+ const [start,skip]=prompt.querySelectorAll('button')
+ const canLock=typeof screen.orientation?.lock==='function'
+ start.hidden=!(canLock&&document.fullscreenEnabled&&document.documentElement.requestFullscreen)
+ let skipped=false
+ const portrait=matchMedia('(orientation: portrait)')
+ function sync(){
+  const vertical=screen.orientation?.type?.startsWith('portrait')??portrait.matches
+  if(!vertical||skipped||!phoneScreen()){
+   if(prompt.open)prompt.close()
+  }else if(!prompt.open&&!document.hidden)prompt.showModal()
+ }
+ async function lock(){
+  if(!canLock||skipped||document.hidden||!phoneScreen())return
+  try{await screen.orientation.lock('landscape')}catch{/* Manual rotation remains available. */}
+ }
+ start.onclick=async()=>{
+  try{
+   await document.documentElement.requestFullscreen()
+   await lock()
+  }catch{start.hidden=true}
+  sync()
+ }
+ skip.onclick=()=>{
+  skipped=true
+  try{screen.orientation.unlock()}catch{}
+  sync()
+ }
+ prompt.oncancel=()=>skip.click()
+ window.addEventListener('resize',sync)
+ screen.orientation?.addEventListener?.('change',sync)
+ document.addEventListener('visibilitychange',()=>{sync();if(!document.hidden)lock()})
+ document.addEventListener('fullscreenchange',()=>{start.hidden=!!document.fullscreenElement||!canLock||!document.fullscreenEnabled;sync()})
+ sync()
+ lock()
+}
+setupPhoneOrientation()
 </script></html>
