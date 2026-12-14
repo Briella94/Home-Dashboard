@@ -722,13 +722,14 @@ nav #clock{margin-bottom:0}
 .previewStyle .briefHead button,.previewStyle .tomorrowPanel button{font-size:14px;font-weight:600;color:#276452}
 .previewStyle .briefHead .careOpen{margin-left:auto;margin-right:8px;display:grid;min-width:40px;padding:6px;border-radius:12px}
 .previewStyle .briefHead .careOpen svg{width:24px}
-.previewStyle .briefTags button{border-radius:10px;background:#eff4ed;padding:9px 12px}
+.previewStyle .briefTags{flex-wrap:wrap}
+.previewStyle .briefTags button{max-width:100%;border-radius:10px;background:#eff4ed;padding:9px 12px}
 .previewStyle .briefEmpty{padding:10px 0;margin:6px 0;color:#526960}
 .previewStyle .briefTime{border-right:2px solid #d5e6db}
 .previewStyle .supper{border-radius:var(--round);background:#fceac4;border:1px solid #f1dfb8}
 .previewStyle .supper>svg{opacity:.17}
 .previewStyle .supperLabel{font-size:16px}
-.previewStyle .tomorrowPanel{margin-top:16px;padding:16px clamp(16px,2vw,26px)}
+.previewStyle .tomorrowPanel{min-height:0;margin-top:16px;padding:16px clamp(16px,2vw,26px)}
 .previewStyle .tomorrowPanel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .previewStyle .tomorrowGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:14px;margin:12px 0 6px}
 .previewStyle .tomorrowGrid button{border-left:3px solid #b1cfbd;border-radius:0;text-align:left;display:grid;align-content:start;gap:5px;padding:3px 12px;min-width:0;color:#193e35}
@@ -2860,8 +2861,9 @@ function renderHomeSchedule(now){
   const detail=active?'tot '+x.b:x.b
   return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+esc(title)+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
  }).join('')
- const tags=notes.slice(0,2).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
- const more=rows.length-selected.length+Math.max(0,notes.length-2)
+ const noteLimit=inPreview()?3:2
+ const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
+ const more=rows.length-selected.length+Math.max(0,notes.length-noteLimit)
  return '<div class="briefHead"><h2>Vandaag</h2>'+(inPreview()?careButton(0):'')+'<button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button></div>'+
   (tags?'<div class="briefTags">'+tags+'</div>':'')+
   (lines||'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
