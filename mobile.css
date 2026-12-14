@@ -1,0 +1,150 @@
+/* Phone layout only. The media query on the link in index.html sets the scope. */
+:root {
+  --phone-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  --phone-left: max(10px, env(safe-area-inset-left, 0px));
+  --phone-right: max(10px, env(safe-area-inset-right, 0px));
+  --phone-top: max(6px, env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: var(--phone-bottom);
+}
+body nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  width: 100%;
+  height: var(--phone-bottom);
+  padding: 4px var(--phone-right) calc(4px + env(safe-area-inset-bottom, 0px)) var(--phone-left);
+  flex-direction: row;
+  gap: 2px;
+  box-shadow: 0 -2px 12px #163c3014;
+}
+nav b, nav #clock { display: none }
+nav button { flex: 1; width: auto; min-width: 0; height: 52px; font-size: 11px; padding: 3px 0 }
+nav button svg { width: 22px; height: 22px; margin: 0 auto 3px }
+nav #connectAgain, nav #ahImport { flex: 0 0 44px; margin: 0; padding: 2px }
+nav #connectAgain img, nav #ahImport svg { width: 30px; height: 30px; margin: auto }
+#message { bottom: calc(var(--phone-bottom) + 8px); width: max-content; max-width: 94vw; overflow-wrap: anywhere }
+body main {
+  margin: 0;
+  padding: var(--phone-top) var(--phone-right) calc(var(--phone-bottom) + 14px) var(--phone-left);
+  min-width: 0;
+}
+button, summary { touch-action: manipulation }
+#dashboard #head:not(:has(.dateNav)) { flex-wrap: wrap; margin-bottom: 12px; gap: 6px }
+#dashboard #head .refreshIcon { min-width: 40px; min-height: 40px }
+#todayProfiles { grid-template-columns: minmax(0,1fr); gap: 10px }
+#todayProfiles .moreToday, .todayHeading button, .todayTop button { min-height: 44px }
+.todayTop { padding: 16px; border-radius: 18px; gap: 14px }
+.todayTop .todayForecast { min-width: 0; gap: 3px }
+.todayTop #dayWeather { font-size: 16px; min-height: 34px }
+.todayHeading { margin-top: 12px }
+
+/* Keep scrolling inside the calendar so navigation stays within reach. */
+body #dashboard:has(#board.grid) {
+  height: calc(100dvh - var(--phone-bottom));
+  padding: var(--phone-top) var(--phone-right) 4px var(--phone-left);
+  overflow: auto;
+}
+#dashboard:has(#board.grid) .scroll {
+  flex: 1 0 110px;
+  min-width: 0;
+  overscroll-behavior-x: contain;
+}
+#dashboard #head:has(.dateNav) {
+  grid-template-columns: minmax(0,1fr);
+  justify-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+#head .dateInfo { grid-area: 1 / 1; width: 100%; grid-template-columns: minmax(0,1fr) }
+#head .dateInfo .refreshTitle { padding-left: 0 }
+#head .dateInfo h1 { font-size: 17px }
+#dashboard #head .dateNav, #head .agendaActions { justify-self: center; justify-content: center; max-width: 100% }
+#head .agendaActions .careOpen { position: static }
+#head .agendaActions .dailyMeal { flex: 0 1 auto; min-width: 0 }
+#head .switch { display: flex; padding: 2px }
+#dashboard #head .switch button { min-height: 40px; min-width: 48px; padding: 4px }
+#dashboard #head .dateNav button[aria-label] { min-width: 44px }
+#head .dateInfo .dayMeta { width: 100% }
+#head .dayMeta #dayWeather { font-size: 12px; gap: 3px }
+#head .dayMeta .holidayBadge { flex: 0 1 auto }
+
+:is(#board,.swipePreview).timeline {
+  --axis: 31px;
+  --timeline-min: 540px;
+  min-width: calc(var(--zone) + var(--count) * 112px);
+  row-gap: 5px;
+}
+:is(#board,.swipePreview).timeline:has(.awayHours) { --zone: 52px }
+:is(#board,.swipePreview).timeline .person { padding: 5px 2px }
+:is(#board,.swipePreview).timeline .person h2 { font-size: 13px }
+:is(#board,.swipePreview).timeline .lane .hours time { font-size: 10px; right: 2px }
+:is(#board,.swipePreview).timeline .block { font-size: 12px; padding-inline: 3px }
+:is(#board,.swipePreview).timeline .block time { font-size: 10px }
+:is(#board,.swipePreview).timeline .band.allDay>span { padding-inline: 0 }
+:is(#board,.swipePreview).week,
+:is(#board,.swipePreview).week.noMeals { --space: 4px; row-gap: 5px }
+:is(#board,.swipePreview).week .weekDay {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #f8f8f3;
+  box-shadow: 3px 0 0 #f8f8f3;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+:is(#board,.swipePreview).week .weekDay .date { min-height: 44px; flex: 1 }
+:is(#board,.swipePreview).week .card { padding: 5px 3px; font-size: 13px; min-height: 40px }
+:is(#board,.swipePreview).week .person h2 { font-size: 14px }
+
+/* Forms, profile schedules and pickers */
+#namesDialog, dialog { overflow-wrap: anywhere }
+#namesDialog .settingsBox, #namesDialog #namesForm { padding-inline: 12px; margin-block: 10px }
+#namesDialog .profileBox, #namesDialog .roster { padding-inline: 9px }
+#namesDialog .row, dialog .row { flex-wrap: wrap; gap: 8px }
+#namesDialog .row > label { flex-basis: 100% }
+#namesDialog .row > *, dialog .row > * { min-width: 0; max-width: 100% }
+#namesDialog :is(input,textarea,select):not([type=checkbox],[type=radio],[type=color]),
+dialog :is(input,textarea,select):not([type=checkbox],[type=radio],[type=color]) {
+  min-width: 0; max-width: 100%; font-size: 16px; min-height: 44px;
+}
+#namesDialog button, dialog button, #namesDialog summary { min-height: 44px }
+#namesDialog .categoryRow strong, #namesDialog .categoryRow input[type=text] { flex-basis: 100% }
+#namesDialog .shiftLine { grid-template-columns: minmax(0,1fr) }
+#namesDialog .times, dialog .times { min-width: 0; flex-basis: 100% }
+#namesDialog .activityPalette { gap: 12px; padding: 8px }
+#namesDialog .activityPalette > div { max-width: 100% }
+#namesDialog .commonTravel { flex-wrap: wrap }
+#namesDialog #weatherQuery { flex: 1 1 160px }
+body dialog:is(#careView, [id]) {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  padding: max(16px, var(--phone-top)) var(--phone-right) max(16px,env(safe-area-inset-bottom,0px)) var(--phone-left);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) { overflow: hidden }
+dialog #shadeGrid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px }
+dialog #shadeGrid button { min-height: 0; aspect-ratio: 1 }
+dialog .careActions { bottom: 0; gap: 6px; flex-wrap: wrap }
+#careView #careCanvas { min-width: 540px }
+#careView header { left: 0; flex-wrap: wrap; gap: 6px }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  :root { --phone-bottom: calc(48px + env(safe-area-inset-bottom,0px)) }
+  nav button { height: 40px }
+  nav button svg { display: inline-block; vertical-align: middle; margin: 0 6px 0 0 }
+  #dashboard #head:has(.dateNav) { grid-template-columns: auto minmax(0,1fr) auto; gap: 5px }
+  #dashboard #head .dateInfo { grid-area: 1 / 2 }
+  #head .dateNav { grid-area: 1 / 1 }
+  #head .agendaActions { grid-area: 1 / 3 }
+  #head .agendaActions .dailyMeal { max-width: 115px }
+  #head .dateInfo h1 { font-size: 14px }
+  #head .dateInfo .dayMeta { flex-wrap: wrap; gap: 2px }
+  #todayProfiles { grid-template-columns: repeat(auto-fit,minmax(220px,1fr)) }
+}
