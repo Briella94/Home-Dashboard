@@ -148,3 +148,28 @@ dialog .careActions { bottom: 0; gap: 6px; flex-wrap: wrap }
   #head .dateInfo .dayMeta { flex-wrap: wrap; gap: 2px }
   #todayProfiles { grid-template-columns: repeat(auto-fit,minmax(220px,1fr)) }
 }
+
+/* Five main destinations and the two utility buttons share the bottom bar. */
+body nav { padding-inline: max(3px,env(safe-area-inset-left,0px)) max(3px,env(safe-area-inset-right,0px)) }
+body nav button { font-size: clamp(9px,2.6vw,11px); padding-inline: 0 }
+body nav #connectAgain, body nav #ahImport { flex-basis: 36px }
+#board .todayTop .todayForecast { width: 100% }
+#board .todayTop #dayWeather { gap: 12px; justify-content: space-between }
+#board .todayHome>.meal { padding: 12px; gap: 8px }
+#board .todayHome>.meal>svg { width: 26px }
+#head #agendaTime { font-size: 17px; margin-left: 3px }
+@media(max-width: 430px){
+ body nav:has(#connectAgain:not([hidden])) button:not(#connectAgain,#ahImport) { font-size: 0 }
+ body nav:has(#connectAgain:not([hidden])) button svg { margin: auto }
+}
+@media(max-width: 355px){
+ body nav button:not(#connectAgain,#ahImport) { font-size: 0 }
+ body nav button svg { margin: auto }
+}
+@media(orientation:landscape) and (min-width:640px){
+ #board .todayTop .todayForecast { width: auto; max-width: 65% }
+ body nav button svg { display: block; margin: auto; width: 19px; height: 19px }
+ #head .dateNav button.border { padding-inline: 5px }
+ #dashboard #head .dateNav button[aria-label] { min-width: 34px }
+ #head .agendaActions .dailyMeal { max-width: 86px }
+}
