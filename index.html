@@ -600,7 +600,21 @@ nav #clock{margin-bottom:0}
 .todayTop #dayWeather{display:flex;flex-wrap:wrap;gap:14px 26px;white-space:normal}
 .todayTop .weatherGroup{display:grid;gap:4px;min-width:0}
 .weatherGroup>span:first-child{font-size:14px;color:#dcf4e3}
-.weatherGroup strong,.dailyRange{display:flex;align-items:center;gap:6px;min-height:1.55em;font-weight:600}
+.todayForecast:has(.weatherGroup)>strong{display:none}
+.todayTop .weatherGroup .forecastPlace{font-size:clamp(16px,1.7vw,21px);color:white;line-height:1.2}
+.todayTop .forecastLabel{font-size:14px;color:#dcf4e3}
+.todayTop .liveReading{display:flex;align-items:center;gap:clamp(6px,1vw,14px);color:white}
+.todayTop #dayWeather .liveReading svg{width:clamp(54px,6.6vw,88px);height:auto;flex:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;color:#f5fbff}
+.todayTop #dayWeather .liveReading .sunny{color:#ffdc80}
+.liveReading strong{display:block;font:600 clamp(40px,5vw,68px)/1 system-ui;letter-spacing:-.04em}
+.liveReading .conditions{display:block;font-size:14px;font-weight:500;color:#dcf4e3;margin-top:4px}
+@media(max-width:600px){
+ .todayTop #dayWeather .liveReading svg{width:44px}
+ .liveReading strong{font-size:36px}
+ .liveReading .conditions{font-size:12px}
+ .todayTop .weatherGroup .forecastPlace{font-size:15px}
+}
+.dailyRange{display:flex;align-items:center;gap:6px;min-height:1.55em;font-weight:600}
 .dailyRange{white-space:nowrap}
 .todayHome>.meal{min-height:88px;margin:12px 0;padding:16px 20px;gap:12px;flex-wrap:wrap}
 .todayHome>.meal .editMeal{flex-direction:column;align-items:flex-start;gap:4px;min-width:min(160px,100%);padding:4px}
@@ -2425,6 +2439,18 @@ function weatherSymbol(code){
  if(code>=71&&code<=77||code===85||code===86)return ['Sneeuw','M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3']
  return ['Regen',cloud+'M7 19l-1 3m6-3-1 3m6-3-1 3']
 }
+function currentReading(current){
+ if(!Number.isFinite(current?.temperature_2m)||!Number.isFinite(current?.weather_code))return ''
+ const code=current.weather_code,night=current.is_day===0
+ let [name,path]=weatherSymbol(code)
+ if(night&&code===0){
+  name='Helder'
+  path='M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z'
+ }else if(night&&code<=2){
+  path='M4 13A7 7 0 0 1 10 2a6 6 0 0 0 7 7M8 21a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1A3.5 3.5 0 1 1 18 21Z'
+ }
+ return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg><span><span class="srKind">Nu </span><strong>'+Math.round(current.temperature_2m)+'°</strong><span class="conditions">'+esc(name)+'</span></span></span>'
+}
 function weatherHTML(d,day){
  const i=d.time.indexOf(day)
  if(i<0)return ''
@@ -2446,7 +2472,7 @@ async function renderWeather(n){
  const day=key(n),id=[p.lat,p.lon,key(0)].join('/')
  try{
   if(!forecastCache||forecastCache.id!==id||Date.now()>=forecastCache.until){
-   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',current:'temperature_2m,weather_code',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max'})
+   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',current:'temperature_2m,weather_code,is_day',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max'})
    const result=fetch('https://api.open-meteo.com/v1/forecast?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
    forecastCache={id,result,until:Date.now()+900000}
   }
@@ -2455,10 +2481,7 @@ async function renderWeather(n){
   target.innerHTML=weatherHTML(daily,day)
   if(!target.innerHTML)throw Error()
   if(isHome){
-   const now=Number.isFinite(current?.temperature_2m)&&Number.isFinite(current?.weather_code)
-   const description=now?weatherSymbol(current.weather_code)[0]:''
-   const live=now?'<span class="weatherGroup"><span>Nu</span><strong>'+Math.round(current.temperature_2m)+'° · '+esc(description)+'</strong></span>':''
-   target.innerHTML=live+'<span class="weatherGroup"><span>Vandaag</span><span class="dailyRange">'+target.innerHTML+'</span></span>'
+   target.innerHTML=currentReading(current)+'<span class="weatherGroup"><span class="forecastPlace">'+esc(p.name)+'</span><span class="forecastLabel">Vandaag</span><span class="dailyRange">'+target.innerHTML+'</span></span>'
   }
   target.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur · Open-Meteo'
  }catch{
