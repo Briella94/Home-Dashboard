@@ -602,7 +602,6 @@ nav #clock{margin-bottom:0}
 .weatherGroup>span:first-child{font-size:14px;color:#dcf4e3}
 .todayForecast:has(.weatherGroup)>strong{display:none}
 .todayTop .weatherGroup .forecastPlace{font-size:clamp(16px,1.7vw,21px);color:white;line-height:1.2}
-.todayTop .forecastLabel{font-size:14px;color:#dcf4e3}
 #dashboard #head:empty{display:none}
 .todayTop .liveReading{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:clamp(6px,1vw,14px);color:white}
 .todayTop #dayWeather .liveReading svg{width:clamp(54px,6.6vw,88px);height:auto;flex:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;color:#f5fbff}
@@ -2485,7 +2484,7 @@ async function renderWeather(n){
   target.innerHTML=weatherHTML(daily,day)
   if(!target.innerHTML)throw Error()
   if(isHome){
-   target.innerHTML=currentReading(current)+'<span class="weatherGroup"><span class="forecastPlace">'+esc(p.name)+'</span><span class="forecastLabel">Vandaag</span><span class="dailyRange">'+target.innerHTML+'</span></span>'
+   target.innerHTML=currentReading(current)+'<span class="weatherGroup"><span class="forecastPlace">'+esc(p.name)+'</span><span class="dailyRange">'+target.innerHTML+'</span></span>'
   }
   target.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur · Open-Meteo'
  }catch{
