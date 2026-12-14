@@ -1502,7 +1502,49 @@ function loadGoogleLogin(){
  script.onerror=()=>{script.remove();googleStatus('Google kon niet laden. Controleer je verbinding en probeer opnieuw.')}
  document.head.appendChild(script)
 }
+// One-time handoff for an in-tab app update. Never put Google credentials in the URL or Drive.
+const updateAccessKey='thuis.updateAccess.v1'
+function discardUpdateAccess(){
+ try{sessionStorage.removeItem(updateAccessKey)}catch{}
+}
+function stageUpdateAccess(update){
+ discardUpdateAccess()
+ if(!config||!token||until<=Date.now())return true
+ try{
+  sessionStorage.setItem(updateAccessKey,JSON.stringify({
+   update,created:Date.now(),config,token,until,canReadLabels,driveOn
+  }))
+  setTimeout(discardUpdateAccess,60000)
+  return true
+ }catch{return false}
+}
+function restoreUpdateAccess(update){
+ let data
+ try{
+  const raw=sessionStorage.getItem(updateAccessKey)
+  sessionStorage.removeItem(updateAccessKey)
+  data=JSON.parse(raw)
+ }catch{return false}
+ const now=Date.now()
+ if(!update||!config||data?.update!==update||!Number.isFinite(data.created)||
+    data.created>now||now-data.created>60000||
+    !Number.isFinite(data.until)||data.until<=now||
+    typeof data.token!=='string'||!data.token||
+    !['id','calendar','categories','cloud'].every(k=>config[k]===data.config?.[k]))return false
+ token=data.token
+ until=data.until
+ canReadLabels=config.categories===true&&data.canReadLabels===true
+ labelAccess=canReadLabels
+ driveOn=config.cloud===true&&data.driveOn===true
+ expiryTimer=setTimeout(expireAccess,until-now)
+ googleStatus('Agenda ophalen…')
+ if(labelAccess)loadLabels()
+ else if(config.categories)labelStatus='Geen leestoegang voor categorieën.'
+ if(config.cloud&&!driveOn)cloudMessage('Drive is niet verbonden. Instellingen blijven lokaal.')
+ return true
+}
 function clearAccess(){
+ discardUpdateAccess()
  driveOn=false;canReadLabels=false;cloudMessage('');clearTimeout(cloudTimer)
  labels.clear();labelStatus='';labelAccess=false;categoryRows.innerHTML='';categoryStatus.textContent=''
  clearTimeout(expiryTimer)
@@ -2672,15 +2714,17 @@ async function checkUpdate(manual=false){
     while(cloudRunning)await cloudDone
     if(busy(fromSettings)||document.hidden){notice('Update klaar. Tik opnieuw op Verversen.');return}
    }
-   if(token&&!manual){notice('Nieuwe versie beschikbaar. Tik op Verversen om opnieuw te koppelen.');return}
+   if(token&&!manual){notice('Nieuwe versie beschikbaar. Tik op Verversen om de update te laden.');return}
    if(!canReloadSettings()){notice('Verversen geannuleerd. Je wijzigingen zijn behouden.');return}
    const target=new URL(location.href)
-   target.searchParams.set('update',Date.now())
+   const update=crypto.randomUUID()
+   target.searchParams.set('update',update)
+   if(!stageUpdateAccess(update)&&!confirm('Je browser kan de verbinding niet meenemen. Na deze update moet je opnieuw verbinden. Toch doorgaan?'))return
    try{sessionStorage.setItem('thuis.view',JSON.stringify({offset,week,isHome,extraTab,settings:!namesDialog.hidden}))}catch{}
-   location.replace(target.href)
+   try{location.replace(target.href)}catch(err){discardUpdateAccess();throw err}
    return
   }
-  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt · Versie 2026.12.13.76')}
+  if(manual){if(!config&&namesDialog.hidden)redraw();notice('Dashboard is bijgewerkt')}
  }catch{if(manual)notice('Controle mislukt. Controleer je internetverbinding.')}
  finally{checking=false;document.body?.classList.remove('refreshing')}
 }
@@ -2857,6 +2901,7 @@ if(config){googleStatus(statusText);loadGoogleLogin()}
 document.addEventListener('visibilitychange',resumeDashboard)
 window.addEventListener('online',resumeDashboard)
 let view
+const restoredAccess=restoreUpdateAccess(new URL(location.href).searchParams.get('update'))
 try{
  view=JSON.parse(sessionStorage.getItem('thuis.view'))
  sessionStorage.removeItem('thuis.view')
@@ -2867,6 +2912,7 @@ if(['kids','recipes'].includes(view?.extraTab))openExtra(view.extraTab)
 else if(view?.isHome)home()
 else showDay(Number.isInteger(view?.offset)?view.offset:0,view?.week===true)
 if(view?.settings)editNames()
+if(restoredAccess&&driveOn)syncCloud()
 
 // Use the physical screen in CSS pixels, not the width of a tablet window.
 function phoneScreen(){
