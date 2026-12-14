@@ -603,11 +603,12 @@ nav #clock{margin-bottom:0}
 .todayForecast:has(.weatherGroup)>strong{display:none}
 .todayTop .weatherGroup .forecastPlace{font-size:clamp(16px,1.7vw,21px);color:white;line-height:1.2}
 .todayTop .forecastLabel{font-size:14px;color:#dcf4e3}
-.todayTop .liveReading{display:flex;align-items:center;gap:clamp(6px,1vw,14px);color:white}
+#dashboard #head:empty{display:none}
+.todayTop .liveReading{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:clamp(6px,1vw,14px);color:white}
 .todayTop #dayWeather .liveReading svg{width:clamp(54px,6.6vw,88px);height:auto;flex:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;color:#f5fbff}
 .todayTop #dayWeather .liveReading .sunny{color:#ffdc80}
 .liveReading strong{display:block;font:600 clamp(40px,5vw,68px)/1 system-ui;letter-spacing:-.04em}
-.liveReading .conditions{display:block;font-size:14px;font-weight:500;color:#dcf4e3;margin-top:4px}
+.liveReading .conditions{grid-column:1;grid-row:2;text-align:center;display:block;font-size:14px;font-weight:500;color:#dcf4e3;margin-top:4px}
 @media(max-width:600px){
  .todayTop #dayWeather .liveReading svg{width:44px}
  .liveReading strong{font-size:36px}
@@ -2449,7 +2450,7 @@ function currentReading(current){
  }else if(night&&code<=2){
   path='M4 13A7 7 0 0 1 10 2a6 6 0 0 0 7 7M8 21a4 4 0 0 1 0-8 5 5 0 0 1 9.5 1A3.5 3.5 0 1 1 18 21Z'
  }
- return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg><span><span class="srKind">Nu </span><strong>'+Math.round(current.temperature_2m)+'°</strong><span class="conditions">'+esc(name)+'</span></span></span>'
+ return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg><span><span class="srKind">Nu </span><strong>'+Math.round(current.temperature_2m)+'°</strong></span><span class="conditions">'+esc(name)+'</span></span>'
 }
 function weatherHTML(d,day){
  const i=d.time.indexOf(day)
@@ -2635,7 +2636,7 @@ function home(){
  setExtra('')
  isHome=true;syncCalendar();overview.className='on';agenda.className=''
  dinner.innerHTML=''
- head.innerHTML='<div class="refreshTitle"><h1>Vandaag thuis</h1>'+refreshIcon+highlights(0,false,true)+'</div>'+careButton(0)
+ head.innerHTML=highlights(0,false,true)+careButton(0)
  board.className=''
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><strong>'+esc(place.name)+'</strong><a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weer ophalen…</a></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
