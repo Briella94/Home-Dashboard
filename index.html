@@ -574,7 +574,7 @@ nav #clock{margin-bottom:0}
 .week .holidayBadge>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
 #board .todayHome{max-width:1120px;margin:auto;background:transparent;padding:0}
-.todayTop,.todayHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.todayTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .todayTop{background:#204f43;color:#fffaf0;border-radius:22px;padding:clamp(16px,3vw,32px);font-size:clamp(14px,1.6vw,19px)}
 .todayTop .border{background:white;color:#204f43}
 #homeTime{color:white;display:block;font:600 clamp(48px,7vw,86px)/1.1 system-ui;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
@@ -582,20 +582,48 @@ nav #clock{margin-bottom:0}
 .todayTop #dayWeather,.todayTop #dayWeather .rain{color:inherit;font-size:clamp(16px,2vw,24px);gap:8px}
 .todayTop #dayWeather svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor}
 .todayTop #dayWeather .rain svg{width:.9em}
-.todayHeading{margin:18px 0 10px}
-.todayHeading h2,#todayProfiles h3{margin:0}
-#todayProfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
-#todayProfiles section{min-width:0;padding:14px;border-radius:18px;overflow-wrap:anywhere}
-#todayProfiles h3{margin-bottom:10px;font-size:18px}
-#todayProfiles p{margin:0;font-size:14px}
-.todayEntry .card{display:flex;flex-direction:column-reverse;gap:3px;padding:10px 12px;margin:0}
-.todayEntry+.todayEntry{margin-top:8px}
-.todayEntry .card strong{font-size:16px;margin:0}
-.todayEntry .card time{font-size:14px}
-.todayEntry{position:relative}
-.todayEntry>b{position:absolute;right:7px;top:7px;background:#204f43;color:white;font-size:12px;padding:2px 7px;border-radius:12px;pointer-events:none}
-.todayEntry>b+.card time{padding-right:36px}
-.moreToday{background:transparent;text-decoration:underline;padding:8px 0 0}
+#dashboard:has(.todayHome) footer{display:none}
+.homeBrief{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:16px;margin-top:16px;align-items:start}
+#homeSchedule,.supper{border-radius:20px;min-width:0;padding:16px clamp(16px,2vw,26px)}
+#homeSchedule{background:#fff;border:1px solid #dfe7df;box-shadow:0 3px 12px #163c3005}
+#homeSchedule:only-child{grid-column:1/-1}
+.briefHead,.briefWho,.briefWho>span,.briefTags,.supperLabel{display:flex;align-items:center}
+.briefHead{justify-content:space-between;gap:8px;margin-bottom:4px}
+.briefHead h2{margin:0;font-size:19px;letter-spacing:-.4px}
+.briefHead button{padding:10px 0 10px 8px;color:#276452;font-size:14px;font-weight:600;min-height:42px}
+.briefHead button:hover,.supper a:hover{text-decoration:underline}
+.briefRow{display:grid;grid-template-columns:65px minmax(0,1fr) minmax(0,auto);align-items:center;gap:12px;padding:12px 0;width:100%;border-radius:0;text-align:left;border-top:1px solid #edf0ec}
+.briefRow:hover{background:#f6faf6}
+.briefTime{font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}
+.briefTime small{display:block;font-size:12px;margin-top:2px;font-weight:500}
+.briefTime b{display:inline-block;font-size:12px;line-height:20px;padding:0 9px;border-radius:20px;background:#d9eedc;color:#174e3d}
+.briefRow strong{font-size:16px;line-height:1.28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.briefWho{font-size:13px;font-weight:500;gap:7px;justify-self:end;max-width:145px;color:#466058;overflow-wrap:anywhere}
+.briefWho i{width:12px;height:12px;border-radius:50%;border:1px solid #264a4126;box-shadow:0 0 0 1px white}
+.briefWho i+i{margin-left:-3px}
+.briefEmpty{margin:12px 0 16px;color:#536d62;font-size:15px}
+.briefTags{gap:6px;margin:4px 0 12px}
+.briefTags button{background:#edf4ee;font-size:13px;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.briefTags svg{vertical-align:middle;width:18px;height:18px;margin-right:6px}
+.supper{background:#ffedc5;color:#62441e;position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.supper:after{content:'';position:absolute;z-index:-1;right:-74px;bottom:-90px;width:210px;height:210px;border-radius:50%;border:1px solid #96632124;box-shadow:0 0 0 18px #f4cb7230,0 0 0 42px #f4cb7226}
+.supper button{width:100%;text-align:left;padding:4px 0;flex:1;display:flex;flex-direction:column;gap:18px;color:inherit}
+.supperLabel{gap:9px;font-size:15px;font-weight:600}
+.supperLabel svg{width:28px;height:28px}
+.supper strong{font-size:clamp(20px,2.1vw,28px);line-height:1.2;letter-spacing:-.5px;overflow-wrap:anywhere;max-width:100%}
+.supper a.recipe{align-self:flex-start;border-radius:12px;padding:10px 14px;background:#fff9eb;color:inherit;font-weight:600;font-size:14px;text-decoration:none}
+.supper a svg{display:none}
+@media(max-width:740px){
+ .homeBrief{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+ #homeSchedule,.supper{padding:12px 16px}
+ .supper button{gap:8px}
+}
+@media(max-width:520px){
+ .briefRow{grid-template-columns:60px minmax(0,1fr);gap:4px 10px}
+ .briefTime{grid-row:1/3}
+ .briefWho{grid-column:2;justify-self:start;max-width:100%}
+ .briefWho i{width:10px;height:10px}
+}
 #agendaTime{color:#193f36;font:700 clamp(17px,1.7vw,24px)/1 system-ui;font-variant-numeric:tabular-nums;margin-left:6px}
 .todayTop #dayWeather{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;white-space:normal}
 .todayTop .weatherGroup{display:grid;gap:4px;min-width:0}
@@ -617,11 +645,6 @@ nav #clock{margin-bottom:0}
 }
 .dailyRange{display:flex;align-items:center;gap:6px;min-height:1.55em;font-weight:600}
 .dailyRange{white-space:nowrap}
-.todayHome>.meal{min-height:88px;margin:12px 0;padding:16px 20px;gap:12px;flex-wrap:wrap}
-.todayHome>.meal .editMeal{flex-direction:column;align-items:flex-start;gap:4px;min-width:min(160px,100%);padding:4px}
-.todayHome>.meal .editMeal:before{content:'Avondeten';font-size:13px;font-weight:600;color:#785122}
-.todayHome>.meal .editMeal strong{font-size:clamp(19px,2.1vw,27px)!important}
-.todayHome>.meal .recipe{padding:10px;background:#fff8e6;border-radius:12px}
 .extraGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:14px}
 .extraGrid section{display:flex;flex-direction:column;align-items:flex-start;background:white;border-radius:18px;padding:18px;min-width:0;overflow-wrap:anywhere}
 .extraGrid h2{margin:0 0 12px}
@@ -2617,21 +2640,43 @@ let html='<div aria-hidden="true"></div>'+headers+(meals?'<h2 class="meal" aria-
 for(let d=mon;d<mon+7;d++)html+='<div class="weekRow"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button>'+highlights(d,true,true)+'</div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
 target.innerHTML=html
 }
-function todayProfiles(now){
- const m=now.getHours()*60+now.getMinutes()
- return people.map(([name],i)=>{
-  const rows=list(0,i).filter(x=>x.b==='00:00'||minutes(x.b)>m)
-  const shown=rows.slice(0,3).map(x=>'<div class="todayEntry">'+(minutes(x.a)<=m?'<b>Nu</b>':'')+cards(0,i,false,[x])+'</div>').join('')
-  return '<section style="background:'+columnTint(i)+'"><h3>'+esc(name)+'</h3>'+(shown||'<p>Geen afspraken meer</p>')+(rows.length>3?'<button class="moreToday" onclick="showDay(0)">Nog '+(rows.length-3)+' →</button>':'')+'</section>'
+function homeDinner(){
+ const mealToday=readMeal(0)
+ if(!mealToday)return ''
+ return '<aside class="supper"><button type="button" onclick="editMeal(0)"><span class="supperLabel">'+dish+'Avondeten</span><strong>'+esc(mealToday.name)+'</strong></button>'+recipeLinks(mealToday.url,mealToday.name)+'</aside>'
+}
+function renderHomeSchedule(now){
+ const m=now.getHours()*60+now.getMinutes(),day=key(0)
+ const rows=list(0).filter(x=>x.b==='00:00'||minutes(x.b)>m)
+ const current=rows.filter(x=>minutes(x.a)<=m).sort((a,b)=>(a.b==='00:00'?1440:minutes(a.b))-(b.b==='00:00'?1440:minutes(b.b)))
+ const next=rows.filter(x=>minutes(x.a)>m)
+ const notes=items.filter(x=>x.date===day&&!x.holiday&&isBand(x)&&group(x).length&&(!x.early||x.allDay||featured(x)||x.b==='00:00'||minutes(x.b)>m))
+ const action=x=>x.col==null?'editEvent('+items.indexOf(x)+')':'showDay(0)'
+ const visible=current.slice(0,next.length?1:3)
+ const selected=visible.concat(next.slice(0,3-visible.length))
+ const lines=selected.map(x=>{
+  const active=minutes(x.a)<=m
+  const ids=x.col==null?group(x):[x.col]
+  const who=ids.length===people.length&&ids.length>1?'Iedereen':ids.map(i=>people[i][0]).join(', ')
+  const title=x.col==null?x.t:x.t.split(' · ')[0]
+  const dots=ids.slice(0,4).map(i=>'<i style="background:'+profileColor(i)+'"></i>').join('')
+  const when=active?'<b>Nu</b>':x.a
+  const detail=active?'tot '+x.b:x.b
+  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+esc(title)+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
  }).join('')
+ const tags=notes.slice(0,2).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
+ const more=rows.length-selected.length+Math.max(0,notes.length-2)
+ return '<div class="briefHead"><h2>Vandaag</h2><button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button></div>'+
+  (tags?'<div class="briefTags">'+tags+'</div>':'')+
+  (lines||'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
 function updateToday(now){
- const time=document.getElementById('homeTime'),profiles=document.getElementById('todayProfiles')
+ const time=document.getElementById('homeTime'),profiles=document.getElementById('homeSchedule')
  if(!time||!profiles)return
  const value=now.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})
  if(time.textContent===value)return
  time.textContent=value
- const html=todayProfiles(now)
+ const html=renderHomeSchedule(now)
  if(profiles.lastSummary!==html){profiles.innerHTML=html;profiles.lastSummary=html}
 }
 function home(){
@@ -2642,7 +2687,7 @@ function home(){
  board.className=''
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><strong>'+esc(place.name)+'</strong><a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weer ophalen…</a></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div>'+meal(0)+'<div class="todayHeading"><h2>Agenda</h2><button class="border" onclick="showDay(0)">Open agenda →</button></div>'+highlights(0)+bands(0,false,true)+'<div id="todayProfiles"></div></section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div>'+homeDinner()+'</div></section>'
  updateToday(new Date());renderWeather(0)
 }
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
