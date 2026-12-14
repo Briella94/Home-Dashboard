@@ -628,7 +628,14 @@ nav #clock{margin-bottom:0}
 .todayTop #dayWeather{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;white-space:normal}
 .todayTop .weatherGroup{display:grid;gap:4px;min-width:0}
 .weatherGroup>span:first-child{font-size:14px;color:#dcf4e3}
-.todayForecast:has(.weatherGroup)>strong{display:none}
+.todayForecast .dailyRange{color:inherit;text-decoration:none}
+.todayForecast .forecastPlace{position:relative;cursor:pointer;display:block;padding:5px 0}
+.forecastPlace select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.forecastPlace:focus-within{outline:2px solid white;outline-offset:3px}
+#savedPlaces>div{display:flex;align-items:center;margin-bottom:8px;gap:6px}
+#savedPlaces button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+#savedPlaces button[aria-pressed=true]{background:#d9eedc}
+#savedPlaces button+button{font-size:13px}
 .todayTop .weatherGroup .forecastPlace{font-size:clamp(16px,1.7vw,21px);color:white;line-height:1.2}
 #dashboard #head:empty{display:none}
 .todayTop .liveReading{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:clamp(6px,1vw,14px);color:white}
@@ -693,7 +700,7 @@ nav #clock{margin-bottom:0}
 <button type="button" class="border" onclick="saveZone('')">Uitzetten</button></div>
 <p id="zoneStatus" role="status"></p><small>−1 is de vorige dag, +1 de volgende dag. Je keuze wordt direct opgeslagen.</small></details>
 <details class="settingsBox" id="weatherPanel"><summary>Weer op het dashboard en in de dagweergave</summary>
-<p id="weatherCurrent" role="status"></p><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
+<p id="weatherCurrent" role="status"></p><div id="savedPlaces"></div><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
 <div id="weatherResults" aria-live="polite"></div><button id="weatherOff" type="button" onclick="selectPlace(null)">Weer uitzetten</button>
 <p><small>Vandaag en de komende zeven dagen. Het percentage is de hoogste neerslagkans per uur. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> ontvangt de zoekterm en de coördinaten van de gekozen plaats. Je keuze wordt direct opgeslagen.</small></p></details>
 <details class="settingsBox"><summary>Google-categorieën</summary>
@@ -2410,27 +2417,56 @@ function swipeDays(element){
 }
 if(dashboard.addEventListener)swipeDays(dashboard)
 const weatherKey='thuis.weather.v1'
-function weatherPlace(){
- try{
-  const p=JSON.parse(localStorage.getItem(weatherKey))
-  if(p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180)return p
- }catch{}
- return null
+function validPlace(p){
+ return p&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180
 }
+function placeId(p){return p.lat+','+p.lon}
+function savedWeather(){
+ try{
+  const data=JSON.parse(localStorage.getItem(weatherKey))
+  const places=Array.isArray(data?.places)?data.places.filter(validPlace):[]
+  const active=validPlace(data)?{name:data.name,lat:data.lat,lon:data.lon}:null
+  if(active&&!places.some(p=>placeId(p)===placeId(active)))places.push(active)
+  return {active,places}
+ }catch{return {active:null,places:[]}}
+}
+function weatherPlace(){return savedWeather().active}
 function weatherSettings(){
- const p=weatherPlace()
- weatherCurrent.textContent=p?'Weer voor '+p.name:'Kies een Nederlandse plaats.'
- weatherOff.hidden=!p
+ const {active,places}=savedWeather()
+ weatherCurrent.textContent=active?'Weer voor '+active.name:'Kies een Nederlandse plaats.'
+ weatherOff.hidden=!active
  weatherResults.textContent=''
+ savedPlaces.innerHTML=places.map((p,i)=>'<div><button type="button" aria-pressed="'+(!!active&&placeId(active)===placeId(p))+'" onclick="selectPlace(savedWeather().places['+i+'])">'+esc(p.name)+'</button><button type="button" onclick="removePlace('+i+')">Verwijderen</button></div>').join('')
 }
-function selectPlace(p){
+function selectPlace(p,places=savedWeather().places){
+ if(p!==null&&!validPlace(p))return false
+ if(p&&!places.some(x=>placeId(x)===placeId(p)))places.push(p)
  try{
-  if(p)localStorage.setItem(weatherKey,JSON.stringify(p))
+  if(places.length)localStorage.setItem(weatherKey,JSON.stringify({...p,places}))
   else localStorage.removeItem(weatherKey)
- }catch{weatherCurrent.textContent='Opslaan is niet gelukt.';return}
+ }catch{notice('Opslaan van de weerlocatie is niet gelukt.');return false}
  weatherQuery.value=''
  weatherSettings()
  scheduleCloud()
+ return true
+}
+function removePlace(i){
+ const {active,places}=savedWeather()
+ const removed=places.splice(i,1)[0]
+ if(!removed)return
+ selectPlace(active&&placeId(removed)===placeId(active)?places[0]||null:active,places)
+}
+function changeWeatherPlace(field){
+ const {active,places}=savedWeather()
+ const choice=field.value
+ field.value=active?placeId(active):''
+ if(choice==='add'){editNames();weatherPanel.open=true;weatherQuery.focus();return}
+ const p=places.find(x=>placeId(x)===choice)
+ if(p&&selectPlace(p))home()
+}
+function locationPicker(active){
+ const options=savedWeather().places.map(p=>'<option value="'+placeId(p)+'"'+(placeId(p)===placeId(active)?' selected':'')+'>'+esc(p.name)+'</option>').join('')
+ return '<label class="forecastPlace">'+esc(active.name)+' <span aria-hidden="true">⌄</span><select aria-label="Weerlocatie kiezen" onchange="changeWeatherPlace(this)">'+options+'<option value="add">+ Plaats toevoegen</option></select></label>'
 }
 async function findPlace(e){
  e.preventDefault()
@@ -2504,15 +2540,19 @@ async function renderWeather(n){
   }
   const {daily,current}=await forecastCache.result
   if(!target.isConnected)return
-  target.innerHTML=weatherHTML(daily,day)
-  if(!target.innerHTML)throw Error()
+  const range=target.querySelector('.dailyRange')||target
+  range.innerHTML=weatherHTML(daily,day)
+  if(!range.innerHTML)throw Error()
   if(isHome){
-   target.innerHTML=currentReading(current)+'<span class="weatherGroup"><span class="forecastPlace">'+esc(p.name)+'</span><span class="dailyRange">'+target.innerHTML+'</span></span>'
+   target.querySelector('.liveReading')?.remove()
+   target.insertAdjacentHTML('afterbegin',currentReading(current))
   }
-  target.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur · Open-Meteo'
+  range.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur · Open-Meteo'
  }catch{
   if(forecastCache?.id===id)forecastCache.until=Math.min(forecastCache.until,Date.now()+60000)
-  target.textContent='Weer —';target.title='Weer tijdelijk niet beschikbaar'
+  target.querySelector('.liveReading')?.remove()
+  const range=target.querySelector('.dailyRange')||target
+  range.textContent='Weer —';range.title='Weer tijdelijk niet beschikbaar'
  }
 }
 setInterval(()=>{if(!document.hidden&&!busy()&&namesDialog.hidden)renderWeather(offset)},900000)
@@ -2686,7 +2726,7 @@ function home(){
  head.innerHTML=highlights(0,false,true)+careButton(0)
  board.className=''
  const place=weatherPlace()
- const forecast=place?'<div class="todayForecast"><strong>'+esc(place.name)+'</strong><a id="dayWeather" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weer ophalen…</a></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
+ const forecast=place?'<div class="todayForecast"><div id="dayWeather"><span class="weatherGroup">'+locationPicker(place)+'<a class="dailyRange" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weer ophalen…</a></span></div></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
  board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div>'+homeDinner()+'</div></section>'
  updateToday(new Date());renderWeather(0)
 }
