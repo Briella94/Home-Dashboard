@@ -606,10 +606,10 @@ nav #clock{margin-bottom:0}
 .briefTags button{background:#edf4ee;font-size:13px;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .briefTags svg{vertical-align:middle;width:18px;height:18px;margin-right:6px}
 .supper{background:#ffedc5;color:#62441e;position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.supper:after{content:'';position:absolute;z-index:-1;right:-74px;bottom:-90px;width:210px;height:210px;border-radius:50%;border:1px solid #96632124;box-shadow:0 0 0 18px #f4cb7230,0 0 0 42px #f4cb7226}
+.supper>svg{position:absolute;right:-3%;bottom:-5%;width:48%;max-width:210px;max-height:96%;height:auto;z-index:-1;pointer-events:none;fill:none;stroke:#996019;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;opacity:.13}
 .supper button{width:100%;text-align:left;padding:4px 0;flex:1;display:flex;flex-direction:column;gap:18px;color:inherit}
 .supperLabel{gap:9px;font-size:15px;font-weight:600}
-.supperLabel svg{width:28px;height:28px}
+
 .supper strong{font-size:clamp(20px,2.1vw,28px);line-height:1.2;letter-spacing:-.5px;overflow-wrap:anywhere;max-width:100%}
 .supper a.recipe{align-self:flex-start;border-radius:12px;padding:10px 14px;background:#fff9eb;color:inherit;font-weight:600;font-size:14px;text-decoration:none}
 .supper a svg{display:none}
@@ -632,7 +632,12 @@ nav #clock{margin-bottom:0}
 #dayWeather{cursor:pointer;background:transparent;padding:0;text-align:left;border:0}
 #head #dayWeather{padding:2px 4px;min-height:26px}
 .todayForecast .forecastPlace{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px;border-radius:12px;background:#ffffff16;border:1px solid #ffffff36}
-.forecastPlace:after,#head #dayWeather:not(:empty):after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0;flex:none}
+.forecastPlace:after,#head #dayWeather:not(:empty):after{
+ content:'';display:block;flex:none;width:1em;height:1em;align-self:center;background:currentColor;
+ --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8.5 12 15.5 19 8.5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ -webkit-mask:var(--chevron) center/contain no-repeat;mask:var(--chevron) center/contain no-repeat
+}
+#dayWeather[aria-expanded=true] .forecastPlace:after,#head #dayWeather[aria-expanded=true]:after{transform:rotate(180deg)}
 #dayWeather:is(:hover,[aria-expanded=true]) .forecastPlace{background:#ffffff2b}
 #placeMenu{position:fixed;z-index:100;width:min(320px,calc(100vw - 24px));padding:8px;background:#fff;color:#204f43;border:1px solid #d6e4dc;border-radius:18px;box-shadow:0 10px 36px #0e392a30;overflow:auto;overscroll-behavior:contain}
 #placeMenu small{display:block;padding:8px 12px;font-size:12px;letter-spacing:1px;text-transform:uppercase}
@@ -2739,7 +2744,7 @@ target.innerHTML=html
 function homeDinner(){
  const mealToday=readMeal(0)
  if(!mealToday)return ''
- return '<aside class="supper"><button type="button" onclick="editMeal(0)"><span class="supperLabel">'+dish+'Avondeten</span><strong>'+esc(mealToday.name)+'</strong></button>'+recipeLinks(mealToday.url,mealToday.name)+'</aside>'
+ return '<aside class="supper">'+dish+'<button type="button" onclick="editMeal(0)"><span class="supperLabel">Vanavond eten we</span><strong>'+esc(mealToday.name)+'</strong></button>'+recipeLinks(mealToday.url,mealToday.name)+'</aside>'
 }
 function renderHomeSchedule(now){
  const m=now.getHours()*60+now.getMinutes(),day=key(0)
