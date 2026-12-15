@@ -565,6 +565,8 @@ nav #clock{margin-bottom:0}
 .todayTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .todayTop{background:#204f43;color:#fffaf0;border-radius:22px;padding:clamp(16px,3vw,32px);font-size:clamp(14px,1.6vw,19px)}
 .todayTop .border{background:white;color:#204f43}
+.homeClock{display:grid;width:max-content;max-width:100%;text-align:center}
+.homeClock #homeTime+div{line-height:1.25;text-wrap:balance}
 #homeTime{color:white;display:block;font:600 clamp(48px,7vw,86px)/1.1 system-ui;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .todayForecast{display:grid;gap:6px;overflow-wrap:anywhere}
 .todayTop #dayWeather,.todayTop #dayWeather .rain{color:inherit;font-size:clamp(16px,2vw,24px);gap:8px}
@@ -3457,7 +3459,7 @@ function home(){
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
  const plan=careOn()?savedCare():null
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide">'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide">'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
  placeSizer?.disconnect()
  const placeBox=board.querySelector('.forecastPlace')
  if(placeBox){fitPlace();placeSizer?.observe(placeBox)}
