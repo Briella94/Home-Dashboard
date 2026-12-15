@@ -3319,9 +3319,8 @@ async function liveDrive([a,b],token,visible){
  const data=await tomRequest('routing/1/calculateRoute/'+points.join(':')+'/json',{traffic:true,travelMode:'car',routeRepresentation:'polyline',sectionType:'traffic'},token)
  const r=data.routes?.[0]?.summary
  if(!Number.isFinite(r?.travelTimeInSeconds))throw Error('Geen reistijd beschikbaar.')
- return {crashes:crashSections(data.routes[0]),minutes:Math.round(r.travelTimeInSeconds/60),delay:Number.isFinite(r.trafficDelayInSeconds)?Math.round(r.trafficDelayInSeconds/60):null,arrival:Date.parse(r.arrivalTime)}
+ return {crashes:crashSections(data.routes[0]),minutes:Math.round(r.travelTimeInSeconds/60),delay:Number.isFinite(r.trafficDelayInSeconds)?Math.round(r.trafficDelayInSeconds/60):null}
 }
-function driveTime(t){return new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 function mountDrives(){
  const slot=document.getElementById('driveSlot')
  if(!slot)return
@@ -3349,7 +3348,7 @@ function renderDrives(){
   const delay=r?.delay
   const status=delay==null?'Vertraging onbekend':delay>0?'+'+delay+' min vertraging':'Geen vertraging'
   const error=result?.reason?.message
-  const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b><span>Aankomst '+driveTime(Number.isFinite(r.arrival)?r.arrival:result.stamp+r.minutes*60000)+' · vertrek '+driveTime(result.stamp)+'</span>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
+  const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
   const refresh=driveConfig.tomKey?'<button class="driveReload" aria-label="'+pair[2]+' verversen" onclick="refreshDrives('+i+')" '+(drivePending.has(i)?'disabled>Bezig…':'>↻ Ververs')+'</button>':''
   return '<div class="driveItem">'+refresh+'<b>'+pair[2]+'</b><small>'+esc(pair[0])+' → '+esc(pair[1])+'</small>'+crashHTML(r)+detail+'<a href="'+esc(driveURL(pair))+'" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>'
  }).join('')
