@@ -1,4 +1,4 @@
-// Weather notices for the saved home location. No device location is requested.
+// Weather notices for the selected weather location. No device location is requested.
 window.dashboardAlerts=(()=>{
  const zone='Europe/Amsterdam'
  const localDay=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:zone})
@@ -74,11 +74,15 @@ window.dashboardAlerts=(()=>{
  async function update(){
   const box=document.getElementById('weatherAlerts')
   if(!box||document.hidden||dashboard.hidden)return
-  const p=savedWeather().basePlace
-  if(!p)return
+  const p=weatherPlace()
+  if(!p){
+   cached=null;minute=null;delete box.dataset.loaded;box.replaceChildren()
+   return
+  }
   const now=Date.now(),night=localTime(now)>='16:00',id=placeId(p)+localDay(now)+night
   if(minute===Math.floor(now/60000)&&box.dataset.loaded===id)return
   minute=Math.floor(now/60000)
+  if(box.dataset.loaded!==id)box.replaceChildren()
   box.dataset.loaded=id
   if(!cached||cached.id!==id||now>=cached.until){
    const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:zone,hourly:'temperature_2m',forecast_days:2})
@@ -87,7 +91,7 @@ window.dashboardAlerts=(()=>{
   }
   const job=cached
   const [cap,hours]=await job.data
-  if(job!==cached)return
+  if(job!==cached||!weatherPlace()||placeId(weatherPlace())!==placeId(p))return
   if(cap.status==='rejected')job.until=Math.min(job.until,now+900000)
   if(!box.isConnected||box.dataset.loaded!==id)return
   const warning=cap.status==='fulfilled'?warnings(cap.value,p,now):'<div class="alertError" role="status">Waarschuwingen niet beschikbaar<br>'+esc(cap.reason.message)+'<br><button type="button" class="border">Opnieuw proberen</button> <a href="'+link+'" target="_blank" rel="noopener noreferrer">Bekijk KNMI ↗</a></div>'
