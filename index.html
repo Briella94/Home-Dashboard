@@ -175,7 +175,7 @@ button.card{font-weight:inherit}
 .careActions{justify-content:flex-end;position:sticky;bottom:-22px;background:white;padding:10px 0}
 #careError{color:#943718}
 .briefHead{flex-wrap:wrap}
-#homeSchedule .briefHead>button{margin-left:auto}
+#homeSchedule .briefHead>h2{margin-right:auto}
 .careViews{display:inline-flex;gap:3px;flex:none;background:#edf2ef;padding:3px;border-radius:11px}
 .briefHead .careViews button{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:8px;color:#49635b;background:transparent}
 .briefHead .careViews button:hover{background:#dce7e1}
@@ -573,6 +573,25 @@ nav #clock{margin-bottom:0}
 .todayTop #dayWeather svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor}
 .todayTop #dayWeather .rain svg{width:.9em}
 #dashboard:has(.todayHome) footer{display:none}
+@media(min-width:781px) and (min-height:501px){
+ #dashboard:has(.todayHome){height:100dvh;display:flex;flex-direction:column;padding-block:clamp(10px,2vh,22px)}
+ #dashboard:has(.todayHome) #head:empty{display:none}
+ #dashboard:has(.todayHome)>.scroll{flex:1;min-height:0;padding:0;overflow:auto}
+ #board:has(>.todayHome),#board>.todayHome{height:100%}
+ #board>.todayHome{display:flex;flex-direction:column}
+ .todayHome>.todayTop{flex:none;padding-block:clamp(12px,2.5vh,32px)}
+ .todayHome>.homeBrief{min-height:160px;flex:0 1 auto;grid-template-rows:minmax(0,1fr)}
+ .todayHome #homeSchedule,.todayHome .homeSide{min-height:0;overflow-y:auto;scroll-padding-block:10px}
+ .todayHome .homeSide{align-self:stretch}
+ .todayHome .homeSide>*{flex:none}
+ .todayHome>.tomorrowPanel{flex:none}
+}
+@media(min-width:781px) and (min-height:501px) and (max-height:750px){
+ .todayHome #homeSchedule{padding-block:10px}
+ .todayHome .briefRow{padding-block:7px}
+ .todayHome .homeBrief{margin-top:10px}
+ .todayHome .homeSide{gap:14px}
+}
 .homeBrief{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:16px;margin-top:16px;align-items:start}
 #homeSchedule,.supper{border-radius:20px;min-width:0;padding:16px clamp(16px,2vw,26px)}
 #homeSchedule{background:#fff;border:1px solid #dfe7df;box-shadow:0 3px 12px #163c3005}
@@ -813,9 +832,18 @@ nav #clock{margin-bottom:0}
 .homeSide .supperLabel{font-size:14px}
 .homeSide .supper strong{font-size:clamp(18px,1.7vw,22px)}
 .homeSide .supper a.recipe{padding:6px 10px;font-size:13px}
-.homeSide #drives{margin:0;container-type:inline-size}
+.homeSide #drives{min-height:0;margin:0;container-type:inline-size}
 .homeBrief:has(#drives){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .homeBrief #homeSchedule{align-self:stretch}
+.temporaryCard{display:none}
+@media(min-width:781px) and (min-height:501px){
+ .todayHome>.homeBrief:has(.supper):has(#drives){flex-grow:1}
+ .todayHome .homeSide:has(.supper):has(#drives)>.temporaryCard{
+  display:block;flex:1 1 0;min-height:0;margin-block:-7px;container-type:size
+ }
+ .temporaryCard::before{display:block;height:calc(100% - 14px);margin-top:7px;box-sizing:border-box;background:white;border:1px solid #dfe7df;border-radius:16px}
+ @container (min-height:64px){.temporaryCard::before{content:""}}
+}
 #driveSlot:empty,.homeSide:not(:has(.supper,#drives,#weatherAlerts:not(:empty))){display:none}
 .homeBrief:not(:has(.supper,#drives,#weatherAlerts:not(:empty))) #homeSchedule{grid-column:1/-1}
 @container(max-width:350px){.driveItem{column-gap:4px}.driveItem a{font-size:12px}.driveItem strong{font-size:13px}}
@@ -3213,7 +3241,7 @@ function renderHomeSchedule(now){
  const noteLimit=inPreview()?3:2
  const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
  const more=rows.length-selected.length+Math.max(0,notes.length-noteLimit)
- return '<div class="briefHead"><h2>Vandaag</h2><button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button>'+careSwitch()+'</div>'+
+ return '<div class="briefHead"><h2>Vandaag</h2>'+(more?'<small>Nog '+more+'</small>':'')+careSwitch()+'</div>'+
   (tags?'<div class="briefTags">'+tags+'</div>':'')+
   (lines||'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
@@ -3474,7 +3502,7 @@ function home(){
  board.className=''
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+(driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()?tomorrowPanel():'')+'</section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+(driveWeekday(date(0))?'<div class="temporaryCard" aria-hidden="true"></div><div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()?tomorrowPanel():'')+'</section>'
  placeSizer?.disconnect()
  const placeBox=board.querySelector('.forecastPlace')
  if(placeBox){fitPlace();placeSizer?.observe(placeBox)}
