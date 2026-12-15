@@ -617,7 +617,7 @@ nav #clock{margin-bottom:0}
 .todayTop #dayWeather{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;white-space:normal}
 .todayTop .weatherGroup{display:grid;gap:4px;min-width:0}
 .weatherGroup>span:first-child{font-size:14px;color:#dcf4e3}
-.todayForecast .dailyRange{color:inherit;text-decoration:none}
+.todayForecast .dailyRange{position:relative;top:-4px;color:inherit;text-decoration:none}
 #dayWeather{cursor:pointer;background:transparent;padding:0;text-align:left;border:0}
 #head #dayWeather{padding:2px 4px;min-height:26px}
 .todayForecast .forecastPlace{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;text-align:left}
@@ -908,7 +908,6 @@ nav #clock{margin-bottom:0}
 <small>OPPASWEERGAVE · DAGINSTELLINGEN</small><h2 id="careHeading"></h2>
 <p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Bij ingeschakelde synchronisatie worden ook de notities gedeeld met je andere apparaten.</p>
 <div id="careChoices"></div>
-<div class="careOption"><label><input id="showCareMeal" type="checkbox" checked>Toon gerecht</label></div>
 <div class="careOption"><label><input id="saveCareDefault" type="checkbox">Als standaard bewaren voor nieuwe oppasdagen</label></div>
 <label for="careNoteInput"><strong>Bijzonderheden</strong> (alleen deze dag)</label>
 <textarea id="careNoteInput" rows="3" placeholder="Wat moet de oppas vandaag weten?"></textarea>
@@ -2411,7 +2410,6 @@ function editCare(n,activate=false){
  const p=careSettings(careDay)
  careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon wanneer partner thuis is')+'<div class="careOption"><label for="partnerNameInput">Naam partner (alle dagen)</label><input id="partnerNameInput" type="text" maxlength="32" placeholder="Partner"></div>'
  careChoices.querySelector('#partnerNameInput').value=partnerName()
- showCareMeal.checked=p.show.meal!==false
  careNoteInput.value=p.note||''
  p.meetings.forEach(addMeeting)
  updateCareFields()
@@ -2441,7 +2439,6 @@ careForm.onsubmit=e=>{
   return {title:name.value.trim()||'Meeting',a:a.value,b:b.value}
  })
  careError.textContent=validateCare(p)
- p.show.meal=showCareMeal.checked
  p.note=careNoteInput.value.trim()
  if(careError.textContent)return
  try{
@@ -2456,7 +2453,7 @@ careForm.onsubmit=e=>{
  const activate=careForm.dataset.activate==='yes'&&careDay===key(0)&&isHome
  if(activate)careModeDay=careDay
  scheduleCloud();careEdit.close()
- if(isHome)home()
+ if(isHome)updateToday(new Date(),true)
  if(activate)document.getElementById('careToggle')?.focus({preventScroll:true})
  notice('Oppasplanning voor deze dag opgeslagen')
 }
@@ -2467,7 +2464,7 @@ function toggleCare(enabled){
   return
  }
  careModeDay=''
- home()
+ updateToday(new Date(),true)
  document.getElementById('agendaToggle')?.focus({preventScroll:true})
 }
 function careSwitch(){
@@ -3219,11 +3216,11 @@ function renderHomeSchedule(now){
   (tags?'<div class="briefTags">'+tags+'</div>':'')+
   (lines||'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
-function updateToday(now){
+function updateToday(now,force=false){
  const time=document.getElementById('homeTime'),profiles=document.getElementById('homeSchedule')
  if(!time||!profiles)return
  const value=now.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})
- if(time.textContent===value)return
+ if(!force&&time.textContent===value)return
  time.textContent=value
  const html=renderHomeSchedule(now)
  if(profiles.lastSummary!==html){profiles.innerHTML=html;profiles.lastSummary=html}
@@ -3476,8 +3473,7 @@ function home(){
  board.className=''
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
- const plan=careOn()?savedCare():null
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+(driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()?tomorrowPanel():'')+'</section>'
  placeSizer?.disconnect()
  const placeBox=board.querySelector('.forecastPlace')
  if(placeBox){fitPlace();placeSizer?.observe(placeBox)}
