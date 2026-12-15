@@ -2859,12 +2859,28 @@ function parseRecipeData(blocks){
  }
  return null
 }
+function uniqueIngredients(lines){
+ const result=[]
+ for(let i=0;i<lines.length;i++){
+  const item=String(lines[i]).trim()
+  if(!item)continue
+  result.push(item)
+  const amount=String(lines[i+1]||'').trim(),name=String(lines[i+2]||'').trim()
+  if(name&&item.endsWith(' '+name)&&amount&&item.split(' ')[0]===amount.split(' ')[0])i+=2
+  else if(item===lines[i+1])i++
+ }
+ return result
+}
+function recipeSteps(lines){
+ const end=lines.findIndex(x=>/^(vegantip|variatietip|bereidingstip|combinatietip|bewaartip|serveertip|algemeen|bekijk ook dit recept)$/i.test(x))
+ return end===-1?lines:lines.slice(0,end)
+}
 function importedRecipe(entry){
  const r=entry.details
  if(!Array.isArray(r?.ingredients)||!Array.isArray(r.steps))return ''
  const rows=list=>list.map(x=>'<li>'+esc(String(x))+'</li>').join('')
  const info=[r.portions&&(/^\d+$/.test(r.portions)?r.portions+' personen':r.portions),r.time].filter(Boolean).join(' · ')
- return '<details class="cooking"><summary>Bekijk recept</summary><p>'+esc(info)+'</p><h3>Ingrediënten</h3><ul>'+rows(r.ingredients)+'</ul><h3>Bereiding</h3><ol>'+rows(r.steps)+'</ol></details>'
+ return '<details class="cooking"><summary>Bekijk recept</summary><p>'+esc(info)+'</p><h3>Ingrediënten</h3><ul>'+rows(uniqueIngredients(r.ingredients))+'</ul><h3>Bereiding</h3><ol>'+rows(recipeSteps(r.steps))+'</ol></details>'
 }
 function recipeFromPage(html){
  if(typeof html!=='string'||!html)return null
@@ -2914,14 +2930,15 @@ function pasteRecipe(event,field){
    }
    const ingredients=part(/^Ingrediënten$/i,/^(Kies producten|Ontdek meer|Aan de slag|Dit heb je nodig)/i)
    const steps=part(/^Aan de slag$/i,/^(Wat vond je|Voedingswaarden|Gerelateerde recepten|Ingrediënten|Lekker van Albert Heijn)/i)
-   if(ingredients.length&&steps.length)recipe={ingredients,steps,portions:text.match(/Aantal personen:?\s*(\d+)/i)?.[1]||'',time:''}
+   if(ingredients.length&&steps.length)recipe={ingredients:uniqueIngredients(ingredients),steps:recipeSteps(steps),portions:text.match(/Aantal personen:?\s*(\d+)/i)?.[1]||'',time:''}
   }
   if(!recipe){status.textContent='Selecteer de hele receptpagina, inclusief Ingrediënten en Aan de slag.';return}
   const entries=readBook(),entry=entries[Number(field.dataset.index)]
   if(!entry||!field.isConnected)return
   const {photo,...details}=recipe
   entry.details=details
-  if(!entry.photo&&photo&&new URL(photo).hostname==='static.ah.nl')entry.photo=photo
+  const pastedImage=photo||html.match(/https:\/\/static\.ah\.nl\/static\/recepten\/[\w.-]+/i)?.[0]
+  if(!entry.photo&&pastedImage&&new URL(pastedImage).hostname==='static.ah.nl')entry.photo=pastedImage
   writeBook(entries)
   renderBook()
   notice('Recept opgeslagen')
