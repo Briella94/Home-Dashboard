@@ -816,7 +816,7 @@ nav #clock{margin-bottom:0}
 <button class="border" type="button" onclick="saveHolidays()">Feestdagen opslaan</button>
 <small id="holidayInfo" role="status"></small></details>
 <p><label><input id="useLabels" type="checkbox"> Google-categorieën tonen (extra leestoegang tot agendagegevens)</label></p>
-<p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels en oppasnotities blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
+<p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Alle profielen, planning, agenda-ID, categorieën, recepten, aangepaste titels, oppasnotities, autoroutes en TomTom-sleutel blijven ook op dit apparaat staan. Gebruik op elk apparaat hetzelfde Google-account en dezelfde Client ID. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
 </details><details class="settingsBox" id="zonePanel"><summary>Extra tijdzone</summary>
 <p>Toon links in de dagweergave de tijd op een andere plek. Kies een stad in dezelfde tijdzone als je bestemming.</p>
@@ -867,7 +867,7 @@ nav #clock{margin-bottom:0}
 <div id="driveWindows"></div><p id="driveUsage" role="status"></p></details>
 <label>TomTom API-sleutel<input name="tomKey" type="password" autocomplete="off" placeholder="Voor actuele reistijden"></label>
 <p>Gebruik een gratis TomTom-sleutel voor Geocoding API en Routing API. Beperk de sleutel tot dit domein. Controleer je maandlimiet als je meerdere apparaten gebruikt.</p>
-<p>Adressen en sleutel staan in deze browser. Met sleutel krijgt TomTom de adressen voor locatiebepaling en de coördinaten zolang het dashboard zichtbaar is. Bij ongevallen vragen we het wegvak op via Traffic Incidents API Details (één extra aanvraag per verversing met ongevallen).</p>
+<p>Adressen, routekeuzes, tijdvakken en je TomTom-sleutel staan in deze browser en bij synchronisatie ook in Google Drive. Mijn ritten blijft lokaal. Met sleutel krijgt TomTom de adressen voor locatiebepaling en de coördinaten zolang het dashboard zichtbaar is. Bij ongevallen vragen we het wegvak op via Traffic Incidents API Details (één extra aanvraag per verversing met ongevallen).</p>
 <div class="row"><button type="button" onclick="driveEditor.close()">Annuleren</button><button class="add">Opslaan</button></div>
 </form></dialog>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -3195,8 +3195,19 @@ driveForm.onsubmit=e=>{
  if(driveFields.slice(0,4).some(k=>!data[k]))return notice('Vul alle vier de adressen in.')
  try{localStorage.setItem(driveStorage,JSON.stringify(data))}catch{return notice('Opslaan lukt niet.')}
  driveEditor.close()
- driveConfig=data;driveVersion++;drivePending=new Set();driveResults=[];drivePanel=null;drivePoints.clear()
+ applyDriveConfig(data);scheduleCloud()
  if(isHome&&namesDialog.hidden)home()
+}
+function applyDriveConfig(data){
+ driveConfig=data;driveVersion++;drivePending=new Set();driveResults=[];drivePanel=null;drivePoints.clear()
+}
+function sharedDrives(raw){
+ const p=migrateDrives(JSON.parse(raw))
+ const fields=Object.fromEntries(driveFields.map(k=>[k,p[k]??'']))
+ if(Object.values(fields).some(v=>typeof v!=='string')||!Array.isArray(p.schedule)||![2,3].includes(p.schedule.length)||p.schedule.some(row=>!Array.isArray(row)||row.length!==5||row.some(v=>!['out','back','both','off'].includes(v))))throw Error()
+ const windows=p.windows??[]
+ if(!Array.isArray(windows)||windows.length>6||windows.some(w=>w!==null&&(!Array.isArray(w)||w.length!==2||w.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||w[0]>=w[1])))throw Error()
+ return JSON.stringify({...fields,schedule:p.schedule,windows})
 }
 function drivePeriod(d=new Date()){return d.toDateString()+(d.getHours()<12?'am':'pm')}
 function drivePairs(c,d=new Date()){
@@ -3559,13 +3570,13 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k===bookKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
+ return k===driveStorage||k===bookKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
 }
 function localData(){
  const data={calendar:config.calendar,categories:!!config.categories}
  for(let i=0;i<localStorage.length;i++){
   const k=localStorage.key(i)
-  if(sharedKey(k))data[k]=localStorage.getItem(k)
+  if(sharedKey(k))data[k]=k===driveStorage?sharedDrives(localStorage.getItem(k)):localStorage.getItem(k)
  }
  if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work,daycare,childProfiles})
  return retainedData(data)
@@ -3575,6 +3586,7 @@ function checkData(d){
  for(const [k,v] of Object.entries(d)){
   if(k==='calendar'||k==='categories')continue
   if(!sharedKey(k)||typeof v!=='string')throw Error()
+  if(k===driveStorage){sharedDrives(v);continue}
   if(k===partnerKey)continue
   const p=JSON.parse(v)
   if(!p||typeof p!=='object')throw Error()
@@ -3597,6 +3609,7 @@ function installData(d){
   localStorage.setItem(configKey,JSON.stringify({...config,calendar:data.calendar,categories:data.categories}))
  }
  try{write(d,previous)}catch(err){write(previous,d);throw err}
+ if(previous[driveStorage]!==d[driveStorage])applyDriveConfig(d[driveStorage]?JSON.parse(sharedDrives(d[driveStorage])):null)
  config.calendar=d.calendar;config.categories=d.categories
  useNames(p.names)
  sharedRide=rideSetting(p.sharedRide)
@@ -3667,12 +3680,24 @@ async function syncCloud(){
   if(!meta||!data){
    if(document.hidden||busy()){cloudMessage('Sluit het bewerkscherm om te synchroniseren.');return}
    if(!meta){
-    if(!confirm('Er zijn geen dashboardinstellingen gevonden. Alle lokale instellingen, gerechten, aangepaste titels en oppasnotities opslaan in het gekozen Google-account?'))return pause()
+    if(!confirm('Er zijn geen dashboardinstellingen gevonden. Alle lokale instellingen, gerechten, aangepaste titels, oppasnotities, autoroutes en TomTom-sleutel opslaan in het gekozen Google-account?'))return pause()
    }else if(confirm('Er zijn verschillende versies. Wil je de instellingen uit Google gebruiken? Dit vervangt alle lokale dashboardgegevens op dit apparaat.')){
     data=retainedData(remote)
-   }else if(confirm('Wil je alle instellingen in Google vervangen door die van dit apparaat? Annuleren pauzeert de synchronisatie.')){
+   }else if(confirm('Wil je de instellingen in Google vervangen door die van dit apparaat, inclusief autoroutes en TomTom-sleutel? Annuleren pauzeert de synchronisatie.')){
     data=local
    }else return pause()
+  }
+  // On first pairing, a device may have no routes or only a blank key.
+  if(remote&&(!known||!last.data[driveStorage])){
+   const other=data===local?remote:local
+   if(!data[driveStorage]&&other[driveStorage])data={...data,[driveStorage]:other[driveStorage]}
+   const source=JSON.parse(other[driveStorage]||'null')
+   const rides=JSON.parse(data[driveStorage]||'null')
+   if(rides&&!rides.tomKey&&source?.tomKey)data={...data,[driveStorage]:sharedDrives(JSON.stringify({...rides,tomKey:source.tomKey}))}
+  }
+  if(remote&&!known&&data[driveStorage]&&data[driveStorage]!==remote[driveStorage]&&data!==local){
+   if(document.hidden||busy())return
+   if(!confirm('Ook je lokale autoroutes of TomTom-sleutel toevoegen aan dit Google-account? Annuleren pauzeert de synchronisatie.'))return pause()
   }
   const changed=!sameData(local,data)
   if(changed&&(document.hidden||busy())){cloudMessage('Nieuwe instellingen beschikbaar na het sluiten van het bewerkscherm.');return}
