@@ -2872,6 +2872,7 @@ function uniqueIngredients(lines){
  return result
 }
 function recipeSteps(lines){
+ lines=lines.filter(x=>!/^(printen|delen|bewaar|bewaren|kookstand|kookmodus|start met koken)$/i.test(x))
  const end=lines.findIndex(x=>/^(vegantip|variatietip|bereidingstip|combinatietip|bewaartip|serveertip|algemeen|bekijk ook dit recept)$/i.test(x))
  return end===-1?lines:lines.slice(0,end)
 }
