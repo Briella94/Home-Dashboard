@@ -161,8 +161,6 @@ button.card{font-weight:inherit}
 .careOption{padding:9px 0;border-top:1px solid #dfe6de}
 .careOption>label{flex:1;min-width:170px;font-size:15px;display:flex;align-items:center;gap:9px;font-weight:600;min-height:38px}
 #careNoteInput{display:block;width:100%;margin-top:6px;border:1px solid #c7d4cb;border-radius:9px;padding:10px;font:inherit;color:inherit;resize:vertical}
-#careMeal{overflow-wrap:anywhere}
-#careMeal,#careNotice{width:min(100%,1080px);margin:0 auto 10px;background:#fff1cf;border-radius:12px;padding:10px 14px;color:#66451b}
 #careNotice{background:#ffebe3;color:#632c1d;border:1px solid #e8ad96;border-left:6px solid #b94a28;padding:13px 18px;flex-shrink:0;margin-bottom:14px}
 #careNotice strong{display:flex;align-items:center;gap:8px;font-size:18px;color:#903619}
 #careNotice svg{width:21px;height:21px}
@@ -176,28 +174,16 @@ button.card{font-weight:inherit}
 .careMeeting button{padding:6px;color:#923c2b}
 .careActions{justify-content:flex-end;position:sticky;bottom:-22px;background:white;padding:10px 0}
 #careError{color:#943718}
-#careView{margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;background:#f8f8f3;border-radius:0;padding:16px 4vw}
-#careView[open]{display:flex;flex-direction:column}
-#careView::backdrop{background:#f8f8f3}
-#careView header,#careCanvas{width:min(100%,1080px);margin:0 auto}
-#careView header{padding-bottom:14px;flex-wrap:wrap}
-#careCanvas{padding:12px 0 16px 56px;flex:1;display:flex}
-.careTrack{position:relative;flex:1;background:white;border-radius:12px;isolation:isolate}
-.careHour{position:absolute;width:100%;border-top:1px solid #214e421c;z-index:1}
-.careHour time{position:absolute;right:calc(100% + 10px);transform:translateY(-55%)}
-.careWork,.careEvent{position:absolute;border-radius:9px;overflow-wrap:anywhere}
-.careWork{background:#e2efe5;border-left:5px solid #609577;width:100%;padding:8px;font-size:15px}
-.careWork strong,.careWork time{position:relative;display:block;z-index:2}
-.careWork time{font-size:12px}
-.careEvent{z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#d9e8ff;border-left:4px solid #6691ce;padding:0 8px;box-shadow:inset 0 0 0 1px #fff;font-size:14px}
-.careEvent.stand{background:#e9e1fa;border-left-color:#966fc0}
-.careEvent.food{background:#ffedc5;border-left-color:#dfaa4c}
-.careEvent time{color:inherit;white-space:nowrap}
-.careEnd{position:absolute;z-index:2;width:100%;border-top:2px dashed #b45137}
-.careEnd span{max-width:153px;overflow-wrap:anywhere;white-space:normal;position:absolute;right:0;transform:translateY(-50%);background:#933e27;color:white;border-radius:9px;padding:6px 9px;font-size:13px;font-weight:600}
-.careNow{position:absolute;width:100%;height:2px;background:#d35236;z-index:4;pointer-events:none}
-.careNow:before{content:'';position:absolute;top:-3px;left:-4px;width:8px;height:8px;border-radius:100%;background:#d35236}
-@media(max-width:700px){#careCanvas{min-width:620px}#careView header{position:sticky;left:0}.careActions button{font-size:13px;padding:6px}}
+.briefHead{flex-wrap:wrap}
+.careSwitch{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:14px;font-weight:600;min-height:40px;margin-right:auto}
+.careSwitch input[type=checkbox]{appearance:none;display:grid;align-items:center;width:40px;height:24px;padding:3px;margin:0;background:#75857f;border:0;border-radius:20px;cursor:pointer}
+.careSwitch input:checked{background:#21634e}
+.careSwitch input:before{content:'';width:18px;height:18px;border-radius:50%;background:white}
+.careSwitch input:checked:before{transform:translateX(16px)}
+#homeSchedule .careLine{grid-template-columns:116px minmax(0,1fr) auto;cursor:default}
+#homeSchedule .careLine strong{white-space:normal;overflow-wrap:anywhere}
+.careLine .briefTime{font-size:15px;white-space:nowrap;grid-row:auto}
+.careLine b{color:#21634e}
 #columnRows .columnEntry .childFlag{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:8px 14px;min-height:44px;background:#eff2ed;cursor:pointer;margin:0 0 12px}
 #columnRows .childFlag:has(:checked){background:#d7eae0;color:#174e3d}
 #namesForm .childFlag input.isChild{width:20px;height:20px;accent-color:#215746;margin:0;padding:0}
@@ -830,7 +816,7 @@ nav #clock{margin-bottom:0}
 <dt>#titel:"Zwemles bij De Dolfijn"</dt><dd>De tekst tussen de aanhalingstekens verschijnt met dezelfde hoofdletters op het dashboard. Ook zonder aanhalingstekens werkt een titel op een eigen regel. Een handmatig gekozen titel gaat voor.</dd>
 <dt>#afval</dt><dd>Een kliko boven de kolomnamen.</dd>
 <dt>#verjaardag · #trouwdag</dt><dd>Toon de afspraak bovenaan. Een jaartal in de titel wordt het aantal jaren.</dd>
-<dt>#oppas</dt><dd>Maakt de oppasweergave die dag beschikbaar.</dd>
+<dt>#oppas</dt><dd>Laat je de oppasplanning vooraf instellen in de agenda. Zet Oppas aan op het dashboard om de planning van vandaag te zien.</dd>
 <dt>#verberg</dt><dd>Verbergt de afspraak overal, ook in combinatie met andere tags.</dd>
 </dl></details></main>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -842,15 +828,10 @@ nav #clock{margin-bottom:0}
 <label for="careNoteInput"><strong>Bijzonderheden</strong> (alleen deze dag)</label>
 <textarea id="careNoteInput" rows="3" placeholder="Wat moet de oppas vandaag weten?"></textarea>
 <p id="careError" role="alert"></p>
-<div class="careActions"><button type="button" onclick="careEdit.close()">Annuleren</button><button type="submit" value="save" class="border">Opslaan</button><button type="submit" value="view" class="add">Opslaan en tonen</button></div>
+<div class="careActions"><button type="button" onclick="careEdit.close()">Annuleren</button><button type="submit" value="save" class="add">Opslaan</button></div>
 </form>
 </dialog>
-<dialog id="careView" aria-labelledby="viewDate">
-<header><div><small>OPPASWEERGAVE · DAGPLANNING</small><h1 id="viewDate"></h1></div><div class="row"><button class="border" onclick="careView.close();editCare(careOffset)">Aanpassen</button><button class="add" onclick="careView.close()">Terug naar agenda</button></div></header>
-<div id="careMeal" hidden><strong>Avondeten</strong> · <span id="careMealName"></span></div>
-<div id="careNotice" hidden><strong><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6m0 4v-.4" stroke-width="2.3"/></svg>Bijzonderheden</strong><div id="careNoteText"></div></div>
-<div id="careCanvas"></div>
-</dialog>
+
 <dialog id="workDialog"><h2 id="shiftTitle">Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
 <button id="skipDay" onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
 <p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
@@ -2290,13 +2271,13 @@ function markTime(){
  board.style.setProperty('--now-display',offset===0&&m>=360?'block':'none')
  board.style.setProperty('--now',offset===0&&m>=360?((m-360)/10.8)+'%':'-5px')
 }
-let careOffset=0,careDay='',careScale=null
+let careDay='',careModeDay=''
 const careKey=d=>'thuis.oppas.v1.'+d
 function hasCare(d){
  return items.some(x=>!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&/(?:^|[^#\p{L}\p{N}_])#oppas(?![\p{L}\p{N}_-])/iu.test(x.notes||''))
 }
 function careButton(n){
- return hasCare(key(n))?'<button class="careOpen" aria-label="Oppasweergave" title="Oppasweergave" onclick="editCare('+n+')"><svg viewBox="0 0 32 26" aria-hidden="true"><circle cx="7" cy="6" r="3.5"/><circle cx="25" cy="6" r="3.5"/><circle cx="16" cy="13" r="2.8"/><path d="M2 23v-6a5.5 5.5 0 0 1 9-4.3M30 23v-6a5.5 5.5 0 0 0-9-4.3M11 24v-1a5 5 0 0 1 10 0v1M7 17v6m18-6v6"/></svg></button>':''
+ return hasCare(key(n))?'<button class="careOpen" aria-label="Oppasplanning aanpassen" title="Oppasplanning aanpassen" onclick="editCare('+n+')"><svg viewBox="0 0 32 26" aria-hidden="true"><circle cx="7" cy="6" r="3.5"/><circle cx="25" cy="6" r="3.5"/><circle cx="16" cy="13" r="2.8"/><path d="M2 23v-6a5.5 5.5 0 0 1 9-4.3M30 23v-6a5.5 5.5 0 0 0-9-4.3M11 24v-1a5 5 0 0 1 10 0v1M7 17v6m18-6v6"/></svg></button>':''
 }
 const partnerKey='thuis.oppas.partnerName'
 function partnerName(){
@@ -2334,8 +2315,8 @@ function updateCareFields(){
  }
 }
 function editCare(n){
- if(!hasCare(key(n))){notice('Geen oppasafspraak op deze datum.');return}
- careOffset=n;careDay=key(n)
+ if(n!==0&&!hasCare(key(n))){notice('Geen oppasafspraak op deze datum.');return}
+ careDay=key(n)
  careHeading.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
  const p=careSettings(careDay)
  careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon wanneer partner thuis is')+'<div class="careOption"><label for="partnerNameInput">Naam partner (alle dagen)</label><input id="partnerNameInput" type="text" maxlength="32" placeholder="Partner"></div>'
@@ -2379,64 +2360,40 @@ careForm.onsubmit=e=>{
  }
  catch{careError.textContent='Opslaan lukt niet. Controleer de lokale opslag.';return}
 scheduleCloud(); careEdit.close()
- if(e.submitter?.value==='view')showCare(p)
- else notice('Oppasplanning voor deze dag opgeslagen')
+ if(isHome)home()
+ notice('Oppasplanning voor deze dag opgeslagen')
 }
-function careLayout(p){
- const blocks=[]
- function add(title,a,b,kind){
-  blocks.push({title,a,b,kind,start:minutes(a),end:careEndMin(b)})
- }
- if(p.show.stand)add('Stand-up',...p.stand,'stand')
- if(p.show.food)add('Lunch',...p.food,'food')
- if(p.show.meetings)p.meetings.forEach(m=>add(m.title,m.a,m.b,'meeting'))
- blocks.sort((a,b)=>a.start-b.start||a.end-b.end)
- let group,finish=-1,ends=[]
- for(const event of blocks){
-  if(event.start>=finish){group={width:0};finish=-1;ends=[]}
-  let col=ends.findIndex(t=>t<=event.start)
-  if(col<0)col=ends.length
-  ends[col]=event.end;finish=Math.max(finish,event.end)
-  group.width=ends.length;event.col=col;event.group=group
- }
- const partner=p.show.partner?careEndMin(p.partner[0]):null
- const begin=minutes(p.work[0]),end=careEndMin(p.work[1])
- const first=Math.floor(Math.min(begin,partner??begin,...blocks.map(x=>x.start))/60)*60
- const last=Math.ceil(Math.max(end,partner??end,...blocks.map(x=>x.end))/60)*60
- return {first,last,blocks,partner,begin,end}
+function careOn(){return careModeDay===key(0)}
+function toggleCare(enabled){
+ careModeDay=enabled?key(0):''
+ home()
+ document.getElementById('careToggle')?.focus({preventScroll:true})
 }
-function careClock(){
- if(!careView.open||!careScale)return
- const now=new Date(),m=now.getHours()*60+now.getMinutes()
- const line=document.getElementById('careNow')
- line.hidden=careDay!==now.toLocaleDateString('sv-SE')||m<careScale.first||m>=careScale.last
- line.style.top=careScale.at(m)+'%'
+function careSwitch(){
+ return '<label class="careSwitch">Oppas<input type="checkbox" role="switch" id="careToggle" onchange="toggleCare(this.checked)"'+(careOn()?' checked':'')+'></label>'
 }
-function showCare(p){
- const {first,last,blocks,partner,begin,end}=careLayout(p)
- const at=m=>100*(m-first)/(last-first)
- const span=(a,b)=>'top:'+at(a)+'%;height:'+(at(b)-at(a))+'%;'
- careScale={at,first,last}
- const dinnerName=p.show.meal!==false?readMeal(careOffset)?.name:''
- careMealName.textContent=dinnerName||''
- careMeal.hidden=!dinnerName
- careNoteText.textContent=p.note||''
- careNotice.hidden=!careNoteText.textContent.trim()
- viewDate.textContent=careHeading.textContent
- const minHeight=Math.max(42*(last-first)/60,...blocks.map(x=>Math.ceil(32*(last-first)/(x.end-x.start))))
- let html='<div class="careTrack" style="min-height:'+Math.min(2400,minHeight)+'px">'
- for(let i=first;i<=last;i+=60)html+='<div class="careHour" style="top:'+at(i)+'%"><time>'+String(i/60%24).padStart(2,'0')+':00</time></div>'
- html+='<div class="careWork" style="'+span(begin,end)+'"><strong>Werk</strong><time>'+p.work.join('–')+'</time></div>'
- const width=Math.max(1,...blocks.map(x=>x.group.width))
- careCanvas.style.minWidth=(56+116+width*175+(partner===null?0:157))+'px'
- for(const x of blocks){
-  const area='(100% - '+(partner===null?120:277)+'px)'
-  html+='<div class="careEvent '+x.kind+'" style="'+span(x.start,x.end)+'left:calc(116px + '+area+' * '+(x.col/x.group.width)+');width:calc('+area+' / '+x.group.width+' - 4px)"><strong>'+esc(x.title)+'</strong><time>'+x.a+'–'+x.b+'</time></div>'
- }
- if(partner!==null)html+='<div class="careEnd" style="top:'+at(partner)+'%"><span>'+esc(partnerName()||'Partner')+' thuis · '+p.partner[0]+'</span></div>'
- careCanvas.innerHTML=html+'<div class="careNow" id="careNow" hidden></div></div>'
- careView.showModal()
- careView.scrollTop=0;careView.scrollLeft=0;careClock()
+function savedCare(){
+ try{
+  const p=JSON.parse(localStorage.getItem(careKey(key(0))))
+  if(p&&p.show&&!validateCare(p))return p
+ }catch{}
+ return null
+}
+function renderCareSchedule(now){
+ const p=savedCare()
+ const heading='<div class="briefHead"><h2>Vandaag</h2>'+careSwitch()+'<button onclick="editCare(0)">'+(p?'Aanpassen':'Instellen')+'</button></div>'
+ if(!p)return heading+'<p class="briefEmpty">Stel de oppasplanning voor vandaag in.</p>'
+ const rows=[{title:'Werk',a:p.work[0],b:p.work[1]}]
+ if(p.show.stand)rows.push({title:'Stand-up',a:p.stand[0],b:p.stand[1]})
+ if(p.show.food)rows.push({title:'Lunch',a:p.food[0],b:p.food[1]})
+ if(p.show.meetings)rows.push(...p.meetings)
+ if(p.show.partner)rows.push({title:(partnerName()||'Partner')+' thuis',a:p.partner[0]})
+ const m=now.getHours()*60+now.getMinutes()
+ const note=p.note?'<div id="careNotice"><strong>Bijzonderheden</strong><div id="careNoteText">'+esc(p.note)+'</div></div>':''
+ return heading+note+rows.sort((x,y)=>minutes(x.a)-minutes(y.a)).map(x=>{
+  const active=x.b&&minutes(x.a)<=m&&m<careEndMin(x.b)
+  return '<div class="briefRow careLine"><span class="briefTime">'+esc(x.a)+(x.b?' – '+esc(x.b):'')+'</span><strong>'+esc(x.title)+'</strong>'+(active?'<b>Nu</b>':'')+'</div>'
+ }).join('')
 }
 
 function swipeDays(element){
@@ -3119,6 +3076,7 @@ function homeDinner(){
  return '<aside class="supper">'+dish+'<button type="button" onclick="editMeal(0)"><span class="supperLabel">Vanavond eten we</span><strong>'+esc(mealToday.name)+'</strong></button>'+recipeLinks(mealToday.url,mealToday.name)+'</aside>'
 }
 function renderHomeSchedule(now){
+ if(careOn())return renderCareSchedule(now)
  const m=now.getHours()*60+now.getMinutes(),day=key(0)
  const rows=list(0).filter(dashboardEvent).filter(x=>x.b==='00:00'||minutes(x.b)>m)
  const current=rows.filter(x=>minutes(x.a)<=m).sort((a,b)=>(a.b==='00:00'?1440:minutes(a.b))-(b.b==='00:00'?1440:minutes(b.b)))
@@ -3140,7 +3098,7 @@ function renderHomeSchedule(now){
  const noteLimit=inPreview()?3:2
  const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
  const more=rows.length-selected.length+Math.max(0,notes.length-noteLimit)
- return '<div class="briefHead"><h2>Vandaag</h2>'+(inPreview()?careButton(0):'')+'<button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button></div>'+
+ return '<div class="briefHead"><h2>Vandaag</h2>'+careSwitch()+'<button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button></div>'+
   (tags?'<div class="briefTags">'+tags+'</div>':'')+
   (lines||'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
@@ -3157,11 +3115,12 @@ function home(){
  setExtra('')
  isHome=true;syncCalendar();overview.className='on';agenda.className=''
  dinner.innerHTML=''
- head.innerHTML=highlights(0,false,true)+(inPreview()?'':careButton(0))
+ head.innerHTML=highlights(0,false,true)
  board.className=''
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div>'+homeDinner()+'</div>'+(inPreview()?tomorrowPanel():'')+'</section>'
+ const plan=careOn()?savedCare():null
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div>'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+'</div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
  updateToday(new Date());renderWeather(0)
 }
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
@@ -3220,7 +3179,7 @@ scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
 function tick(){
  if(isHome)updateToday(new Date())
- careClock();markTime();const time=document.getElementById('agendaTime');if(time)time.textContent=currentTime()}
+ markTime();const time=document.getElementById('agendaTime');if(time)time.textContent=currentTime()}
 // Snapshot static markup before rendering, so edits need no manual version bump.
 const snapshot=doc=>['#thuisStyle','#phoneStyles','#thuisCode','nav'].map(sel=>doc.querySelector(sel)?.outerHTML).join('')
 const original=snapshot(document)
@@ -3230,7 +3189,7 @@ function notice(text){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>message.textContent='',4000)
 }
-function busy(allowSettings=false){return bookmarkDialog.open||careView.open||careEdit.open||workDialog.open||detail.open||(!allowSettings&&!namesDialog.hidden)||menuDialog.open||ahDialog.open}
+function busy(allowSettings=false){return bookmarkDialog.open||careEdit.open||workDialog.open||detail.open||(!allowSettings&&!namesDialog.hidden)||menuDialog.open||ahDialog.open}
 function canReloadSettings(){
  if(namesDialog.hidden)return true
  const edited=dirty()||(holidayField.value||'').trim()!==holidayId()||holidayColor.value!==readHolidayColor()||clientField.value!==(config?.id||'')||calendarField.value!==(config?.calendar||'')||
