@@ -826,6 +826,7 @@ nav #clock{margin-bottom:0}
 .homeBrief:not(:has(.supper,#drives)) #homeSchedule{grid-column:1/-1}
 @container(max-width:350px){.driveItem{column-gap:4px}.driveItem a{font-size:12px}.driveItem strong{font-size:13px}}
 @media(max-width:780px){.homeBrief:has(#drives){grid-template-columns:minmax(0,1fr)}}
+.todayHome .workPlaceMark .workIcon{display:inline-block;width:1em;height:1em;margin:0 0 0 .4em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#42685c}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -3157,6 +3158,11 @@ try{
  if(trial){styleURL.searchParams.delete('stijl');history.replaceState(null,'',styleURL)}
 }catch{applyStyle('classic')}
 const dashboardEvent=x=>x.place!=='car'&&!taggedRide(x)
+function dashboardWorkIcon(x){
+ if(x.col==null||!['office','home'].includes(x.place))return ''
+ const label=x.place==='office'?'Op kantoor':'Thuiswerken'
+ return '<span class="workPlaceMark" role="img" aria-label="'+label+'" title="'+label+'">'+workIcon(x.place)+'</span>'
+}
 function tomorrowPanel(){
  const rows=(!config||token&&loaded===key(currentMonday())&&date(0).getDay()!==0)?list(1).filter(dashboardEvent).slice(0,3):[]
  const supper=readMeal(1)
@@ -3164,7 +3170,7 @@ function tomorrowPanel(){
  const cards=rows.map(x=>{
   const ids=x.col==null?group(x):[x.col]
   const who=ids.length===people.length&&ids.length>1?'Iedereen':ids.map(i=>people[i][0]).join(', ')
-  return '<button onclick="showDay(1)"><time>'+x.a+' – '+x.b+'</time><strong>'+esc(x.col==null?x.t:x.t.split(' · ')[0])+'</strong><small>'+esc(who)+'</small></button>'
+  return '<button onclick="showDay(1)"><time>'+x.a+' – '+x.b+'</time><strong>'+esc(x.col==null?x.t:x.t.split(' · ')[0])+dashboardWorkIcon(x)+'</strong><small>'+esc(who)+'</small></button>'
  }).join('')
  return '<section class="tomorrowPanel"><div><h2>Morgen</h2><button onclick="showDay(1)">'+fmt(1,{weekday:'long',day:'numeric',month:'long'})+' →</button></div><div class="tomorrowGrid">'+cards+(supper?'<button class="nextMeal" onclick="editMeal(1)"><time>Avondeten</time><strong>'+esc(supper.name)+'</strong></button>':'')+'</div></section>'
 }
@@ -3192,7 +3198,7 @@ function renderHomeSchedule(now){
   const dots=ids.slice(0,4).map(i=>'<i style="background:'+profileColor(i)+'"></i>').join('')
   const when=active?'<b>Nu</b>':x.a
   const detail=active?'tot '+x.b:x.b
-  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+esc(title)+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
+  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+esc(title)+dashboardWorkIcon(x)+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
  }).join('')
  const noteLimit=inPreview()?3:2
  const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
