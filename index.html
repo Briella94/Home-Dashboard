@@ -596,7 +596,7 @@ nav #clock{margin-bottom:0}
 .briefTags button{background:#edf4ee;font-size:13px;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .briefTags svg{vertical-align:middle;width:18px;height:18px;margin-right:6px}
 .supper{background:#ffedc5;color:#62441e;position:relative;overflow:hidden;isolation:isolate;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.supper>svg{position:absolute;right:-3%;bottom:-5%;width:48%;max-width:210px;max-height:96%;height:auto;z-index:-1;pointer-events:none;fill:none;stroke:#996019;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;opacity:.13}
+.supper>svg{position:absolute;right:-3%;bottom:-5%;width:48%;max-width:210px;max-height:96%;height:auto;z-index:-1;pointer-events:none;fill:none;stroke:#996019;stroke-width:2.55;stroke-linecap:round;stroke-linejoin:round;opacity:.13}
 .supper button{width:100%;text-align:left;padding:4px 0;flex:1;display:flex;flex-direction:column;gap:18px;color:inherit}
 .supperLabel{gap:9px;font-size:15px;font-weight:600}
 
@@ -816,11 +816,21 @@ nav #clock{margin-bottom:0}
 .homeSide #drives{margin:0;container-type:inline-size}
 .homeBrief:has(#drives){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .homeBrief #homeSchedule{align-self:stretch}
-#driveSlot:empty,.homeSide:not(:has(.supper,#drives)){display:none}
-.homeBrief:not(:has(.supper,#drives)) #homeSchedule{grid-column:1/-1}
+#driveSlot:empty,.homeSide:not(:has(.supper,#drives,#weatherAlerts:not(:empty))){display:none}
+.homeBrief:not(:has(.supper,#drives,#weatherAlerts:not(:empty))) #homeSchedule{grid-column:1/-1}
 @container(max-width:350px){.driveItem{column-gap:4px}.driveItem a{font-size:12px}.driveItem strong{font-size:13px}}
 @media(max-width:780px){.homeBrief:has(#drives){grid-template-columns:minmax(0,1fr)}}
 .todayHome .workPlaceMark .workIcon{display:inline-block;width:1em;height:1em;margin:0 0 0 .4em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#42685c}
+#weatherAlerts:empty{display:none}
+#weatherAlerts{display:grid;gap:8px}
+.alertCard{display:block;position:relative;isolation:isolate;overflow:hidden;padding:13px 18px;border-radius:18px;color:#523d07;line-height:1.4;background:#fff2b0;text-decoration:none;overflow-wrap:anywhere}
+.alertCard strong{font-size:17px}
+.alertCard small{color:inherit;opacity:.85}
+.alertCard.oranje{background:#ffdfbd;color:#773307}
+.alertCard.rood{background:#ffe0dc;color:#891f25}
+.alertCard.frost{background:#ddf0ff;color:#174768}
+.alertCard>svg{position:absolute;z-index:-1;right:0;bottom:-8%;height:112%;max-width:45%;stroke:currentColor;fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;opacity:.13}
+.alertError{font-size:13px;color:#415b56}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -851,7 +861,7 @@ nav #clock{margin-bottom:0}
 <p id="zoneStatus" role="status"></p><small>−1 is de vorige dag, +1 de volgende dag. Je keuze wordt direct opgeslagen.</small></details>
 <details class="settingsBox"><summary>Autoroutes op het dashboard</summary><button type="button" class="border" onclick="editDrives()">Routes en werkdagen instellen</button></details>
 <details class="settingsBox" id="weatherPanel"><summary>Weer op het dashboard en in de dagweergave</summary>
-<p id="weatherCurrent" role="status"></p><div id="savedPlaces"></div><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
+<p id="weatherCurrent" role="status"></p><label id="homePicker">Thuislocatie voor waarschuwingen <select style="max-width:100%" onchange="const w=savedWeather();selectPlace(w.active,w.places,w.places[this.value])"></select></label><div id="savedPlaces"></div><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
 <div id="weatherResults" aria-live="polite"></div><button id="weatherOff" type="button" onclick="selectPlace(null)">Weer uitzetten</button>
 <p><small>Vandaag en de komende zeven dagen. Het percentage is de hoogste neerslagkans per uur. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> ontvangt de zoekterm en de coördinaten van de gekozen plaats. Je keuze wordt direct opgeslagen.</small></p></details>
 <details class="settingsBox"><summary>Google-categorieën</summary>
@@ -932,6 +942,7 @@ nav #clock{margin-bottom:0}
 <textarea id="pasteAH" rows="5" oninput="previewAH()" placeholder="Plak hier de planning uit de AH-app"></textarea>
 <small>Controleer het jaar en vink per dag één gerecht aan. Bestaande maaltijden zijn standaard uitgevinkt.</small>
 <div id="resultAH"></div><p id="problemAH" role="alert"></p><div class="row"><button onclick="ahDialog.close()">Annuleren</button><button class="add" id="submitAH" onclick="applyAH()">Selectie opslaan</button></div></dialog>
+<script src="./weather-alerts.js?v=1"></script>
 <script id="thuisCode">
 const people=[['Mama','#f5e6df','#f3b49b'],['Papa','#e1ecef','#a9d2e3'],['Kind','#eae6f5','#c6b7ed']]
 let offset=0,week=false,items=[],isHome=false,extraTab=''
@@ -2578,7 +2589,7 @@ function savedWeather(){
   const places=Array.isArray(data?.places)?data.places.filter(validPlace):[]
   const active=validPlace(data)?{name:data.name,lat:data.lat,lon:data.lon}:null
   if(active&&!places.some(p=>placeId(p)===placeId(active)))places.push(active)
-  return {active,places}
+  return {active,places,basePlace:active&&(places.find(p=>placeId(p)===data.homeId)||places[0])}
  }catch{return {active:null,places:[]}}
 }
 function weatherPlace(){return savedWeather().active}
@@ -2587,13 +2598,16 @@ function weatherSettings(){
  weatherCurrent.textContent=active?'Weer voor '+active.name:'Kies een Nederlandse plaats.'
  weatherOff.hidden=!active
  weatherResults.textContent=''
+ const homePicker=document.getElementById('homePicker')
+ homePicker.hidden=!active
+ homePicker.querySelector('select').innerHTML=active?places.map((p,i)=>'<option value="'+i+'"'+(placeId(p)===placeId(savedWeather().basePlace)?' selected':'')+'>'+esc(p.name)+'</option>').join(''):''
  savedPlaces.innerHTML=places.map((p,i)=>'<div><button type="button" aria-pressed="'+(!!active&&placeId(active)===placeId(p))+'" onclick="selectPlace(savedWeather().places['+i+'])">'+esc(p.name)+'</button><button type="button" onclick="removePlace('+i+')">Verwijderen</button></div>').join('')
 }
-function selectPlace(p,places=savedWeather().places){
+function selectPlace(p,places=savedWeather().places,basePlace=savedWeather().basePlace){
  if(p!==null&&!validPlace(p))return false
  if(p&&!places.some(x=>placeId(x)===placeId(p)))places.push(p)
  try{
-  if(places.length)localStorage.setItem(weatherKey,JSON.stringify({...p,places}))
+  if(places.length)localStorage.setItem(weatherKey,JSON.stringify({...p,places,homeId:basePlace&&places.some(x=>placeId(x)===placeId(basePlace))?placeId(basePlace):placeId(places[0])}))
   else localStorage.removeItem(weatherKey)
  }catch{notice('Opslaan van de weerlocatie is niet gelukt.');return false}
  weatherQuery.value=''
@@ -3459,11 +3473,11 @@ function home(){
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
  const plan=careOn()?savedCare():null
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide">'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
  placeSizer?.disconnect()
  const placeBox=board.querySelector('.forecastPlace')
  if(placeBox){fitPlace();placeSizer?.observe(placeBox)}
- mountDrives();updateToday(new Date());renderWeather(0)
+ mountDrives();updateToday(new Date());renderWeather(0);window.dashboardAlerts?.()
 }
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
@@ -3521,7 +3535,7 @@ scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
 function tick(){
  checkDrives()
- if(isHome)updateToday(new Date())
+ if(isHome){updateToday(new Date());window.dashboardAlerts?.()}
  markTime();const time=document.getElementById('agendaTime');if(time)time.textContent=currentTime()}
 // Snapshot static markup before rendering, so edits need no manual version bump.
 const snapshot=doc=>['#thuisStyle','#phoneStyles','#thuisCode','nav'].map(sel=>doc.querySelector(sel)?.outerHTML).join('')
