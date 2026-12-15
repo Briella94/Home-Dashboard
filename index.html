@@ -175,13 +175,12 @@ button.card{font-weight:inherit}
 .careActions{justify-content:flex-end;position:sticky;bottom:-22px;background:white;padding:10px 0}
 #careError{color:#943718}
 .briefHead{flex-wrap:wrap}
-.careSwitch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;font-weight:600;min-height:40px;margin-right:auto;border-radius:22px;padding:4px 9px 4px 14px;color:#425b52;background:#f2f5f2;border:1px solid #dae4dd}
-.careSwitch:has(:checked){background:#e2f4e9;color:#15553e;border-color:#a9d8bd}
-.careSwitch input[type=checkbox]{appearance:none;display:flex;align-items:center;width:36px;height:22px;padding:3px;margin:0;background:#81928b;border:0;border-radius:20px;cursor:pointer;transition:background .18s}
-.careSwitch input[type=checkbox]:checked{background:#19734e}
-.careSwitch input:before{content:'';width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 3px #18342a42;transition:transform .18s}
-.careSwitch input:checked:before{transform:translateX(14px)}
-.careSwitch:focus-within{outline:2px solid #19734e;outline-offset:2px}
+.careViews{display:inline-flex;gap:3px;margin-right:auto;background:#edf2ef;padding:3px;border-radius:11px}
+.briefHead .careViews button{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:8px;color:#49635b;background:transparent}
+.briefHead .careViews button:hover{background:#dce7e1}
+.briefHead .careViews button[aria-pressed=true]{color:white;background:#17634d;box-shadow:0 1px 3px #153d3029}
+.careViews svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.careViews button:focus-visible{outline:2px solid #19734e;outline-offset:2px}
 #homeSchedule .careLine{grid-template-columns:116px minmax(0,1fr) auto;cursor:default}
 #homeSchedule .careLine strong{white-space:normal;overflow-wrap:anywhere}
 .careLine .briefTime{font-size:15px;white-space:nowrap;grid-row:auto}
@@ -861,7 +860,7 @@ nav #clock{margin-bottom:0}
 <p id="zoneStatus" role="status"></p><small>−1 is de vorige dag, +1 de volgende dag. Je keuze wordt direct opgeslagen.</small></details>
 <details class="settingsBox"><summary>Autoroutes op het dashboard</summary><button type="button" class="border" onclick="editDrives()">Routes en werkdagen instellen</button></details>
 <details class="settingsBox" id="weatherPanel"><summary>Weer op het dashboard en in de dagweergave</summary>
-<p id="weatherCurrent" role="status"></p><label id="homePicker">Thuislocatie voor waarschuwingen <select style="max-width:100%" onchange="const w=savedWeather();selectPlace(w.active,w.places,w.places[this.value])"></select></label><div id="savedPlaces"></div><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
+<p id="weatherCurrent" role="status"></p><div id="savedPlaces"></div><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
 <div id="weatherResults" aria-live="polite"></div><button id="weatherOff" type="button" onclick="selectPlace(null)">Weer uitzetten</button>
 <p><small>Vandaag en de komende zeven dagen. Het percentage is de hoogste neerslagkans per uur. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> ontvangt de zoekterm en de coördinaten van de gekozen plaats. Je keuze wordt direct opgeslagen.</small></p></details>
 <details class="settingsBox"><summary>Google-categorieën</summary>
@@ -910,6 +909,7 @@ nav #clock{margin-bottom:0}
 <p>Alleen de werktijd en aangevinkte onderdelen verschijnen in de oppasweergave. Bij ingeschakelde synchronisatie worden ook de notities gedeeld met je andere apparaten.</p>
 <div id="careChoices"></div>
 <div class="careOption"><label><input id="showCareMeal" type="checkbox" checked>Toon gerecht</label></div>
+<div class="careOption"><label><input id="saveCareDefault" type="checkbox">Als standaard bewaren voor nieuwe oppasdagen</label></div>
 <label for="careNoteInput"><strong>Bijzonderheden</strong> (alleen deze dag)</label>
 <textarea id="careNoteInput" rows="3" placeholder="Wat moet de oppas vandaag weten?"></textarea>
 <p id="careError" role="alert"></p>
@@ -942,7 +942,7 @@ nav #clock{margin-bottom:0}
 <textarea id="pasteAH" rows="5" oninput="previewAH()" placeholder="Plak hier de planning uit de AH-app"></textarea>
 <small>Controleer het jaar en vink per dag één gerecht aan. Bestaande maaltijden zijn standaard uitgevinkt.</small>
 <div id="resultAH"></div><p id="problemAH" role="alert"></p><div class="row"><button onclick="ahDialog.close()">Annuleren</button><button class="add" id="submitAH" onclick="applyAH()">Selectie opslaan</button></div></dialog>
-<script id="weatherScript" src="./weather-alerts.js?v=4"></script>
+<script id="weatherScript" src="./weather-alerts.js?v=5"></script>
 <script id="thuisCode">
 const people=[['Mama','#f5e6df','#f3b49b'],['Papa','#e1ecef','#a9d2e3'],['Kind','#eae6f5','#c6b7ed']]
 let offset=0,week=false,items=[],isHome=false,extraTab=''
@@ -2372,8 +2372,9 @@ function partnerName(){
 function defaultCare(){
  return {work:['08:30','17:00'],stand:['09:30','10:00'],food:['12:00','12:30'],partner:['15:30'],show:{meal:true,stand:false,food:false,partner:false,meetings:false},meetings:[]}
 }
+const careDefaultsKey='thuis.oppas.defaults.v1'
 function careSettings(d){
- try{return JSON.parse(localStorage.getItem(careKey(d)))||defaultCare()}catch{return defaultCare()}
+ try{return JSON.parse(localStorage.getItem(careKey(d)))||JSON.parse(localStorage.getItem(careDefaultsKey))||defaultCare()}catch{return defaultCare()}
 }
 function careTime(label,t){
  return '<input type="time" required aria-label="'+label+'" value="'+(/^\d\d:\d\d$/.test(t)?t:'')+'">'
@@ -2406,6 +2407,7 @@ function editCare(n,activate=false){
  careForm.querySelector('button[type="submit"]').textContent=activate?'Opslaan en tonen':'Opslaan'
  careDay=key(n)
  careHeading.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+ document.getElementById('saveCareDefault').checked=false
  const p=careSettings(careDay)
  careChoices.innerHTML=careOption(p,'work','Werktijd')+careOption(p,'stand','Toon stand-up')+careOption(p,'meetings','Toon meetings')+'<div id="careMeetings"><button class="border" type="button" onclick="addMeeting()">＋ Meeting toevoegen</button></div>'+careOption(p,'food','Toon lunch')+careOption(p,'partner','Toon wanneer partner thuis is')+'<div class="careOption"><label for="partnerNameInput">Naam partner (alle dagen)</label><input id="partnerNameInput" type="text" maxlength="32" placeholder="Partner"></div>'
  careChoices.querySelector('#partnerNameInput').value=partnerName()
@@ -2445,6 +2447,10 @@ careForm.onsubmit=e=>{
  try{
   localStorage.setItem(partnerKey,careChoices.querySelector('#partnerNameInput').value.trim())
   localStorage.setItem(careKey(careDay),JSON.stringify(p))
+  if(document.getElementById('saveCareDefault').checked){
+   const {work,stand,food,partner,show}=p
+   localStorage.setItem(careDefaultsKey,JSON.stringify({work,stand,food,partner,show,meetings:[]}))
+  }
  }
  catch{careError.textContent='Opslaan lukt niet. Controleer de lokale opslag.';return}
  const activate=careForm.dataset.activate==='yes'&&careDay===key(0)&&isHome
@@ -2457,16 +2463,16 @@ careForm.onsubmit=e=>{
 function careOn(){return careModeDay===key(0)}
 function toggleCare(enabled){
  if(enabled){
-  document.getElementById('careToggle').checked=false
   editCare(0,true)
   return
  }
  careModeDay=''
  home()
- document.getElementById('careToggle')?.focus({preventScroll:true})
+ document.getElementById('agendaToggle')?.focus({preventScroll:true})
 }
 function careSwitch(){
- return '<label class="careSwitch">Oppas<input type="checkbox" role="switch" id="careToggle" onchange="toggleCare(this.checked)"'+(careOn()?' checked':'')+'></label>'
+ const view=(care,label,path)=>'<button type="button" id="'+(care?'careToggle':'agendaToggle')+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(careOn()===care)+'" onclick="if(careOn()!=='+care+')toggleCare('+care+')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg></button>'
+ return '<div class="careViews" role="group" aria-label="Weergave">'+view(false,'Agenda','M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M7 14h2m3 0h5M7 17h2m3 0h3')+view(true,'Oppas','M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 4c-4 4 3 6 3 2M8.5 12v.6m7-.6v.6M9 16q3 3 6 0')+'</div>'
 }
 function savedCare(){
  try{
@@ -2589,7 +2595,7 @@ function savedWeather(){
   const places=Array.isArray(data?.places)?data.places.filter(validPlace):[]
   const active=validPlace(data)?{name:data.name,lat:data.lat,lon:data.lon}:null
   if(active&&!places.some(p=>placeId(p)===placeId(active)))places.push(active)
-  return {active,places,basePlace:active&&(places.find(p=>placeId(p)===data.homeId)||places[0])}
+  return {active,places}
  }catch{return {active:null,places:[]}}
 }
 function weatherPlace(){return savedWeather().active}
@@ -2598,20 +2604,18 @@ function weatherSettings(){
  weatherCurrent.textContent=active?'Weer voor '+active.name:'Kies een Nederlandse plaats.'
  weatherOff.hidden=!active
  weatherResults.textContent=''
- const homePicker=document.getElementById('homePicker')
- homePicker.hidden=!active
- homePicker.querySelector('select').innerHTML=active?places.map((p,i)=>'<option value="'+i+'"'+(placeId(p)===placeId(savedWeather().basePlace)?' selected':'')+'>'+esc(p.name)+'</option>').join(''):''
  savedPlaces.innerHTML=places.map((p,i)=>'<div><button type="button" aria-pressed="'+(!!active&&placeId(active)===placeId(p))+'" onclick="selectPlace(savedWeather().places['+i+'])">'+esc(p.name)+'</button><button type="button" onclick="removePlace('+i+')">Verwijderen</button></div>').join('')
 }
-function selectPlace(p,places=savedWeather().places,basePlace=savedWeather().basePlace){
+function selectPlace(p,places=savedWeather().places){
  if(p!==null&&!validPlace(p))return false
  if(p&&!places.some(x=>placeId(x)===placeId(p)))places.push(p)
  try{
-  if(places.length)localStorage.setItem(weatherKey,JSON.stringify({...p,places,homeId:basePlace&&places.some(x=>placeId(x)===placeId(basePlace))?placeId(basePlace):placeId(places[0])}))
+  if(places.length)localStorage.setItem(weatherKey,JSON.stringify({...p,places}))
   else localStorage.removeItem(weatherKey)
  }catch{notice('Opslaan van de weerlocatie is niet gelukt.');return false}
  weatherQuery.value=''
  weatherSettings()
+ window.dashboardAlerts?.()
  scheduleCloud()
  return true
 }
@@ -3611,7 +3615,7 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k===driveStorage||k===bookKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
+ return k===driveStorage||k===bookKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
 }
 function localData(){
  const data={calendar:config.calendar,categories:!!config.categories}
