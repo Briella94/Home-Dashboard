@@ -851,11 +851,11 @@ nav #clock{margin-bottom:0}
 <h2 id="driveTitle">Autoroutes</h2>
 <fieldset><legend>Route 1</legend><label>Van<input required maxlength="250" name="from1"></label><label>Naar<input required maxlength="250" name="to1"></label></fieldset>
 <fieldset><legend>Route 2</legend><label>Van<input required maxlength="250" name="from2"></label><label>Naar<input required maxlength="250" name="to2"></label></fieldset>
-<p>Vul per route de heenrit in. Voor de terugrit wisselen vertrek en bestemming automatisch.</p>
+<p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
 <fieldset class="driveDays"><legend>Richtingen per werkdag</legend><div class="driveGrid"><span></span><b>Route 1</b><b>Route 2</b><span>Maandag</span><select aria-label="Maandag route 1" name="driveDay1_0"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><select aria-label="Maandag route 2" name="driveDay2_0"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><span>Dinsdag</span><select aria-label="Dinsdag route 1" name="driveDay1_1"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><select aria-label="Dinsdag route 2" name="driveDay2_1"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><span>Woensdag</span><select aria-label="Woensdag route 1" name="driveDay1_2"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><select aria-label="Woensdag route 2" name="driveDay2_2"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><span>Donderdag</span><select aria-label="Donderdag route 1" name="driveDay1_3"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><select aria-label="Donderdag route 2" name="driveDay2_3"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><span>Vrijdag</span><select aria-label="Vrijdag route 1" name="driveDay1_4"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select><select aria-label="Vrijdag route 2" name="driveDay2_4"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select></div></fieldset>
 <label>TomTom API-sleutel<input name="tomKey" type="password" autocomplete="off" placeholder="Voor actuele reistijden"></label>
 <p>Gebruik een gratis TomTom-sleutel voor Geocoding API en Routing API. Beperk de sleutel tot dit domein. Controleer je maandlimiet als je meerdere apparaten gebruikt.</p>
-<p>Adressen en sleutel staan in deze browser. Met sleutel krijgt TomTom de adressen voor locatiebepaling en de coördinaten zolang het dashboard zichtbaar is. Bij één of twee ritten verversen we elke 5 minuten, bij drie of vier elke 10 minuten.</p>
+<p>Adressen en sleutel staan in deze browser. Met sleutel krijgt TomTom de adressen voor locatiebepaling en de coördinaten zolang het dashboard zichtbaar is. De reistijden worden elke 5 minuten vernieuwd.</p>
 <div class="row"><button type="button" onclick="driveEditor.close()">Annuleren</button><button class="add">Opslaan</button></div>
 </form></dialog>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -3151,7 +3151,7 @@ function updateToday(now){
  if(profiles.lastSummary!==html){profiles.innerHTML=html;profiles.lastSummary=html}
 }
 const driveStorage='dashboard.drives.v1'
-let driveConfig=null,drivePanel=null,drivePanelDate='',driveResults=[],driveStamp=0,drivePending=false,driveVersion=0
+let driveConfig=null,drivePanel=null,drivePanelPeriod='',driveResults=[],driveStamp=0,drivePending=false,driveVersion=0
 try{driveConfig=JSON.parse(localStorage.getItem(driveStorage))}catch{}
 function migrateDrives(c){
  if(!c||c.schedule)return c
@@ -3180,18 +3180,19 @@ driveForm.onsubmit=e=>{
  driveConfig=data;driveVersion++;driveStamp=0;drivePending=false;driveResults=[];drivePanel=null;drivePoints.clear()
  if(isHome&&namesDialog.hidden)home()
 }
-function drivePairs(c,d=date(0)){
+function drivePeriod(d=new Date()){return d.toDateString()+(d.getHours()<12?'am':'pm')}
+function drivePairs(c,d=new Date()){
  if(!c||!driveWeekday(d))return []
  const pairs=[]
  for(const n of [1,2]){
   const choice=c.schedule[n-1][d.getDay()-1]
   const a=c['from'+n],b=c['to'+n]
-  if(choice==='both'||choice==='out')pairs.push([a,b,'Route '+n+' · Heen'])
-  if(choice==='both'||choice==='back')pairs.push([b,a,'Route '+n+' · Terug'])
+  if(d.getHours()<12&&(choice==='both'||choice==='out'))pairs.push([a,b,'Route '+n+' · Heen'])
+  if(d.getHours()>=12&&(choice==='both'||choice==='back'))pairs.push([b,a,'Route '+n+' · Terug'])
  }
  return pairs
 }
-function driveInterval(){return drivePairs(driveConfig).length>2?600000:300000}
+const driveRefreshMs=300000
 function driveURL(pair){
  return 'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin:pair[0],destination:pair[1],travelmode:'driving'})
 }
@@ -3230,7 +3231,7 @@ function saveDriveLog(rows){
 }
 function recordDrive(i){
  const r=driveResults[i]?.value
- if(!r||Date.now()-driveStamp>=driveInterval())return notice('Ververs eerst de reistijd.')
+ if(drivePanelPeriod!==drivePeriod()||!r||Date.now()-driveStamp>=driveRefreshMs)return notice('Ververs eerst de reistijd.')
  saveDriveLog([{time:Date.now(),label:drivePairs(driveConfig)[i][2],expected:r.minutes},...driveLog()])
  if(!tripDialog.open)tripDialog.showModal()
 }
@@ -3246,11 +3247,13 @@ function finishDrive(e,time){
 function removeDrive(time){saveDriveLog(driveLog().filter(x=>x.time!==time))}
 function mountDrives(){
  const slot=document.getElementById('driveSlot')
- if(!slot||(driveConfig&&!drivePairs(driveConfig).length))return
- if(drivePanelDate!==key(0)){
+ if(!slot)return
+ if(drivePanelPeriod!==drivePeriod()){
   driveVersion++;driveStamp=0;drivePending=false;driveResults=[];drivePanel=null
-  drivePanelDate=key(0)
+  drivePanelPeriod=drivePeriod()
+  slot.replaceChildren()
  }
+ if(driveConfig&&!drivePairs(driveConfig).length)return
  if(!drivePanel){
   drivePanel=document.createElement('section')
   drivePanel.id='drives'
@@ -3275,14 +3278,19 @@ function renderDrives(){
  drivePanel.querySelector('footer small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending?'Verkeer ophalen…':'© TomTom · Vertrek '+driveTime(driveStamp)
 }
 async function refreshDrives(force=false){
- if(!drivePanel?.isConnected||!driveConfig?.tomKey||document.hidden||drivePending||drivePanelDate!==key(0)||Date.now()-driveStamp<(force?10000:driveInterval()))return
+ if(!drivePanel?.isConnected||!driveConfig?.tomKey||document.hidden||drivePending||drivePanelPeriod!==drivePeriod()||Date.now()-driveStamp<(force?10000:driveRefreshMs))return
  const version=driveVersion
  drivePending=true;driveStamp=Date.now();driveResults=[];renderDrives()
  const results=await Promise.allSettled(drivePairs(driveConfig).map(pair=>liveDrive(pair,driveConfig.tomKey)))
  if(version!==driveVersion)return
+ if(drivePanelPeriod!==drivePeriod())return mountDrives()
  drivePending=false;driveResults=results;renderDrives()
 }
-function checkDrives(){if(!tripDialog.open&&!driveEditor.open)refreshDrives()}
+function checkDrives(){
+ if(document.hidden)return
+ if(drivePanelPeriod!==drivePeriod())return mountDrives()
+ if(!tripDialog.open&&!driveEditor.open)refreshDrives()
+}
 document.addEventListener('visibilitychange',checkDrives)
 function home(){
  setExtra('')
