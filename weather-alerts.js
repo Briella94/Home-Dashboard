@@ -32,12 +32,13 @@ window.dashboardAlerts=(()=>{
    const id=r.level+'|'+r.event+'|'+r.start+'|'+r.end
    if(!groups.has(id))groups.set(id,{...r,areas:new Set(),events:new Set()})
    const g=groups.get(id)
-   g.areas.add(r.area)
+   if(r.here)g.here=true
+   if(r.area)g.areas.add(r.area)
    if(r.event)g.events.add(r.event)
   }
-  return [...groups.values()].filter(g=>[...g.areas].some(a=>normalize(a).includes(province))).sort((a,b)=>Object.values(shades).indexOf(b.level)-Object.values(shades).indexOf(a.level)||a.start-b.start).map(g=>{
+  return [...groups.values()].filter(g=>g.here??[...g.areas].some(a=>normalize(a).includes(province))).sort((a,b)=>Object.values(shades).indexOf(b.level)-Object.values(shades).indexOf(a.level)||a.start-b.start).map(g=>{
    const areas=[...g.areas].sort().join(', ')
-   return '<a class="alertCard '+g.level+'" href="'+link+'" rel="noopener noreferrer" target="_blank">'+symbol(false)+'<strong>Code '+g.level+'</strong> · '+esc(when(g.start,now)+' – '+when(g.end,now))+'<div>'+esc([...g.events].join(' · '))+'</div><div>'+esc(areas)+'</div><small>KNMI via MeteoAlarm ↗</small></a>'
+   return '<a class="alertCard '+g.level+'" href="'+link+'" rel="noopener noreferrer" target="_blank">'+symbol(false)+'<strong>Code '+g.level+'</strong> · '+esc(when(g.start,now)+' – '+when(g.end,now))+'<div>'+esc([...g.events].join(' · '))+'</div><div>'+esc(areas)+'</div><small>'+(g.here?'KNMI':'KNMI via MeteoAlarm')+' ↗</small></a>'
   }).join('')
  }
  function frost(hourly,home,now){
@@ -54,7 +55,56 @@ window.dashboardAlerts=(()=>{
   if(!res.ok)throw Error()
   return res
  }
- async function loadAlerts(){
+ // Public anonymous key for unregistered clients, valid until 2027-08-01.
+ // https://developer.dataplatform.knmi.nl/open-data-api
+ const openKey='eyJvcmciOiI1ZTU1NGUxOTI3NGE5NjAwMDEyYTNlYjEiLCJpZCI6IjUzYTg1ZDBhMmQ5YzRkYzJiYWNlNzQ4NTQ2Zjk4ODExIiwiaCI6Im11cm11cjEyOCJ9'
+ const files='https://api.dataplatform.knmi.nl/open-data/v1/datasets/KNMI-public-weather-warnings/versions/1.0/files'
+ async function knmi(path){
+  const res=await fetch(files+path,{headers:{Authorization:openKey},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
+  if(!res.ok)throw Error()
+  return res.json()
+ }
+ function contains(area,p){
+  function inside(ring){
+   let hit=false
+   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [x,y]=ring[i],[u,v]=ring[j]
+    if((y>p.lat)!==(v>p.lat)&&p.lon<(u-x)*(p.lat-y)/(v-y)+x)hit=!hit
+   }
+   return hit
+  }
+  if(!['Polygon','MultiPolygon'].includes(area?.type))throw Error()
+  return (area.type==='Polygon'?[area.coordinates]:area.coordinates).some(([outer,...holes])=>inside(outer)&&!holes.some(inside))
+ }
+ function knmiRows(data,p){
+  const meta=data.metadata
+  const age=Date.now()-Date.parse(meta?.generated_at)
+  if(!['manual','heartbeat'].includes(meta?.publication_type)||!(age>=-300000&&age<30*3600000))throw Error()
+  const rows=[],names={fog:'Mist','road ice':'Gladheid','high temperature':'Hitte','low temperature':'Kou',rain:'Zware regen',snow:'Sneeuw',thunderstorm:'Onweersbuien',waterspouts:'Waterhozen',wind:'Windstoten'}
+  for(const set of data.warnings){
+   if(set.operational_status!=='Actual'||set.warning_type!=='warning'||set.status!=='active')continue
+   for(const part of set.parts){
+    if(part.status!=='active')continue
+    const here=contains(part.area,p),level=shades[part.severity]
+    const start=Date.parse(part.onset),end=Date.parse(part.expires)
+    if(!level||!Number.isFinite(start+end))throw Error()
+    const area=(part.area_description||part['area description'])?.nl||(here?p.name.split(',')[0]:'')
+    const event=names[set.phenomenon.toLowerCase().replaceAll('_',' ')]||set.phenomenon
+    rows.push({here,area,level,start,end,event})
+   }
+  }
+  return rows
+ }
+ async function directAlerts(p){
+  const list=await knmi('?maxKeys=50&orderBy=created&sorting=desc')
+  const file=list.files.map(x=>x.filename).filter(f=>/^public_warnings_.*\.json$/i.test(f)).sort().pop()
+  if(!file)throw Error()
+  const {temporaryDownloadUrl}=await knmi('/'+encodeURIComponent(file)+'/url')
+  if(!temporaryDownloadUrl?.startsWith('https://'))throw Error()
+  return knmiRows(await (await request(temporaryDownloadUrl)).json(),p)
+ }
+ async function loadAlerts(p){
+  try{return await directAlerts(p)}catch{ /* Fall back to the existing CAP feed. */ }
   const url='https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands'
   return parse(await (await request(url)).text())
  }
@@ -70,7 +120,7 @@ window.dashboardAlerts=(()=>{
   if(!cached||cached.id!==id||now>=cached.until){
    const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:zone,hourly:'temperature_2m',forecast_days:2})
    const hourly=night?request('https://api.open-meteo.com/v1/forecast?'+params).then(r=>r.json()).then(x=>x.hourly):null
-   cached={id,until:now+900000,data:Promise.allSettled([loadAlerts(),hourly])}
+   cached={id,until:now+900000,data:Promise.allSettled([loadAlerts(p),hourly])}
   }
   const [cap,hours]=await cached.data
   if(!box.isConnected||box.dataset.loaded!==id)return
