@@ -641,16 +641,13 @@ nav #clock{margin-bottom:0}
 #savedPlaces button+button{font-size:13px}
 .todayTop .weatherGroup .forecastPlace{font-size:clamp(16px,1.7vw,21px);color:white;line-height:1.2}
 #dashboard #head:empty{display:none}
-.todayTop .liveReading{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;column-gap:clamp(6px,1vw,14px);color:white}
+.todayTop .liveReading{display:flex;justify-content:flex-end;align-items:center;gap:clamp(3px,.55cqw,7px);color:white}
 .todayTop #dayWeather .liveReading svg{width:clamp(54px,6.6vw,88px);height:auto;flex:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;color:#f5fbff}
 .todayTop #dayWeather .liveReading .sunny{color:#ffdc80}
-.liveReading>span:not(.conditions){grid-column:2;grid-row:1 / 3;align-self:center}
 .liveReading strong{display:block;font:600 clamp(40px,5vw,68px)/1 system-ui;letter-spacing:-.04em}
-.liveReading .conditions{grid-column:1;grid-row:2;text-align:center;display:block;font-size:14px;font-weight:500;color:#dcf4e3;margin-top:5px;line-height:1.1}
 @media(max-width:600px){
  .todayTop #dayWeather .liveReading svg{width:44px}
  .liveReading strong{font-size:36px}
- .liveReading .conditions{font-size:12px}
  .todayTop .weatherGroup .forecastPlace{font-size:15px}
 }
 .dailyRange{display:flex;align-items:center;justify-content:flex-start;gap:.7em;padding-inline:0;min-height:1.55em;font-weight:600;white-space:nowrap}
@@ -800,10 +797,8 @@ nav #clock{margin-bottom:0}
 #board .todayTop .todayForecast{width:clamp(355px,59cqw,575px);max-width:100%}
 #board .todayTop #dayWeather{display:grid;grid-template-columns:minmax(0,1fr) 54%;gap:0;min-height:clamp(88px,12cqw,134px);font-size:clamp(15px,2.1cqw,22px)}
 .todayTop .weatherGroup{grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr);padding-left:clamp(12px,2cqw,24px);text-align:left}
-.todayTop .liveReading :is(svg,.conditions){translate:clamp(3px,1cqw,10px) 0}
 .liveReading+.weatherGroup{border-left:1px solid #ffffff50}
-.todayTop .liveReading{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) auto;padding-right:2cqw}
-.todayTop .conditions{max-width:100%;overflow-wrap:anywhere}
+.todayTop .liveReading{grid-column:1;grid-row:1;min-width:0;padding-right:2cqw}
 .todayTop .forecastPlace{height:2.2em;min-width:0}
 .forecastPlace>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container(max-width:585px){
@@ -2721,7 +2716,7 @@ function currentReading(current){
  }
  // Align the bottom of shorter symbols with the caption.
  const iconHeight=code===3?18:code===45||code===48?20:24
- return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 '+iconHeight+'"><path d="'+path+'"/></svg><span><span class="srKind">Nu </span><strong>'+Math.round(current.temperature_2m)+'°</strong></span><span class="conditions">'+esc(name)+'</span></span>'
+ return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 '+iconHeight+'"><path d="'+path+'"/></svg><span><span class="srKind">Nu '+esc(name)+' </span><strong>'+Math.round(current.temperature_2m)+'°</strong></span></span>'
 }
 function weatherHTML(d,day,grouped=false){
  const i=d.time.indexOf(day)
