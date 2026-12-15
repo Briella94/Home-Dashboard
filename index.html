@@ -753,6 +753,13 @@ nav #clock{margin-bottom:0}
  .previewStyle .tomorrowGrid button{grid-template-columns:78px 1fr}
  .previewStyle .tomorrowGrid small{grid-column:2}
 }
+.plannedRecipes{background:#e8f1e9;border-radius:18px;padding:16px 20px;margin-bottom:22px}
+.plannedRecipes h2,.bookHeading{font-size:19px;margin:0 0 12px}
+.plannedRecipes>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #cddfd2}
+.plannedRecipes a{color:#204f43;text-decoration:none;font-weight:600;overflow-wrap:anywhere;flex:1 1 210px}
+.plannedRecipes a:hover{text-decoration:underline}
+.plannedRecipes button,#saveToBook{min-height:44px;font-size:14px;color:#1f5946}
+#saveToBook:disabled{background:#e3f0e5;box-shadow:none}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -846,7 +853,7 @@ nav #clock{margin-bottom:0}
 <h3 id="mealAction"></h3><label>Wat eten we?<input id="food" maxlength="100" required placeholder="Bijvoorbeeld pasta pesto"></label>
 <label>AH-receptlink (optioneel)<input id="recipeField" type="url" placeholder="https://www.ah.nl/allerhande/recept/…"></label>
 <small>Opent de app alleen het beginscherm? Plak dan de volledige Allerhande-link van het recept. Die wordt ook gebruikt bij dezelfde plannerlink.</small>
-<p><small>Opgeslagen in deze browser en bij ingeschakelde synchronisatie ook in Google Drive.</small></p><p id="warning" role="alert"></p>
+<p><small>Opgeslagen in deze browser en bij ingeschakelde synchronisatie ook in Google Drive.</small></p><button id="saveToBook" class="border" type="button" hidden onclick="saveMealBookmark()">+ Bewaar in receptenboek</button><p id="warning" role="alert"></p>
 <div class="row"><button id="clearMeal" type="button" onclick="saveMeal(null)">Wissen</button><button type="button" onclick="menuDialog.close()">Annuleren</button><button class="add">Opslaan</button></div></form></dialog>
 <dialog id="ahDialog"><h2>AH-maaltijdplanner</h2><details><summary>Directe receptlinks</summary><p id="recipeStatus" role="status"></p><button type="button" class="border" onclick="loadRecipeIndex()">Lijst vernieuwen</button><p><a href="https://www.ah.nl/sitemaps/entities/allerhande/recipes.xml" target="_blank" rel="noreferrer">AH-receptenlijst</a></p><label>Receptenlijst laden (.xml)<input type="file" accept=".xml" onchange="if(this.files[0])loadRecipeIndex(this.files[0])"></label></details><label for="pasteAH">Plak de gedeelde tekst uit de AH-app.</label>
 <textarea id="pasteAH" rows="5" oninput="previewAH()" placeholder="Plak hier de planning uit de AH-app"></textarea>
@@ -2033,6 +2040,7 @@ function editMeal(n){
  recipeField.value=recipeDestination(x?.url,x?.name)
  warning.textContent=''
  clearMeal.hidden=!x
+ updateMealBookmark()
  menuDialog.showModal()
 }
 function saveMeal(value){
@@ -2044,6 +2052,8 @@ function saveMeal(value){
 scheduleCloud(); menuDialog.close()
  redraw()
 }
+food.addEventListener('input',updateMealBookmark)
+recipeField.addEventListener('input',updateMealBookmark)
 menuForm.onsubmit=e=>{
  e.preventDefault()
  if(!food.value.trim()){warning.textContent='Vul een gerecht in.';return}
@@ -2744,13 +2754,81 @@ function openExtra(tab){
   board.innerHTML='<div class="childHeading"><strong>Vandaag · '+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</strong><button class="border" onclick="showDay(0)">Open agenda →</button></div><div class="extraGrid">'+(panels||'<section><p>Vink bij een profiel in de instellingen ‘Kind’ aan om hier de planning te zien.</p><button class="primary" onclick="editNames()">Profielen bekijken</button></section>')+'</div>'
  }else renderBook()
 }
+function ahBookmark(name,raw){
+ if(typeof name!=='string'||!name.trim()||!ahURL(raw))return null
+ const url=recipeDestination(raw,name.trim())
+ return ahURL(url)?{name:name.trim(),url}:null
+}
+function recipeIdentity(entry){
+ const url=ahURL(entry.url)
+ if(!url)return entry.url
+ const path=new URL(recipeDestination(url,entry.name)).pathname
+ const id=path.match(/^\/allerhande\/recept\/(R-R\d+)(?:\/|$)/i)
+ return id?'allerhande:'+id[1].toUpperCase():'ah:'+path.replace(/\/$/,'')
+}
+function plannedBookmarks(entries){
+ const known=new Set(entries.map(recipeIdentity)),choices=[]
+ const threshold=storageKey(firstMealDay())
+ const keys=[]
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i)
+  if(/^thuis\.menu\.v1\.\d{4}-\d\d-\d\d$/.test(k)&&k>=threshold)keys.push(k)
+ }
+ for(const k of keys.sort()){
+  let meal
+  try{meal=JSON.parse(localStorage.getItem(k))}catch{continue}
+  const entry=ahBookmark(meal?.name,meal?.url)
+  if(!entry)continue
+  const id=recipeIdentity(entry)
+  if(known.has(id))continue
+  known.add(id)
+  choices.push({...entry,key:k})
+ }
+ return choices
+}
+function addAHBookmark(entry){
+ const entries=readBook()
+ const id=recipeIdentity(entry)
+ if(entries.some(r=>recipeIdentity(r)===id))return false
+ writeBook([{name:entry.name,url:entry.url},...entries])
+ return true
+}
+function savePlannedRecipe(k){
+ try{
+  const entry=plannedBookmarks(readBook()).find(x=>x.key===k)
+  if(entry&&addAHBookmark(entry))notice('Toegevoegd aan je receptenboek')
+  renderBook()
+ }catch{notice('Recept opslaan is niet gelukt.')}
+}
+function plannedRecipeList(entries){
+ const choices=plannedBookmarks(entries)
+ if(!choices.length)return ''
+ return '<div class="plannedRecipes"><h2>Uit je AH-weekmenu</h2>'+choices.map(({name,key,url})=>
+  '<div><a target="_blank" rel="noopener noreferrer" href="'+esc(url).replaceAll('"','&quot;')+'">'+esc(name)+' ↗</a><button type="button" class="border" data-meal="'+key+'" onclick="savePlannedRecipe(this.dataset.meal)">+ Bewaar in receptenboek</button></div>'
+ ).join('')+'</div>'
+}
+function updateMealBookmark(){
+ const entry=ahBookmark(food.value,recipeField.value)
+ saveToBook.hidden=!entry
+ if(!entry)return
+ let saved=false
+ try{saved=readBook().some(r=>recipeIdentity(r)===recipeIdentity(entry))}catch{}
+ saveToBook.disabled=saved
+ saveToBook.textContent=saved?'✓ In receptenboek':'+ Bewaar in receptenboek'
+}
+function saveMealBookmark(){
+ const entry=ahBookmark(food.value,recipeField.value)
+ if(!entry)return
+ try{addAHBookmark(entry);updateMealBookmark();warning.textContent=''}
+ catch{warning.textContent='Recept opslaan is niet gelukt.'}
+}
 function renderBook(){
  try{
   const entries=readBook()
-  board.innerHTML='<div class="extraGrid">'+(entries.map(({name,url},i)=>{
+  board.innerHTML=plannedRecipeList(entries)+'<h2 class="bookHeading">Receptenboek</h2><div class="extraGrid">'+(entries.map(({name,url},i)=>{
    const link=new URL(url)
    return '<section><a target="_blank" rel="noopener noreferrer" href="'+esc(link.href).replaceAll('"','&quot;')+'"><small>'+esc(link.hostname)+'</small><strong>'+esc(name)+' ↗</strong></a><button class="border" onclick="editBookmark('+i+')">Wijzigen</button></section>'
-  }).join('')||'<section><h2>Je receptenboek</h2><p>Bewaar hier links naar je favoriete recepten.</p><button class="border" onclick="editBookmark()">Eerste recept toevoegen</button></section>')+'</div>'
+  }).join('')||'<section><p>Bewaar hier links naar je favoriete recepten.</p><button class="border" onclick="editBookmark()">Eerste recept toevoegen</button></section>')+'</div>'
  }catch{board.textContent='Je recepten konden niet worden geladen.'}
 }
 let bookmarkIndex=-1
@@ -2775,7 +2853,7 @@ function saveBookmark(remove=false){
   if(remove){
    if(bookmarkIndex<0||!confirm('Dit recept verwijderen?'))return
    entries.splice(bookmarkIndex,1)
-  }else if(entries.some((r,i)=>i!==bookmarkIndex&&r.url===url)){
+  }else if(entries.some((r,i)=>i!==bookmarkIndex&&recipeIdentity(r)===recipeIdentity({name,url}))){
    bookmarkError.textContent='Deze link is al opgeslagen.';return
   }else if(bookmarkIndex<0)entries.unshift({name,url})
   else entries[bookmarkIndex]={name,url}
