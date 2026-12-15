@@ -2871,23 +2871,34 @@ async function importRecipe(button){
   const entry=readBook()[Number(button.dataset.index)]
   const url=publicRecipe(entry)
   if(!url)throw Error()
-  const params=new URLSearchParams({url,'data.blocks.selectorAll':'script[type="application/ld+json"]','data.blocks.attr':'text'})
+  let recipe=null,image=''
+  try{
+   const page=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
+   if(page.ok){
+    const html=await page.text()
+    recipe=parseRecipeData([...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([^]*?)<\/script>/gi)].map(m=>m[1]))
+   }
+  }catch{}
+  if(!recipe){
+  const params=new URLSearchParams({url,'data.blocks.selectorAll':'script[type="application/ld+json"]','data.blocks.attr':'html'})
   const response=await fetch('https://api.microlink.io/?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})
-  if(!response.ok)throw Error()
+  if(!response.ok)throw Error('HTTP '+response.status)
   const result=await response.json()
-  const recipe=parseRecipeData(result.data?.blocks)
-  if(!recipe)throw Error()
+  recipe=parseRecipeData(result.data?.blocks)
+  image=photoLink(result.data?.image?.url)
+  if(!recipe)throw Error('Geen receptgegevens')
+  }
   const {photo,...details}=recipe
   const entries=readBook()
   const saved=entries.find(x=>x.url===entry.url)
   if(!saved||saved.details||!button.isConnected)return
   saved.details=details
-  saved.photo=saved.photo||photo||photoLink(result.data?.image?.url)
+  saved.photo=saved.photo||photo||image
   writeBook(entries)
   renderBook()
   notice('Recept opgeslagen')
- }catch{
-  status.textContent='Importeren lukt niet. Controleer de directe Allerhande-link of probeer het later opnieuw.'
+ }catch(err){
+  status.textContent='Importeren lukt niet. '+(/^HTTP \d+$/.test(err.message)?'Fout '+err.message+'.':err.message==='Geen receptgegevens'?'Geen ingrediënten en stappen gevonden.':'Probeer het later opnieuw.')
  }finally{button.disabled=false;button.textContent=original}
 }
 function recipeTools(entry,i){
@@ -2920,7 +2931,7 @@ function saveMealBookmark(){
 function renderBook(){
  try{
   const entries=readBook()
-  board.innerHTML=plannedRecipeList(entries)+'<h2 class="bookHeading">Receptenboek</h2>'+(entries.some(x=>publicRecipe(x)&&!x.details)?'<p class="importHint">Met ‘Recept ophalen’ stuur je de openbare AH-link naar Microlink om de foto, ingrediënten en bereiding te bewaren.</p>':'')+'<div class="extraGrid cookGrid">'+(entries.map(({name,url},i)=>{
+  board.innerHTML=plannedRecipeList(entries)+'<h2 class="bookHeading">Receptenboek</h2>'+(entries.some(x=>publicRecipe(x)&&!x.details)?'<p class="importHint">‘Recept ophalen’ gebruikt de openbare AH-link. Als rechtstreeks ophalen mislukt, ontvangt Microlink die link.</p>':'')+'<div class="extraGrid cookGrid">'+(entries.map(({name,url},i)=>{
    const link=new URL(url)
    return '<section><a target="_blank" rel="noopener noreferrer" href="'+esc(link.href).replaceAll('"','&quot;')+'">'+recipePicture(entries[i])+'<strong>'+esc(name)+'</strong><span class="sourceLink">'+(ahURL(url)?'Bekijk op AH':'Bekijk op '+esc(link.hostname))+' ↗</span></a>'+recipeTools(entries[i],i)+'</section>'
   }).join('')||'<section><p>Bewaar hier links naar je favoriete recepten.</p><button class="border" onclick="editBookmark()">Eerste recept toevoegen</button></section>')+'</div>'
