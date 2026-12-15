@@ -768,11 +768,9 @@ nav #clock{margin-bottom:0}
 #driveEditor .driveDays{display:flex;flex-direction:column;gap:4px}
 #driveEditor{width:min(560px,96vw)}
 .driveCrash{background:#fff0df;color:#843510;font-size:15px;font-weight:650;padding:9px;border-radius:10px;margin:9px 0}
-@media(min-width:900px){.driveTabs:has(>.driveItem:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 #driveEditor .driveGrid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:7px;font-size:14px}
 #driveEditor .driveGrid select{min-width:0;width:100%;padding:8px 3px}
 #driveEditor select{font:inherit;padding:6px 12px;border:1px solid #ccd8ce;border-radius:9px;color:inherit;background:white}
-#drives .driveTabs button:only-child{grid-column:1/-1}
 #driveEditor legend{font-weight:700;margin-bottom:6px}
 #driveEditor label{min-width:0;font-size:14px}
 #driveEditor #driveWindows .driveGrid{grid-template-columns:1fr 1fr 1fr auto;margin:6px 0}
@@ -780,19 +778,24 @@ nav #clock{margin-bottom:0}
 #driveWindows button{padding:5px;font-size:13px}
 #driveEditor input{width:100%;margin-top:5px}
 #driveEditor p,#drives small{font-size:13px;line-height:1.45;color:#49645b}
-#drives{margin-top:16px;background:white;border-radius:20px;border:1px solid #dfe7df;padding:14px clamp(14px,2vw,26px)}
-.driveTabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-#drives .driveItem{background:#f3f6f4;border-radius:14px;padding:14px;min-width:0;color:#224c40;overflow-wrap:anywhere}
-.driveItem:only-child{grid-column:1/-1}
-.driveItem strong,.driveItem span,.driveItem small{display:block;margin:4px 0}
-.driveItem strong{font-size:24px}
-#drives .driveItem button{font-size:14px;color:#235e4b;padding:8px;background:transparent}
-#drives .driveItem .driveReload{float:right;margin:-6px 0 0 4px;font-weight:650}
-#drives .driveItem small{clear:both}
-#drives .driveItem a{font-size:13px;display:inline-block;padding:8px}
-@media(max-width:550px){#drives .driveTabs{grid-template-columns:1fr}}
-#drives footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;position:static}
-#drives a{color:#235e4b;font-weight:600;margin-left:auto}
+#drives{margin-top:14px;background:white;border-radius:18px;border:1px solid #dfe7df;padding:8px clamp(14px,2vw,24px)}
+#drives .briefHead{margin:0}
+#drives small{margin-right:auto}
+.driveItem{display:grid;grid-template-columns:minmax(0,1fr) 80px 155px 42px;gap:0 12px;align-items:center;border-top:1px solid #e6ede8;min-height:46px;color:#224c40;font-variant-numeric:tabular-nums}
+.driveItem a{color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere;padding:7px 0}
+.driveItem a:hover{text-decoration:underline}
+.driveItem strong{text-align:right;font-size:18px}
+.driveItem b{font-size:14px;text-align:right}
+.driveItem span{grid-column:2/4;font-size:13px}
+#drives .driveReload{grid-column:4;grid-row:1;width:42px;height:42px;padding:0;background:transparent;color:#235e4b;font-size:24px}
+.driveItem .driveCrash{grid-column:1/-1;margin:0 0 6px;padding:5px 10px;font-size:14px}
+@media(max-width:680px){
+ .driveItem{grid-template-columns:minmax(0,1fr) auto 42px;gap:0 6px;padding:5px 0}
+ .driveItem a{grid-row:1/3;font-size:14px}
+ .driveItem b{grid-column:2;font-size:12px}
+ .driveItem span{grid-column:2;max-width:110px}
+ #drives .driveReload{grid-column:3;grid-row:1/3}
+}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -3333,9 +3336,9 @@ function mountDrives(){
  if(!drivePanel){
   drivePanel=document.createElement('section')
   drivePanel.id='drives'
-  drivePanel.innerHTML='<div class="briefHead"><h2>Onderweg</h2><button onclick="editDrives()">'+(driveConfig?'Aanpassen':'Routes instellen')+'</button></div>'
+  drivePanel.innerHTML='<div class="briefHead"><h2>Onderweg</h2><small role="status"></small><button onclick="editDrives()">'+(driveConfig?'Aanpassen':'Routes instellen')+'</button></div>'
   if(driveConfig){
-   drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div><footer><small role="status"></small></footer>')
+   drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div>')
    renderDrives()
   }
  }
@@ -3349,10 +3352,10 @@ function renderDrives(){
   const status=delay==null?'Vertraging onbekend':delay>0?'+'+delay+' min vertraging':'Geen vertraging'
   const error=result?.reason?.message
   const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
-  const refresh=driveConfig.tomKey?'<button class="driveReload" aria-label="'+pair[2]+' verversen" onclick="refreshDrives('+i+')" '+(drivePending.has(i)?'disabled>Bezig…':'>↻ Ververs')+'</button>':''
-  return '<div class="driveItem">'+refresh+'<b>'+pair[2]+'</b><small>'+esc(pair[0])+' → '+esc(pair[1])+'</small>'+crashHTML(r)+detail+'<a href="'+esc(driveURL(pair))+'" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>'
+  const refresh=driveConfig.tomKey?'<button class="driveReload" aria-label="'+pair[2]+' verversen" onclick="refreshDrives('+i+')" '+(drivePending.has(i)?'disabled>…':'>↻')+'</button>':''
+  return '<div class="driveItem"><a title="Open in Google Maps" href="'+esc(driveURL(pair))+'" target="_blank" rel="noopener noreferrer">'+esc(pair[0])+' → '+esc(pair[1])+' ↗</a>'+detail+refresh+crashHTML(r)+'</div>'
  }).join('')
- drivePanel.querySelector('footer small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending.size?'Verkeer ophalen…':'© TomTom'
+ drivePanel.querySelector('.briefHead small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending.size?'Verkeer ophalen…':'© TomTom'
 }
 function driveVisible(i){
  if(!isHome||dashboard.hidden||document.hidden||!drivePanel?.isConnected||drivePanelPeriod!==drivePeriod()||document.querySelector('dialog[open]'))return false
