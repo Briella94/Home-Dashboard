@@ -15,13 +15,11 @@ jobs:
     steps:
       - name: Read last check from isolated branch
         run: |
-          git init --object-format=sha1 -q -b weather-data
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          if git ls-remote --exit-code origin refs/heads/weather-data; then
-            git fetch --depth=1 origin weather-data
-            git reset --mixed FETCH_HEAD
-            git show HEAD:warnings.json > previous.json
+          if git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/weather-data; then
+            gh api "repos/$GITHUB_REPOSITORY/contents/warnings.json?ref=weather-data" --jq .content | base64 -d > previous.json
           fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Check Dutch MeteoAlarm feed after 05:30 UTC and during warnings
         run: |
           python3 <<'PY'
@@ -77,9 +75,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test -f warnings.json || exit 0
-          gh auth setup-git
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add warnings.json
-          git commit -qm 'Update public KNMI warnings'
-          git push origin HEAD:refs/heads/weather-data
+          repo="repos/$GITHUB_REPOSITORY"
+          msg='Update public KNMI warnings'
+          if test -f previous.json; then
+            sha=$(gh api "$repo/contents/warnings.json?ref=weather-data" --jq .sha)
+            jq -n --rawfile data warnings.json --arg sha "$sha" --arg msg "$msg" '{branch:"weather-data",sha:$sha,message:$msg,content:($data|@base64)}' | gh api -X PUT "$repo/contents/warnings.json" --input - --silent
+          else
+            tree=$(jq -n --rawfile data warnings.json '{tree:[{path:"warnings.json",mode:"100644",type:"blob",content:$data}]}' | gh api "$repo/git/trees" --input - --jq .sha)
+            sha=$(gh api "$repo/git/commits" -f message="$msg" -f tree="$tree" --jq .sha)
+            gh api "$repo/git/refs" -f ref=refs/heads/weather-data -f sha="$sha" --silent
+          fi
