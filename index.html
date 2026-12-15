@@ -2403,8 +2403,10 @@ function updateCareFields(){
   }
  }
 }
-function editCare(n){
+function editCare(n,activate=false){
  if(n!==0&&!hasCare(key(n))){notice('Geen oppasafspraak op deze datum.');return}
+ careForm.dataset.activate=activate?'yes':'no'
+ careForm.querySelector('button[type="submit"]').textContent=activate?'Opslaan en tonen':'Opslaan'
  careDay=key(n)
  careHeading.textContent=fmt(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
  const p=careSettings(careDay)
@@ -2448,13 +2450,21 @@ careForm.onsubmit=e=>{
   localStorage.setItem(careKey(careDay),JSON.stringify(p))
  }
  catch{careError.textContent='Opslaan lukt niet. Controleer de lokale opslag.';return}
-scheduleCloud(); careEdit.close()
+ const activate=careForm.dataset.activate==='yes'&&careDay===key(0)&&isHome
+ if(activate)careModeDay=careDay
+ scheduleCloud();careEdit.close()
  if(isHome)home()
+ if(activate)document.getElementById('careToggle')?.focus({preventScroll:true})
  notice('Oppasplanning voor deze dag opgeslagen')
 }
 function careOn(){return careModeDay===key(0)}
 function toggleCare(enabled){
- careModeDay=enabled?key(0):''
+ if(enabled){
+  document.getElementById('careToggle').checked=false
+  editCare(0,true)
+  return
+ }
+ careModeDay=''
  home()
  document.getElementById('careToggle')?.focus({preventScroll:true})
 }
