@@ -52,7 +52,7 @@ window.dashboardAlerts=(()=>{
  let cached,minute
  async function request(url){
   const res=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
-  if(!res.ok)throw Error()
+  if(!res.ok)throw Error('HTTP '+res.status)
   return res
  }
  // Public anonymous key for unregistered clients, valid until 2027-08-01.
@@ -61,7 +61,7 @@ window.dashboardAlerts=(()=>{
  const files='https://api.dataplatform.knmi.nl/open-data/v1/datasets/KNMI-public-weather-warnings/versions/1.0/files'
  async function knmi(path){
   const res=await fetch(files+path,{headers:{Authorization:openKey},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
-  if(!res.ok)throw Error()
+  if(!res.ok)throw Error('HTTP '+res.status)
   return res.json()
  }
  function contains(area,p){
@@ -95,18 +95,34 @@ window.dashboardAlerts=(()=>{
   }
   return rows
  }
+ function failure(e){
+  if(/^HTTP \d{3}$/.test(e?.message))return e.message
+  if(e?.name==='TimeoutError')return 'time-out'
+  if(e?.name==='TypeError'&&/fetch|network|load failed/i.test(e.message))return 'verbinding mislukt'
+  return 'gegevens niet leesbaar'
+ }
  async function directAlerts(p){
+  let step='bestandslijst'
+  try{
   const list=await knmi('?maxKeys=50&orderBy=created&sorting=desc')
   const file=list.files.map(x=>x.filename).filter(f=>/^public_warnings_.*\.json$/i.test(f)).sort().pop()
   if(!file)throw Error()
+  step='downloadlink'
   const {temporaryDownloadUrl}=await knmi('/'+encodeURIComponent(file)+'/url')
   if(!temporaryDownloadUrl?.startsWith('https://'))throw Error()
-  return knmiRows(await (await request(temporaryDownloadUrl)).json(),p)
+  step='download'
+  const snapshot=await (await request(temporaryDownloadUrl)).json()
+  step='waarschuwingsgegevens'
+  return knmiRows(snapshot,p)
+  }catch(e){throw Error('KNMI '+step+' · '+failure(e))}
  }
  async function loadAlerts(p){
-  try{return await directAlerts(p)}catch{ /* Fall back to the existing CAP feed. */ }
+  let reason
+  try{return await directAlerts(p)}catch(e){reason=e.message}
+  try{
   const url='https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands'
   return parse(await (await request(url)).text())
+  }catch(e){throw Error(reason+' · MeteoAlarm: '+failure(e))}
  }
  async function update(){
   const box=document.getElementById('weatherAlerts')
@@ -122,12 +138,21 @@ window.dashboardAlerts=(()=>{
    const hourly=night?request('https://api.open-meteo.com/v1/forecast?'+params).then(r=>r.json()).then(x=>x.hourly):null
    cached={id,until:now+900000,data:Promise.allSettled([loadAlerts(p),hourly])}
   }
-  const [cap,hours]=await cached.data
+  const job=cached
+  const [cap,hours]=await job.data
+  if(job!==cached)return
+  if(cap.status==='rejected')job.until=Math.min(job.until,now+120000)
   if(!box.isConnected||box.dataset.loaded!==id)return
-  const warning=cap.status==='fulfilled'?warnings(cap.value,p,now):'<a class="alertError" href="'+link+'" target="_blank" rel="noopener noreferrer">Waarschuwingen niet geladen · Bekijk KNMI ↗</a>'
+  const warning=cap.status==='fulfilled'?warnings(cap.value,p,now):'<div class="alertError" role="status">Waarschuwingen niet beschikbaar<br>'+esc(cap.reason.message)+'<br><button type="button" class="border">Opnieuw proberen</button> <a href="'+link+'" target="_blank" rel="noopener noreferrer">Bekijk KNMI ↗</a></div>'
   const snow=hours.value?.time&&hours.value?.temperature_2m?frost(hours.value,p,now):''
   box.innerHTML=warning+snow
+  const retry=box.querySelector('.alertError button')
+  if(retry)retry.onclick=()=>{
+   retry.disabled=true;retry.textContent='Opnieuw laden…'
+   cached=null;minute=null;update()
+  }
  }
+ window.addEventListener('online',()=>{cached=null;minute=null;update()})
  document.addEventListener('visibilitychange',update)
  return update
 })()
