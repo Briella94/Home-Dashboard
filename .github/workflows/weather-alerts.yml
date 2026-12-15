@@ -1,0 +1,85 @@
+name: KNMI warnings
+on:
+  schedule:
+    - cron: '45 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/weather-alerts.yml']
+permissions:
+  contents: write
+concurrency: knmi-weather-data
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read last check from isolated branch
+        run: |
+          git init -q -b weather-data
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code origin refs/heads/weather-data; then
+            git fetch --depth=1 origin weather-data
+            git reset --mixed FETCH_HEAD
+            git show HEAD:warnings.json > previous.json
+          fi
+      - name: Check Dutch MeteoAlarm feed after 05:30 UTC and during warnings
+        run: |
+          python3 <<'PY'
+          import json, pathlib, datetime as dt, urllib.request, xml.etree.ElementTree as ET
+          
+          now = dt.datetime.now(dt.timezone.utc)
+          def stamp(value):
+              return dt.datetime.fromisoformat(value.replace('Z','+00:00'))
+          
+          previous = pathlib.Path('previous.json')
+          if previous.exists():
+              old = json.loads(previous.read_text())
+              last = stamp(old['checkedAt'])
+              morning = now.replace(hour=5,minute=30,second=0,microsecond=0)
+              if morning > now:
+                  morning -= dt.timedelta(days=1)
+              active = any(row['end'] > now.timestamp()*1000 for row in old['rows'])
+              if last >= morning and (not active or (now-last).total_seconds() < 2700):
+                  print('No update due')
+                  exit(0)
+          
+          url = 'https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands'
+          req = urllib.request.Request(url,headers={'User-Agent':'Home-Dashboard/1.0 (Dutch weather alerts)'})
+          with urllib.request.urlopen(req,timeout=30) as res:
+              root = ET.fromstring(res.read(8000000))
+          if root.tag != '{http://www.w3.org/2005/Atom}feed':
+              raise ValueError('Unexpected response')
+          entries = root.findall('{*}entry')
+          rows = []
+          def field(entry,key):
+              return (entry.findtext('{*}'+key) or '').strip()
+          nl = {field(e,'identifier') for e in entries if field(e,'language').lower().startswith('nl')}
+          for e in entries:
+              def get(key): return field(e,key)
+              if get('identifier') and get('identifier') in nl and not get('language').lower().startswith('nl'):
+                  continue
+              if not get('status') or not get('severity'):
+                  raise ValueError('Incomplete CAP fields')
+              if get('status') != 'Actual' or (get('message_type') or get('msgType') or 'Alert') not in ('Alert','Update'):
+                  continue
+              level = {'Moderate':'geel','Severe':'oranje','Extreme':'rood'}.get(get('severity'))
+              if not level: continue
+              end = stamp(get('expires'))
+              if end <= now: continue
+              start = stamp(get('onset') or get('effective') or get('sent'))
+              rows.append(dict(level=level,area=get('areaDesc'),event=get('event'),start=int(start.timestamp()*1000),end=int(end.timestamp()*1000)))
+          print('NL feed entries:',len(entries),'active or upcoming:',len(rows))
+          data = dict(checkedAt=now.isoformat(),source=url,rows=rows)
+          pathlib.Path('warnings.json').write_text(json.dumps(data,ensure_ascii=False)+'\n')
+          PY
+      - name: Publish only public weather data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f warnings.json || exit 0
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add warnings.json
+          git commit -qm 'Update public KNMI warnings'
+          git push origin HEAD:refs/heads/weather-data
