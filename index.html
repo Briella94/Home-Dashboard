@@ -3155,7 +3155,7 @@ function updateToday(now){
  if(profiles.lastSummary!==html){profiles.innerHTML=html;profiles.lastSummary=html}
 }
 const driveStorage='dashboard.drives.v1'
-let driveConfig=null,drivePanel=null,drivePanelPeriod='',driveResults=[],driveStamp=0,drivePending=false,driveVersion=0
+let driveConfig=null,drivePanel=null,drivePanelPeriod='',driveResults=[],drivePending=false,driveVersion=0
 try{driveConfig=JSON.parse(localStorage.getItem(driveStorage))}catch{}
 function migrateDrives(c){
  if(!c||c.schedule)return c
@@ -3185,7 +3185,7 @@ driveForm.onsubmit=e=>{
  if(driveFields.slice(0,4).some(k=>!data[k]))return notice('Vul alle vier de adressen in.')
  try{localStorage.setItem(driveStorage,JSON.stringify(data))}catch{return notice('Opslaan lukt niet.')}
  driveEditor.close()
- driveConfig=data;driveVersion++;driveStamp=0;drivePending=false;driveResults=[];drivePanel=null;drivePoints.clear()
+ driveConfig=data;driveVersion++;drivePending=false;driveResults=[];drivePanel=null;drivePoints.clear()
  if(isHome&&namesDialog.hidden)home()
 }
 function drivePeriod(d=new Date()){return d.toDateString()+(d.getHours()<12?'am':'pm')}
@@ -3249,8 +3249,9 @@ async function locateCrashes(results,token){
 function crashHTML(r){
  return [...new Set((r?.crashes||[]).map(c=>c.label||'Ongeval op je route'))].map(label=>'<div class="driveCrash">⚠ '+esc(label)+'</div>').join('')
 }
-async function liveDrive([a,b],token){
+async function liveDrive([a,b],token,visible){
  const points=await Promise.all([a,b].map(address=>drivePoint(address,token)))
+ if(!visible())return null
  const data=await tomRequest('routing/1/calculateRoute/'+points.join(':')+'/json',{traffic:true,travelMode:'car',routeRepresentation:'polyline',sectionType:'traffic'},token)
  const r=data.routes?.[0]?.summary
  if(!Number.isFinite(r?.travelTimeInSeconds))throw Error('Geen reistijd beschikbaar.')
@@ -3266,7 +3267,7 @@ function saveDriveLog(rows){
 }
 function recordDrive(i){
  const r=driveResults[i]?.value
- if(drivePanelPeriod!==drivePeriod()||!r||Date.now()-driveStamp>=driveRefreshMs())return notice('Ververs eerst de reistijd.')
+ if(drivePanelPeriod!==drivePeriod()||!r||Date.now()-driveResults[i].stamp>=driveRefreshMs())return notice('Ververs eerst de reistijd.')
  saveDriveLog([{time:Date.now(),label:drivePairs(driveConfig)[i][2],expected:r.minutes},...driveLog()])
  if(!tripDialog.open)tripDialog.showModal()
 }
@@ -3284,7 +3285,7 @@ function mountDrives(){
  const slot=document.getElementById('driveSlot')
  if(!slot)return
  if(drivePanelPeriod!==drivePeriod()){
-  driveVersion++;driveStamp=0;drivePending=false;driveResults=[];drivePanel=null
+  driveVersion++;drivePending=false;driveResults=[];drivePanel=null
   drivePanelPeriod=drivePeriod()
   slot.replaceChildren()
  }
@@ -3307,22 +3308,42 @@ function renderDrives(){
   const delay=r?.delay
   const status=delay==null?'Vertraging onbekend':delay>0?'+'+delay+' min vertraging':'Geen vertraging'
   const error=result?.reason?.message
-  const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b><span>Aankomst '+driveTime(Number.isFinite(r.arrival)?r.arrival:driveStamp+r.minutes*60000)+'</span><button onclick="recordDrive('+i+')">Rit vastleggen</button>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
+  const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b><span>Aankomst '+driveTime(Number.isFinite(r.arrival)?r.arrival:result.stamp+r.minutes*60000)+' · vertrek '+driveTime(result.stamp)+'</span><button onclick="recordDrive('+i+')">Rit vastleggen</button>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
   return '<div class="driveItem"><b>'+pair[2]+'</b><small>'+esc(pair[0])+' → '+esc(pair[1])+'</small>'+crashHTML(r)+detail+'<a href="'+esc(driveURL(pair))+'" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>'
  }).join('')
- drivePanel.querySelector('footer small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending?'Verkeer ophalen…':'© TomTom · Vertrek '+driveTime(driveStamp)
+ drivePanel.querySelector('footer small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending?'Verkeer ophalen…':'© TomTom'
+}
+function driveVisible(i){
+ if(!isHome||dashboard.hidden||document.hidden||!drivePanel?.isConnected||drivePanelPeriod!==drivePeriod()||document.querySelector('dialog[open]'))return false
+ const card=drivePanel.querySelectorAll('.driveItem')[i]
+ if(!card)return false
+ const rect=card.getBoundingClientRect()
+ let top=0,bottom=innerHeight,left=0,right=innerWidth
+ for(let el=card.parentElement;el;el=el.parentElement){
+  const css=getComputedStyle(el),box=el.getBoundingClientRect()
+  if(css.overflowY!=='visible'){top=Math.max(top,box.top);bottom=Math.min(bottom,box.bottom)}
+  if(css.overflowX!=='visible'){left=Math.max(left,box.left);right=Math.min(right,box.right)}
+ }
+ return Math.min(rect.bottom,bottom)>Math.max(rect.top,top)&&Math.min(rect.right,right)>Math.max(rect.left,left)
 }
 async function refreshDrives(force=false){
- if(!drivePanel?.isConnected||!driveConfig?.tomKey||document.hidden||drivePending||drivePanelPeriod!==drivePeriod()||Date.now()-driveStamp<(force?10000:driveRefreshMs()))return
- const version=driveVersion
- drivePending=true;driveStamp=Date.now();driveResults=[];renderDrives()
- const results=await Promise.allSettled(drivePairs(driveConfig).map(pair=>liveDrive(pair,driveConfig.tomKey)))
+ if(!driveConfig?.tomKey||drivePending||!drivePanel?.isConnected)return
+ const version=driveVersion,now=Date.now(),pairs=drivePairs(driveConfig)
+ const ids=pairs.map((_,i)=>i).filter(i=>driveVisible(i)&&now-(driveResults[i]?.stamp||0)>=(force?10000:driveRefreshMs()))
+ if(!ids.length)return
+ drivePending=true
+ drivePanel.querySelector('footer small').textContent='Verkeer ophalen…'
+ const batch=await Promise.allSettled(ids.map(i=>liveDrive(pairs[i],driveConfig.tomKey,()=>version===driveVersion&&driveVisible(i))))
  if(version!==driveVersion)return
  if(drivePanelPeriod!==drivePeriod())return mountDrives()
- drivePending=false;driveResults=results;renderDrives()
- if(results.some(x=>x.value?.crashes?.length)){
-  try{await locateCrashes(results,driveConfig.tomKey)}catch{return}
-  if(results===driveResults&&version===driveVersion&&drivePanelPeriod===drivePeriod())renderDrives()
+ batch.forEach((result,j)=>{
+  if(result.value!==null)driveResults[ids[j]]={...result,stamp:now}
+ })
+ drivePending=false;renderDrives()
+ const shown=ids.filter(driveVisible).map(i=>driveResults[i]).filter(Boolean)
+ if(shown.some(x=>x.value?.crashes?.length)){
+  try{await locateCrashes(shown,driveConfig.tomKey)}catch{return}
+  if(version===driveVersion&&drivePanelPeriod===drivePeriod())renderDrives()
  }
 }
 function checkDrives(){
@@ -3331,6 +3352,12 @@ function checkDrives(){
  if(!tripDialog.open&&!driveEditor.open)refreshDrives()
 }
 document.addEventListener('visibilitychange',checkDrives)
+let driveScrollTimer
+document.addEventListener('scroll',()=>{
+ if(!drivePanel?.isConnected)return
+ clearTimeout(driveScrollTimer)
+ driveScrollTimer=setTimeout(checkDrives,300)
+},true)
 function home(){
  setExtra('')
  isHome=true;syncCalendar();overview.className='on';agenda.className=''
