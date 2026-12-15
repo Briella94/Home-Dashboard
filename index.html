@@ -175,7 +175,8 @@ button.card{font-weight:inherit}
 .careActions{justify-content:flex-end;position:sticky;bottom:-22px;background:white;padding:10px 0}
 #careError{color:#943718}
 .briefHead{flex-wrap:wrap}
-.careViews{display:inline-flex;gap:3px;margin-right:auto;background:#edf2ef;padding:3px;border-radius:11px}
+#homeSchedule .briefHead>button{margin-left:auto}
+.careViews{display:inline-flex;gap:3px;flex:none;background:#edf2ef;padding:3px;border-radius:11px}
 .briefHead .careViews button{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:8px;color:#49635b;background:transparent}
 .briefHead .careViews button:hover{background:#dce7e1}
 .briefHead .careViews button[aria-pressed=true]{color:white;background:#17634d;box-shadow:0 1px 3px #153d3029}
@@ -2480,7 +2481,7 @@ function savedCare(){
 }
 function renderCareSchedule(now){
  const p=savedCare()
- const heading='<div class="briefHead"><h2>Vandaag</h2>'+careSwitch()+'<button onclick="editCare(0)">'+(p?'Aanpassen':'Instellen')+'</button></div>'
+ const heading='<div class="briefHead"><h2>Vandaag</h2><button onclick="editCare(0)">'+(p?'Aanpassen':'Instellen')+'</button>'+careSwitch()+'</div>'
  if(!p)return heading+'<p class="briefEmpty">Stel de oppasplanning voor vandaag in.</p>'
  const rows=[{title:'Werk',a:p.work[0],b:p.work[1]}]
  if(p.show.stand)rows.push({title:'Stand-up',a:p.stand[0],b:p.stand[1]})
@@ -3212,7 +3213,7 @@ function renderHomeSchedule(now){
  const noteLimit=inPreview()?3:2
  const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
  const more=rows.length-selected.length+Math.max(0,notes.length-noteLimit)
- return '<div class="briefHead"><h2>Vandaag</h2>'+careSwitch()+'<button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button></div>'+
+ return '<div class="briefHead"><h2>Vandaag</h2><button onclick="showDay(0)">'+(more?'Nog '+more+' · ':'')+'Agenda →</button>'+careSwitch()+'</div>'+
   (tags?'<div class="briefTags">'+tags+'</div>':'')+
   (lines||'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
