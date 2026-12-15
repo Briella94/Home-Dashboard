@@ -774,6 +774,9 @@ nav #clock{margin-bottom:0}
 .recipePhoto{display:block;object-fit:cover;border-radius:12px;background:#eef3ed}
 .plannedRecipes .recipePhoto{width:80px;height:64px;flex:none}
 .extraGrid a .recipePhoto{width:100%;aspect-ratio:16/10;margin-bottom:8px}
+.pasteRecipe{margin-top:14px;width:100%;font-size:14px}
+.pasteRecipe summary{cursor:pointer;color:#215b49;font-weight:600}
+.pasteRecipe textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #aec5bc}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -2880,13 +2883,49 @@ function recipeFromPage(html){
   return list?[...list.children].filter(el=>el.tagName==='LI'):[]
  }
  const ingredients=listAfter('ingrediënten').map(el=>{
+  const label=el.querySelector('[aria-label^="Selecteer "]')?.getAttribute('aria-label')
+  if(label)return label.slice(10).trim()
   el.querySelectorAll('[aria-hidden="true"]').forEach(node=>{if(text(el).length>text(node).length)node.remove()})
   return text(el).replace(/^(.{3,})\s*\1$/,'$1')
  }).filter(Boolean)
- const steps=listAfter('aan de slag').map(el=>text(el).replace(/^\d+[.)]?\s*(?=[A-Z])/,'')).filter(Boolean)
+ const steps=listAfter('aan de slag').map(el=>text(el.querySelector('p')||el).replace(/^\d+[.)]?\s*(?=[A-Z])/,'')).filter(Boolean)
  if(!ingredients.length||!steps.length)return null
  const body=text(doc)
- return {ingredients,steps,portions:body.match(/(?:Aantal personen:?\s*|basis van )(\d+)/i)?.[1]||'',time:body.match(/\d+\s*min\.?\s*bereiden/i)?.[0]||'',photo:photoLink(doc.querySelector('meta[property="og:image"]')?.content)}
+ return {ingredients,steps,portions:body.match(/(?:Aantal personen:?\s*|basis van )(\d+)/i)?.[1]||'',time:body.match(/\d+\s*min\.?\s*bereiden/i)?.[0]||'',photo:photoLink(doc.querySelector('meta[property="og:image"]')?.content||doc.querySelector('img[src*="static.ah.nl/static/recepten/"]')?.getAttribute('src'))}
+}
+function pasteRecipe(event,field){
+ event.preventDefault()
+ const html=event.clipboardData.getData('text/html')
+ const text=event.clipboardData.getData('text/plain')
+ const status=field.parentElement.querySelector('[role=status]')
+ try{
+  let recipe=recipeFromPage(html)
+  if(!recipe){
+   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+   const part=(title,end)=>{
+    const start=lines.findIndex(x=>title.test(x))
+    if(start<0)return []
+    const result=[]
+    for(const line of lines.slice(start+1)){
+     if(end.test(line))break
+     if(!/^\d+[.)]?$|^Aantal personen/i.test(line))result.push(line)
+    }
+    return result
+   }
+   const ingredients=part(/^Ingrediënten$/i,/^(Kies producten|Ontdek meer|Aan de slag|Dit heb je nodig)/i)
+   const steps=part(/^Aan de slag$/i,/^(Wat vond je|Voedingswaarden|Gerelateerde recepten|Ingrediënten|Lekker van Albert Heijn)/i)
+   if(ingredients.length&&steps.length)recipe={ingredients,steps,portions:text.match(/Aantal personen:?\s*(\d+)/i)?.[1]||'',time:''}
+  }
+  if(!recipe){status.textContent='Selecteer de hele receptpagina, inclusief Ingrediënten en Aan de slag.';return}
+  const entries=readBook(),entry=entries[Number(field.dataset.index)]
+  if(!entry||!field.isConnected)return
+  const {photo,...details}=recipe
+  entry.details=details
+  if(!entry.photo&&photo&&new URL(photo).hostname==='static.ah.nl')entry.photo=photo
+  writeBook(entries)
+  renderBook()
+  notice('Recept opgeslagen')
+ }catch{status.textContent='Het recept kon niet worden opgeslagen.'}
 }
 async function importRecipe(button){
  const original=button.textContent
@@ -2929,7 +2968,8 @@ async function importRecipe(button){
 function recipeTools(entry,i){
  const details=importedRecipe(entry)
  const action=details||(publicRecipe(entry)?'<button class="primary" data-index="'+i+'" onclick="importRecipe(this)">Recept ophalen</button>':'')
- return details+'<div class="bookActions">'+(details?'':action)+'<button class="border" onclick="editBookmark('+i+')">Wijzigen</button><small role="status"></small></div>'
+ const paste=action&&!details?'<details class="pasteRecipe"><summary>Recept plakken</summary><p>Open “Bekijk op AH”, selecteer de hele pagina en kopieer. Plak hieronder om het recept op te slaan.</p><textarea aria-label="AH-pagina plakken" data-index="'+i+'" placeholder="Plak hier de receptpagina" onpaste="pasteRecipe(event,this)"></textarea><small role="status"></small></details>':''
+ return details+'<div class="bookActions">'+(details?'':action)+'<button class="border" onclick="editBookmark('+i+')">Wijzigen</button><small role="status"></small></div>'+paste
 }
 function plannedRecipeList(entries){
  const choices=plannedBookmarks(entries)
