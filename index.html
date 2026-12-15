@@ -2863,6 +2863,31 @@ function importedRecipe(entry){
  const info=[r.portions&&(/^\d+$/.test(r.portions)?r.portions+' personen':r.portions),r.time].filter(Boolean).join(' · ')
  return '<details class="cooking"><summary>Bekijk recept</summary><p>'+esc(info)+'</p><h3>Ingrediënten</h3><ul>'+rows(r.ingredients)+'</ul><h3>Bereiding</h3><ol>'+rows(r.steps)+'</ol></details>'
 }
+function recipeFromPage(html){
+ if(typeof html!=='string'||!html)return null
+ const template=document.createElement('template')
+ template.innerHTML=html
+ const doc=template.content
+ const structured=parseRecipeData([...doc.querySelectorAll('script[type="application/ld+json"]')].map(el=>el.textContent))
+ if(structured)return structured
+ doc.querySelectorAll('script,style,svg,noscript').forEach(el=>el.remove())
+ const text=el=>el.textContent.replace(/\s+/g,' ').trim()
+ const headings=[...doc.querySelectorAll('h2,h3')]
+ function listAfter(label){
+  const h=headings.find(el=>text(el).toLowerCase()===label)
+  if(!h)return []
+  const list=[...doc.querySelectorAll('ol,ul')].find(el=>(h.compareDocumentPosition(el)&4)&&!headings.some(other=>(h.compareDocumentPosition(other)&4)&&(other.compareDocumentPosition(el)&4)))
+  return list?[...list.children].filter(el=>el.tagName==='LI'):[]
+ }
+ const ingredients=listAfter('ingrediënten').map(el=>{
+  el.querySelectorAll('[aria-hidden="true"]').forEach(node=>{if(text(el).length>text(node).length)node.remove()})
+  return text(el).replace(/^(.{3,})\s*\1$/,'$1')
+ }).filter(Boolean)
+ const steps=listAfter('aan de slag').map(el=>text(el).replace(/^\d+[.)]?\s*(?=[A-Z])/,'')).filter(Boolean)
+ if(!ingredients.length||!steps.length)return null
+ const body=text(doc)
+ return {ingredients,steps,portions:body.match(/(?:Aantal personen:?\s*|basis van )(\d+)/i)?.[1]||'',time:body.match(/\d+\s*min\.?\s*bereiden/i)?.[0]||'',photo:photoLink(doc.querySelector('meta[property="og:image"]')?.content)}
+}
 async function importRecipe(button){
  const original=button.textContent
  const status=button.parentElement.querySelector('[role=status]')
@@ -2876,27 +2901,27 @@ async function importRecipe(button){
    const page=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
    if(page.ok){
     const html=await page.text()
-    recipe=parseRecipeData([...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([^]*?)<\/script>/gi)].map(m=>m[1]))
+    recipe=recipeFromPage(html)
    }
   }catch{}
   if(!recipe){
-  const params=new URLSearchParams({url,'data.blocks.selectorAll':'script[type="application/ld+json"]','data.blocks.attr':'html'})
+  const params=new URLSearchParams({url,'data.blocks.selectorAll':'script[type="application/ld+json"]','data.blocks.attr':'text','data.page.selector':'main','data.page.attr':'html'})
   const response=await fetch('https://api.microlink.io/?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})
   if(!response.ok)throw Error('HTTP '+response.status)
   const result=await response.json()
-  recipe=parseRecipeData(result.data?.blocks)
+  recipe=parseRecipeData(result.data?.blocks)||recipeFromPage(result.data?.page)
   image=photoLink(result.data?.image?.url)
-  if(!recipe)throw Error('Geen receptgegevens')
+  if(!recipe&&!image)throw Error('Geen receptgegevens')
   }
-  const {photo,...details}=recipe
+  const {photo,...details}=recipe||{}
   const entries=readBook()
   const saved=entries.find(x=>x.url===entry.url)
   if(!saved||saved.details||!button.isConnected)return
-  saved.details=details
+  if(recipe)saved.details=details
   saved.photo=saved.photo||photo||image
   writeBook(entries)
   renderBook()
-  notice('Recept opgeslagen')
+  notice(recipe?'Recept opgeslagen':'Alleen de foto gevonden. De stappen staan op AH.')
  }catch(err){
   status.textContent='Importeren lukt niet. '+(/^HTTP \d+$/.test(err.message)?'Fout '+err.message+'.':err.message==='Geen receptgegevens'?'Geen ingrediënten en stappen gevonden.':'Probeer het later opnieuw.')
  }finally{button.disabled=false;button.textContent=original}
