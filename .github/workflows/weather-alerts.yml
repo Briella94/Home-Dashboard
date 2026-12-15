@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Read last check from isolated branch
         run: |
-          git init -q -b weather-data
+          git init --object-format=sha1 -q -b weather-data
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           if git ls-remote --exit-code origin refs/heads/weather-data; then
             git fetch --depth=1 origin weather-data
