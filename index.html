@@ -786,13 +786,10 @@ nav #clock{margin-bottom:0}
 .driveItem:only-child{grid-column:1/-1}
 .driveItem strong,.driveItem span,.driveItem small{display:block;margin:4px 0}
 .driveItem strong{font-size:24px}
-#drives .driveItem button,#drives footer button{font-size:14px;color:#235e4b;padding:8px;background:transparent}
+#drives .driveItem button{font-size:14px;color:#235e4b;padding:8px;background:transparent}
 #drives .driveItem .driveReload{float:right;margin:-6px 0 0 4px;font-weight:650}
 #drives .driveItem small{clear:both}
 #drives .driveItem a{font-size:13px;display:inline-block;padding:8px}
-#tripRows form{padding:10px 0;border-top:1px solid #dfe7df}
-#tripRows input{width:95px}
-#tripRows .row{flex-wrap:wrap}
 @media(max-width:550px){#drives .driveTabs{grid-template-columns:1fr}}
 #drives footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;position:static}
 #drives a{color:#235e4b;font-weight:600;margin-left:auto}
@@ -853,7 +850,6 @@ nav #clock{margin-bottom:0}
 <dt>#oppas</dt><dd>Laat je de oppasplanning vooraf instellen in de agenda. Zet Oppas aan op het dashboard om de planning van vandaag te zien.</dd>
 <dt>#verberg</dt><dd>Verbergt de afspraak overal, ook in combinatie met andere tags.</dd>
 </dl></details></main>
-<dialog id="tripDialog"><h2>Mijn ritten · laatste 7 dagen</h2><div id="tripRows"></div><button class="border" onclick="tripDialog.close()">Sluiten</button></dialog>
 <dialog id="driveEditor" aria-labelledby="driveTitle">
 <form id="driveForm">
 <h2 id="driveTitle">Autoroutes</h2>
@@ -867,7 +863,7 @@ nav #clock{margin-bottom:0}
 <div id="driveWindows"></div><p id="driveUsage" role="status"></p></details>
 <label>TomTom API-sleutel<input name="tomKey" type="password" autocomplete="off" placeholder="Voor actuele reistijden"></label>
 <p>Gebruik een gratis TomTom-sleutel voor Geocoding API en Routing API. Beperk de sleutel tot dit domein. Controleer je maandlimiet als je meerdere apparaten gebruikt.</p>
-<p>Adressen, routekeuzes, tijdvakken en je TomTom-sleutel staan in deze browser en bij synchronisatie ook in Google Drive. Mijn ritten blijft lokaal. Met sleutel krijgt TomTom de adressen voor locatiebepaling en de coördinaten zolang het dashboard zichtbaar is. Bij ongevallen vragen we het wegvak op via Traffic Incidents API Details (één extra aanvraag per verversing met ongevallen).</p>
+<p>Adressen, routekeuzes, tijdvakken en je TomTom-sleutel staan in deze browser en bij synchronisatie ook in Google Drive. Met sleutel krijgt TomTom de adressen voor locatiebepaling en de coördinaten zolang het dashboard zichtbaar is. Bij ongevallen vragen we het wegvak op via Traffic Incidents API Details (één extra aanvraag per verversing met ongevallen).</p>
 <div class="row"><button type="button" onclick="driveEditor.close()">Annuleren</button><button class="add">Opslaan</button></div>
 </form></dialog>
 <dialog id="careEdit" aria-labelledby="careHeading">
@@ -3326,29 +3322,6 @@ async function liveDrive([a,b],token,visible){
  return {crashes:crashSections(data.routes[0]),minutes:Math.round(r.travelTimeInSeconds/60),delay:Number.isFinite(r.trafficDelayInSeconds)?Math.round(r.trafficDelayInSeconds/60):null,arrival:Date.parse(r.arrivalTime)}
 }
 function driveTime(t){return new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
-function driveLog(){
- try{return JSON.parse(localStorage.getItem('dashboard.tripLog')||'[]').filter(x=>x.time>Date.now()-7*86400000)}catch{return []}
-}
-function saveDriveLog(rows){
- try{localStorage.setItem('dashboard.tripLog',JSON.stringify(rows))}catch{return notice('Rit opslaan mislukt.')}
- showDriveLog()
-}
-function recordDrive(i){
- const r=driveResults[i]?.value
- if(drivePanelPeriod!==drivePeriod()||!r||Date.now()-driveResults[i].stamp>=driveRefreshMs(drivePairs(driveConfig)[i]))return notice('Ververs eerst de reistijd.')
- saveDriveLog([{time:Date.now(),label:drivePairs(driveConfig)[i][2],expected:r.minutes},...driveLog()])
- if(!tripDialog.open)tripDialog.showModal()
-}
-function showDriveLog(){
- const rows=driveLog(),done=rows.filter(x=>x.actual)
- const avg=done.reduce((sum,x)=>sum+Math.abs(x.expected-x.actual),0)/done.length
- tripRows.innerHTML=(done.length?'<p>Gemiddelde afwijking over '+done.length+' ritten · '+avg.toFixed(1).replace('.',',')+' min</p>':'<p>Kies bij vertrek ‘Rit vastleggen’. Vul na aankomst de werkelijke reistijd in minuten in.</p>')+rows.map(x=>'<form onsubmit="finishDrive(event,'+Number(x.time)+')"><b>'+esc(x.label)+' · '+new Date(x.time).toLocaleDateString('nl-NL',{weekday:'short'})+' '+driveTime(x.time)+'</b><br>Verwacht '+Number(x.expected)+' min'+(x.actual?' · Werkelijk '+Number(x.actual)+' min':'')+'<div class="row"><input aria-label="Werkelijke reistijd in minuten" placeholder="Minuten" type="number" min="1" max="1440" required value="'+(Number(x.actual)||'')+'"><button class="border">Opslaan</button><button type="button" onclick="removeDrive('+Number(x.time)+')">Wissen</button></div></form>').join('')
-}
-function finishDrive(e,time){
- e.preventDefault()
- saveDriveLog(driveLog().map(x=>x.time===time?{...x,actual:e.target.elements[0].valueAsNumber}:x))
-}
-function removeDrive(time){saveDriveLog(driveLog().filter(x=>x.time!==time))}
 function mountDrives(){
  const slot=document.getElementById('driveSlot')
  if(!slot)return
@@ -3363,7 +3336,7 @@ function mountDrives(){
   drivePanel.id='drives'
   drivePanel.innerHTML='<div class="briefHead"><h2>Onderweg</h2><button onclick="editDrives()">'+(driveConfig?'Aanpassen':'Routes instellen')+'</button></div>'
   if(driveConfig){
-   drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div><footer><small role="status"></small><button onclick="showDriveLog();tripDialog.showModal()">Mijn ritten</button></footer>')
+   drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div><footer><small role="status"></small></footer>')
    renderDrives()
   }
  }
@@ -3376,7 +3349,7 @@ function renderDrives(){
   const delay=r?.delay
   const status=delay==null?'Vertraging onbekend':delay>0?'+'+delay+' min vertraging':'Geen vertraging'
   const error=result?.reason?.message
-  const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b><span>Aankomst '+driveTime(Number.isFinite(r.arrival)?r.arrival:result.stamp+r.minutes*60000)+' · vertrek '+driveTime(result.stamp)+'</span><button onclick="recordDrive('+i+')">Rit vastleggen</button>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
+  const detail=r?'<strong>'+r.minutes+' min</strong><b style="color:'+(delay>9?'#a02f24':delay>0?'#874909':'#21634e')+'">'+status+'</b><span>Aankomst '+driveTime(Number.isFinite(r.arrival)?r.arrival:result.stamp+r.minutes*60000)+' · vertrek '+driveTime(result.stamp)+'</span>':result?'<span>'+esc(result.reason?.name==='Error'?error:'TomTom niet bereikbaar.')+'</span>':''
   const refresh=driveConfig.tomKey?'<button class="driveReload" aria-label="'+pair[2]+' verversen" onclick="refreshDrives('+i+')" '+(drivePending.has(i)?'disabled>Bezig…':'>↻ Ververs')+'</button>':''
   return '<div class="driveItem">'+refresh+'<b>'+pair[2]+'</b><small>'+esc(pair[0])+' → '+esc(pair[1])+'</small>'+crashHTML(r)+detail+'<a href="'+esc(driveURL(pair))+'" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>'
  }).join('')
@@ -3417,7 +3390,7 @@ async function refreshDrives(only=-1){
 function checkDrives(){
  if(document.hidden)return
  if(drivePanelPeriod!==drivePeriod())return mountDrives()
- if(!tripDialog.open&&!driveEditor.open)refreshDrives()
+ if(!driveEditor.open)refreshDrives()
 }
 document.addEventListener('visibilitychange',checkDrives)
 let driveScrollTimer
@@ -3505,7 +3478,7 @@ function notice(text){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>message.textContent='',4000)
 }
-function busy(allowSettings=false){return tripDialog.open||driveEditor.open||bookmarkDialog.open||careEdit.open||workDialog.open||detail.open||(!allowSettings&&!namesDialog.hidden)||menuDialog.open||ahDialog.open}
+function busy(allowSettings=false){return driveEditor.open||bookmarkDialog.open||careEdit.open||workDialog.open||detail.open||(!allowSettings&&!namesDialog.hidden)||menuDialog.open||ahDialog.open}
 function canReloadSettings(){
  if(namesDialog.hidden)return true
  const edited=dirty()||(holidayField.value||'').trim()!==holidayId()||holidayColor.value!==readHolidayColor()||clientField.value!==(config?.id||'')||calendarField.value!==(config?.calendar||'')||
