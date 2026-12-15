@@ -175,11 +175,13 @@ button.card{font-weight:inherit}
 .careActions{justify-content:flex-end;position:sticky;bottom:-22px;background:white;padding:10px 0}
 #careError{color:#943718}
 .briefHead{flex-wrap:wrap}
-.careSwitch{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:14px;font-weight:600;min-height:40px;margin-right:auto}
-.careSwitch input[type=checkbox]{appearance:none;display:grid;align-items:center;width:40px;height:24px;padding:3px;margin:0;background:#75857f;border:0;border-radius:20px;cursor:pointer}
-.careSwitch input:checked{background:#21634e}
-.careSwitch input:before{content:'';width:18px;height:18px;border-radius:50%;background:white}
-.careSwitch input:checked:before{transform:translateX(16px)}
+.careSwitch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;font-weight:600;min-height:40px;margin-right:auto;border-radius:22px;padding:4px 9px 4px 14px;color:#425b52;background:#f2f5f2;border:1px solid #dae4dd}
+.careSwitch:has(:checked){background:#e2f4e9;color:#15553e;border-color:#a9d8bd}
+.careSwitch input[type=checkbox]{appearance:none;display:flex;align-items:center;width:36px;height:22px;padding:3px;margin:0;background:#81928b;border:0;border-radius:20px;cursor:pointer;transition:background .18s}
+.careSwitch input[type=checkbox]:checked{background:#19734e}
+.careSwitch input:before{content:'';width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 3px #18342a42;transition:transform .18s}
+.careSwitch input:checked:before{transform:translateX(14px)}
+.careSwitch:focus-within{outline:2px solid #19734e;outline-offset:2px}
 #homeSchedule .careLine{grid-template-columns:116px minmax(0,1fr) auto;cursor:default}
 #homeSchedule .careLine strong{white-space:normal;overflow-wrap:anywhere}
 .careLine .briefTime{font-size:15px;white-space:nowrap;grid-row:auto}
@@ -650,7 +652,7 @@ nav #clock{margin-bottom:0}
  .liveReading .conditions{font-size:12px}
  .todayTop .weatherGroup .forecastPlace{font-size:15px}
 }
-.dailyRange{display:flex;align-items:center;justify-content:space-evenly;gap:clamp(12px,1.3vw,20px);padding-inline:6px;min-height:1.55em;font-weight:600;white-space:nowrap}
+.dailyRange{display:flex;align-items:center;justify-content:flex-start;gap:.7em;padding-inline:0;min-height:1.55em;font-weight:600;white-space:nowrap}
 .todayTop #dayWeather .dailyRange :is(.rangeTemps,.rain){display:inline-flex;align-items:center;gap:.28em;font-size:inherit;line-height:1.2}
 .todayTop #dayWeather .dailyRange svg{display:block;width:1.15em;height:1.15em;flex:none}
 .todayTop #dayWeather .dailyRange .rain svg{width:.9em}
@@ -780,7 +782,7 @@ nav #clock{margin-bottom:0}
 #driveEditor p,#drives small{font-size:13px;line-height:1.45;color:#49645b}
 #drives{margin-top:14px;background:white;border-radius:18px;border:1px solid #dfe7df;padding:8px clamp(14px,2vw,24px)}
 #drives .briefHead{margin:0}
-#drives small{margin-right:auto}
+#drives small{display:block;text-align:right;font-size:12px;padding-top:3px}
 .driveItem{display:grid;grid-template-columns:minmax(0,1fr) 80px 155px 42px;gap:0 12px;align-items:center;border-top:1px solid #e6ede8;min-height:46px;color:#224c40;font-variant-numeric:tabular-nums}
 .driveItem a{color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere;padding:7px 0}
 .driveItem a:hover{text-decoration:underline}
@@ -796,6 +798,43 @@ nav #clock{margin-bottom:0}
  .driveItem span{grid-column:2;max-width:110px}
  #drives .driveReload{grid-column:3;grid-row:1/3}
 }
+
+.todayTop{container-type:inline-size}
+.todayTop>div:first-child{min-width:0;flex:1}
+#board .todayTop .todayForecast{width:clamp(355px,59cqw,575px);max-width:100%}
+#board .todayTop #dayWeather{display:grid;grid-template-columns:minmax(0,1fr) 54%;gap:0;min-height:clamp(88px,12cqw,134px);font-size:clamp(15px,2.1cqw,22px)}
+.todayTop .weatherGroup{grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr);padding-left:clamp(12px,2cqw,24px);text-align:left}
+.liveReading+.weatherGroup{border-left:1px solid #ffffff50}
+.todayTop .liveReading{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) auto;padding-right:2cqw}
+.todayTop .conditions{max-width:100%;overflow-wrap:anywhere}
+.todayTop .forecastPlace{height:2.2em;min-width:0}
+.forecastPlace>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:585px){
+ #board .todayTop .todayForecast{width:100%;flex-basis:100%}
+ .todayTop .liveReading strong{font-size:clamp(26px,8cqw,40px)}
+ .todayTop #dayWeather .liveReading svg{width:clamp(34px,11cqw,52px)}
+ .todayTop .dailyRange{font-size:clamp(11px,3.8cqw,16px);gap:.4em}
+}
+.homeSide{min-width:0;display:flex;flex-direction:column;gap:14px}
+.homeSide .supper{flex:none;padding:12px 18px;gap:6px}
+.homeSide .supper button{gap:4px;padding:2px 0}
+.homeSide .supperLabel{font-size:14px}
+.homeSide .supper strong{font-size:clamp(18px,1.7vw,22px)}
+.homeSide .supper a.recipe{padding:6px 10px;font-size:13px}
+.homeSide #drives{margin:0;container-type:inline-size}
+.homeBrief:has(#drives){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.homeBrief #homeSchedule{align-self:stretch}
+#driveSlot:empty,.homeSide:not(:has(.supper,#drives)){display:none}
+.homeBrief:not(:has(.supper,#drives)) #homeSchedule{grid-column:1/-1}
+@container(max-width:540px){
+ #drives .driveItem{grid-template-columns:minmax(0,1fr) auto 42px;gap:0 6px;padding:5px 0}
+ #drives .driveItem a{grid-column:1;grid-row:1/3;font-size:14px}
+ #drives .driveItem strong{grid-column:2;grid-row:1;font-size:16px}
+ #drives .driveItem b{grid-column:2;grid-row:2;font-size:12px}
+ #drives .driveItem span{grid-column:2;max-width:100px}
+ #drives .driveReload{grid-column:3;grid-row:1/3}
+}
+@media(max-width:780px){.homeBrief:has(#drives){grid-template-columns:minmax(0,1fr)}}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
@@ -2629,7 +2668,15 @@ function outsidePlaceMenu(e){
 document.addEventListener('pointerdown',outsidePlaceMenu)
 document.addEventListener('focusin',outsidePlaceMenu)
 window.addEventListener('resize',closePlaceMenu)
-function locationPicker(active){return '<span class="forecastPlace">'+esc(active.name)+'</span>'}
+function fitPlace(){
+ const el=document.querySelector('.forecastPlace>span')
+ if(!el||!el.clientWidth)return
+ el.style.fontSize=''
+ const size=parseFloat(getComputedStyle(el).fontSize)
+ if(el.scrollWidth>el.clientWidth)el.style.fontSize=Math.max(12,Math.floor(size*el.clientWidth/el.scrollWidth))+'px'
+}
+const placeSizer=window.ResizeObserver?new ResizeObserver(fitPlace):null
+function locationPicker(active){return '<span class="forecastPlace"><span>'+esc(active.name)+'</span></span>'}
 async function findPlace(e){
  e.preventDefault()
  const q=weatherQuery.value.trim()
@@ -3133,8 +3180,9 @@ function renderHomeSchedule(now){
  const next=rows.filter(x=>minutes(x.a)>m)
  const notes=items.filter(x=>x.date===day&&dashboardEvent(x)&&!x.holiday&&isBand(x)&&group(x).length&&(!x.early||x.allDay||featured(x)||x.b==='00:00'||minutes(x.b)>m))
  const action=x=>x.col==null?'editEvent('+items.indexOf(x)+')':'showDay(0)'
- const visible=current.slice(0,next.length?1:3)
- const selected=visible.concat(next.slice(0,3-visible.length))
+ const limit=driveConfig&&drivePairs(driveConfig).length&&readMeal(0)?5:3
+ const visible=current.slice(0,next.length?1:limit)
+ const selected=visible.concat(next.slice(0,limit-visible.length))
  const lines=selected.map(x=>{
   const active=minutes(x.a)<=m
   const ids=x.col==null?group(x):[x.col]
@@ -3336,9 +3384,9 @@ function mountDrives(){
  if(!drivePanel){
   drivePanel=document.createElement('section')
   drivePanel.id='drives'
-  drivePanel.innerHTML='<div class="briefHead"><h2>Onderweg</h2><small role="status"></small><button onclick="editDrives()">'+(driveConfig?'Aanpassen':'Routes instellen')+'</button></div>'
+  drivePanel.innerHTML='<div class="briefHead"><h2>Onderweg</h2><button onclick="editDrives()">'+(driveConfig?'Aanpassen':'Routes instellen')+'</button></div>'
   if(driveConfig){
-   drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div>')
+   drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div><small role="status"></small>')
    renderDrives()
   }
  }
@@ -3355,7 +3403,7 @@ function renderDrives(){
   const refresh=driveConfig.tomKey?'<button class="driveReload" aria-label="'+pair[2]+' verversen" onclick="refreshDrives('+i+')" '+(drivePending.has(i)?'disabled>…':'>↻')+'</button>':''
   return '<div class="driveItem"><a title="Open in Google Maps" href="'+esc(driveURL(pair))+'" target="_blank" rel="noopener noreferrer">'+esc(pair[0])+' → '+esc(pair[1])+' ↗</a>'+detail+refresh+crashHTML(r)+'</div>'
  }).join('')
- drivePanel.querySelector('.briefHead small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending.size?'Verkeer ophalen…':'© TomTom'
+ drivePanel.querySelector('small').textContent=!driveConfig.tomKey?'Voeg een TomTom-sleutel toe voor live verkeer.':drivePending.size?'Verkeer ophalen…':'© TomTom'
 }
 function driveVisible(i){
  if(!isHome||dashboard.hidden||document.hidden||!drivePanel?.isConnected||drivePanelPeriod!==drivePeriod()||document.querySelector('dialog[open]'))return false
@@ -3410,7 +3458,10 @@ function home(){
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
  const plan=careOn()?savedCare():null
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div>'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+'</div>'+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide">'+(!careOn()||(plan&&plan.show.meal!==false)?homeDinner():'')+(!careOn()&&driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()&&!careOn()?tomorrowPanel():'')+'</section>'
+ placeSizer?.disconnect()
+ const placeBox=board.querySelector('.forecastPlace')
+ if(placeBox){fitPlace();placeSizer?.observe(placeBox)}
  mountDrives();updateToday(new Date());renderWeather(0)
 }
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
