@@ -835,17 +835,22 @@ nav #clock{margin-bottom:0}
 .homeSide #drives{min-height:0;margin:0;container-type:inline-size}
 .homeBrief:has(#drives){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .homeBrief #homeSchedule{align-self:stretch}
-.temporaryCard{display:none}
+#driveSlot:empty{display:none}
+#liveRadio{background:white;border:1px solid #dfe7df;border-radius:16px;padding:12px;display:grid;align-content:center;gap:10px;container-type:inline-size}
+.radioBar{display:flex;align-items:center;gap:10px}
+.radioBar button{display:grid;place-items:center;background:#17634d;color:white;border-radius:50%;width:44px;height:44px;flex:none;padding:0}
+.radioBar svg{width:21px;height:21px;fill:currentColor}
+.radioBar small,.radioBar strong{display:block;line-height:1.25}
+.radioBar small{color:#49645b;font-size:12px}
+.radioBar input[type=range]{margin:0 0 0 auto;accent-color:#17634d;width:34%;min-width:0;height:36px;padding:0}
+.stationList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stationList button{padding:4px 2px;background:#f1f5f2;color:#33594b;border-radius:10px;font-size:14px;font-weight:650;min-height:40px}
+.stationList button[aria-pressed=true]{background:#dff3e8;color:#11533d;box-shadow:inset 0 0 0 1.5px #308264}
+@container(max-width:300px){.stationList{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:781px) and (min-height:501px){
- .todayHome>.homeBrief:has(.supper):has(#drives){flex-grow:1}
- .todayHome .homeSide:has(.supper):has(#drives)>.temporaryCard{
-  display:block;flex:1 1 0;min-height:0;margin-block:-7px;container-type:size
- }
- .temporaryCard::before{display:block;height:calc(100% - 14px);margin-top:7px;box-sizing:border-box;background:white;border:1px solid #dfe7df;border-radius:16px}
- @container (min-height:64px){.temporaryCard::before{content:""}}
+ .todayHome>.homeBrief{flex-grow:1}
+ .todayHome .homeSide>#liveRadio{flex:1 0 auto}
 }
-#driveSlot:empty,.homeSide:not(:has(.supper,#drives,#weatherAlerts:not(:empty))){display:none}
-.homeBrief:not(:has(.supper,#drives,#weatherAlerts:not(:empty))) #homeSchedule{grid-column:1/-1}
 @container(max-width:350px){.driveItem{column-gap:4px}.driveItem a{font-size:12px}.driveItem strong{font-size:13px}}
 @media(max-width:780px){.homeBrief:has(#drives){grid-template-columns:minmax(0,1fr)}}
 .todayHome .workPlaceMark .workIcon{display:inline-block;width:1em;height:1em;margin:0 0 0 .4em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#42685c}
@@ -3494,6 +3499,49 @@ document.addEventListener('scroll',()=>{
  clearTimeout(driveScrollTimer)
  driveScrollTimer=setTimeout(checkDrives,300)
 },true)
+const radioWidget=(()=>{
+ const stations=[['Sky Radio','SKYRADIO'],['Qmusic','Qmusic'],['538','RADIO538'],['Radio 10','RADIO10']]
+ let selected=0,player=null,state='idle',volume=.65
+ function draw(){
+  const box=document.getElementById('liveRadio')
+  if(!box)return
+  const active=!!player
+  const play=box.querySelector('button')
+  play.setAttribute('aria-label',active?'Pauzeren':'Afspelen')
+  play.querySelector('path').setAttribute('d',active?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 3v18l15-9z')
+  box.querySelector('strong').textContent=stations[selected][0]
+  box.querySelector('small').textContent=({idle:'Radio',loading:'Verbinden…',live:'Live',error:'Geen stream · probeer opnieuw'})[state]
+  box.querySelectorAll('[data-station]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
+ }
+ function stop(next='idle'){
+  const old=player
+  player=null
+  if(old){old.pause();old.removeAttribute('src');old.load()}
+  state=next;draw()
+ }
+ function start(i){
+  stop()
+  selected=i
+  const audio=player=new Audio()
+  const fail=()=>{if(player===audio)stop('error')}
+  audio.onerror=audio.onended=fail
+  audio.onpause=()=>{if(player===audio)stop()}
+  audio.onplaying=()=>{if(player===audio){state='live';draw()}}
+  audio.onwaiting=()=>{if(player===audio){state='loading';draw()}}
+  audio.volume=volume
+  audio.src=i===1?'https://stream.qmusic.nl/qmusic/mp3':'https://playerservices.streamtheworld.com/api/livestream-redirect/'+stations[i][1]+'.mp3'
+  state='loading';draw()
+  audio.play().catch(fail)
+ }
+ return function mount(){
+  const box=document.getElementById('liveRadio')
+  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'">'+name+'</button>').join('')+'</div>'
+  box.querySelector('button').onclick=()=>player?stop():start(selected)
+  box.querySelector('input').oninput=e=>{volume=e.target.value/100;if(player)player.volume=volume}
+  box.querySelectorAll('[data-station]').forEach((b,i)=>b.onclick=()=>{if(!player||selected!==i)start(i)})
+  draw()
+ }
+})()
 function home(){
  setExtra('')
  isHome=true;syncCalendar();overview.className='on';agenda.className=''
@@ -3502,11 +3550,11 @@ function home(){
  board.className=''
  const place=weatherPlace()
  const forecast=place?'<div class="todayForecast"><button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)"><span class="weatherGroup">'+locationPicker(place)+'<span class="dailyRange">Weer ophalen…</span></span></button></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+(driveWeekday(date(0))?'<div class="temporaryCard" aria-hidden="true"></div><div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()?tomorrowPanel():'')+'</section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div><div class="homeClock"><time id="homeTime"></time><div>'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>'+forecast+'</div><div class="homeBrief"><div id="homeSchedule"></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+'<div id="liveRadio" role="region" aria-label="Radio"></div>'+(driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div>'+(inPreview()?tomorrowPanel():'')+'</section>'
  placeSizer?.disconnect()
  const placeBox=board.querySelector('.forecastPlace')
  if(placeBox){fitPlace();placeSizer?.observe(placeBox)}
- mountDrives();updateToday(new Date());renderWeather(0);window.dashboardAlerts?.()
+ radioWidget();mountDrives();updateToday(new Date());renderWeather(0);window.dashboardAlerts?.()
 }
 const months='januari februari maart april mei juni juli augustus september oktober november december'.split(' ')
 const weekdays='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ')
