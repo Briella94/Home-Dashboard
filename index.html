@@ -945,7 +945,7 @@ nav #clock{margin-bottom:0}
 <fieldset><legend>Route 1</legend><label>Van<input required maxlength="250" name="from1"></label><label>Naar<input required maxlength="250" name="to1"></label><label style="grid-column:1/-1">Werkprofiel <select name="owner1"></select></label></fieldset>
 <fieldset><legend>Route 2</legend><label>Van<input required maxlength="250" name="from2"></label><label>Naar<input required maxlength="250" name="to2"></label><label style="grid-column:1/-1">Werkprofiel <select name="owner2"></select></label></fieldset>
 <fieldset><legend>Route 3 (optioneel)</legend><label>Van<input maxlength="250" name="from3"></label><label>Naar<input maxlength="250" name="to3"></label><label style="grid-column:1/-1">Werkprofiel <select name="owner3"></select></label></fieldset>
-<p>Bij ziekte van het gekoppelde werkprofiel vervalt de route voor die dag.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
+<p>Bij ‘Ziek’ of ‘Hele dag vrij’ vervalt de gekoppelde route voor die dag.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
 <fieldset class="driveDays"><legend>Richtingen per werkdag</legend><div class="driveGrid" id="driveGrid"></div></fieldset>
 <details class="settingsBox" open><summary>Extra verversen rond vertrek</summary>
 <p>Elke minuut binnen het tijdvak, anders elk kwartier. Laat beide tijden leeg om extra verversen uit te zetten. Heen geldt vóór 12.00 uur, terug vanaf 12.00 uur.</p>
@@ -3355,7 +3355,7 @@ function drivePairs(c,d=new Date()){
  const day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  for(const n of [1,2,3]){
   const owner=c.owners?.[n-1]
-  if(owner&&people.some(([name],i)=>name===owner&&!childProfiles[i]&&work[i]?.sick?.[day]))continue
+  if(owner&&people.some(([name],i)=>name===owner&&!childProfiles[i]&&(work[i]?.sick?.[day]||work[i]?.changes?.[day]?.length===0)))continue
   if(!c['from'+n]||!c['to'+n])continue
   const choice=c.schedule[n-1]?.[d.getDay()-1]
   const a=c['from'+n],b=c['to'+n]
