@@ -2575,9 +2575,16 @@ function renderCareSchedule(now){
  if(p.show.stand)rows.push({title:'Stand-up',a:p.stand[0],b:p.stand[1]})
  if(p.show.food)rows.push({title:'Lunch',a:p.food[0],b:p.food[1]})
  if(p.show.meetings)rows.push(...p.meetings)
- if(p.show.partner)rows.push({title:(partnerName()||'Partner')+' thuis',a:p.partner[0]})
+ const partner=partnerName().trim()
+ const partnerTag=tagFor(partner)
+ const matches=people.flatMap(([name],i)=>!childProfiles[i]&&tagFor(name)===partnerTag?[i]:[])
+ const profiles=matches.length?matches:people.flatMap((_,i)=>!childProfiles[i]&&extras[i]?.includes(partnerTag)?[i]:[])
+ const sick=partnerTag!=='#'&&profiles.length===1&&work[profiles[0]]?.sick?.[key(0)]
+ if(p.show.partner&&!sick)rows.push({title:(partner||'Partner')+' thuis',a:p.partner[0]})
  const m=now.getHours()*60+now.getMinutes()
- const note=p.note?'<div id="careNotice"><strong>Bijzonderheden</strong><div id="careNoteText">'+esc(p.note)+'</div></div>':''
+ const illness=partner+' is ziek'
+ const notes=sick&&!(p.note||'').split('\n').some(line=>line.trim()===illness)?[illness,p.note].filter(Boolean).join('\n'):p.note
+ const note=notes?'<div id="careNotice"><strong>Bijzonderheden</strong><div id="careNoteText">'+esc(notes)+'</div></div>':''
  return heading+note+rows.sort((x,y)=>minutes(x.a)-minutes(y.a)).map(x=>{
   const active=x.b&&minutes(x.a)<=m&&m<careEndMin(x.b)
   return '<div class="briefRow careLine"><span class="briefTime">'+esc(x.a)+(x.b?' – '+esc(x.b):'')+'</span><strong>'+esc(x.title)+'</strong>'+(active?'<b>Nu</b>':'')+'</div>'
@@ -3381,7 +3388,11 @@ function drivePairs(c,d=new Date()){
  for(const n of [1,2,3]){
   const owner=c.owners?.[n-1]
   if(owner==='@oppas'&&careDayCancelled(day))continue
-  if(owner&&people.some(([name],i)=>name===owner&&!childProfiles[i]&&(work[i]?.sick?.[day]||work[i]?.changes?.[day]?.length===0)))continue
+  if(owner&&owner!=='@oppas'){
+   const profiles=people.flatMap(([name],i)=>name===owner&&!childProfiles[i]?[i]:[])
+   const plan=profiles.length===1?work[profiles[0]]:null
+   if(plan?.sick?.[day]===true||plan?.changes?.[day]?.length===0)continue
+  }
   if(!c['from'+n]||!c['to'+n])continue
   const choice=c.schedule[n-1]?.[d.getDay()-1]
   const a=c['from'+n],b=c['to'+n]
@@ -3497,8 +3508,12 @@ function mountDrives(){
  const slot=document.getElementById('driveSlot')
  if(!slot)return
  if(drivePanelPeriod!==drivePeriod()){
-  driveVersion++;drivePending=new Set();driveResults=[];drivePanel=null
-  drivePanelPeriod=drivePeriod()
+  const period=drivePeriod()
+  const visibleIds=drivePairs(driveConfig).map(pair=>pair[3])
+  if(drivePanelPeriod.split(':')[0]!==period.split(':')[0])driveResults=[]
+  else driveResults.forEach((_,id)=>{if(!visibleIds.includes(id))delete driveResults[id]})
+  driveVersion++;drivePending=new Set();drivePanel=null
+  drivePanelPeriod=period
   slot.replaceChildren()
  }
  if(driveConfig&&!drivePairs(driveConfig).length)return
@@ -3516,7 +3531,7 @@ function mountDrives(){
 }
 function renderDrives(){
  drivePanel.querySelector('.driveTabs').innerHTML=drivePairs(driveConfig).map((pair,i)=>{
-  const result=driveResults[i],r=result?.value
+  const result=driveResults[pair[3]],r=result?.value
   const delay=r?.delay
   const status=delay==null?'—':delay>0?'+'+delay+' min':'+0 min'
   const error=result?.reason?.message
@@ -3542,17 +3557,17 @@ function driveVisible(i){
 async function refreshDrives(only=-1){
  if(!driveConfig?.tomKey||!drivePanel?.isConnected)return
  const version=driveVersion,now=Date.now(),pairs=drivePairs(driveConfig)
- const ids=pairs.map((_,i)=>i).filter(i=>!drivePending.has(i)&&driveVisible(i)&&(only===-1?now-(driveResults[i]?.stamp||0)>=driveRefreshMs(pairs[i]):only===i))
+ const ids=pairs.map((_,i)=>i).filter(i=>!drivePending.has(i)&&driveVisible(i)&&(only===-1?now-(driveResults[pairs[i][3]]?.stamp||0)>=driveRefreshMs(pairs[i]):only===i))
  if(!ids.length)return
  ids.forEach(i=>drivePending.add(i));renderDrives()
  const batch=await Promise.allSettled(ids.map(i=>liveDrive(pairs[i],driveConfig.tomKey,()=>version===driveVersion&&driveVisible(i))))
  if(version!==driveVersion)return
  if(drivePanelPeriod!==drivePeriod())return mountDrives()
  batch.forEach((result,j)=>{
-  if(result.value!==null)driveResults[ids[j]]={...result,stamp:now}
+  if(result.value!==null)driveResults[pairs[ids[j]][3]]={...result,stamp:now}
  })
  ids.forEach(i=>drivePending.delete(i));renderDrives()
- const shown=ids.filter(driveVisible).map(i=>driveResults[i]).filter(Boolean)
+ const shown=ids.filter(driveVisible).map(i=>driveResults[pairs[i][3]]).filter(Boolean)
  if(shown.some(x=>x.value?.crashes?.length)){
   try{await locateCrashes(shown,driveConfig.tomKey)}catch{return}
   if(version===driveVersion&&drivePanelPeriod===drivePeriod())renderDrives()
