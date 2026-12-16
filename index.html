@@ -3549,7 +3549,7 @@ function mountDrives(){
  if(!drivePanel){
   drivePanel=document.createElement('section')
   drivePanel.id='drives'
-  drivePanel.innerHTML='<div class="briefHead"><h2>Actuele reistijd</h2><button onclick="editDrives()">'+(driveConfig?'Aanpassen':'Routes instellen')+'</button></div>'
+  drivePanel.innerHTML='<div class="briefHead"><h2>Actuele reistijd</h2>'+(driveConfig?'':'<button onclick="editDrives()">Routes instellen</button>')+'</div>'
   if(driveConfig){
    drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div><small role="status"></small>')
    renderDrives()
