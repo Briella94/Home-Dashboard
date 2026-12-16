@@ -847,7 +847,11 @@ nav #clock{margin-bottom:0}
 .radioBar small:before{content:"";display:inline-block;width:6px;height:6px;background:#a7bdb4;border-radius:50%;vertical-align:2px;margin-right:6px}
 #liveRadio[data-state=live] small:before{background:#75ffc1;box-shadow:0 0 7px #65ffb9}
 #liveRadio[data-state=error] small{color:#ffcdab;text-transform:none;letter-spacing:0}
-.radioBar label{margin-left:auto;display:flex;align-items:center;gap:6px;width:34%;min-width:0;color:#e3f6eb}
+.radioCast{--connected-color:#83ffbd;--disconnected-color:white;width:38px;height:40px;padding:6px;flex:none;cursor:pointer}
+.radioCast[hidden],.radioOutput[hidden]{display:none!important}
+.radioOutput{font-size:12px;color:#49645b;overflow-wrap:anywhere}
+#liveRadio[data-cast=connected] .radioOutput{color:#17634d;font-weight:650}
+.radioBar label{margin-left:auto;display:flex;align-items:center;gap:6px;width:28%;min-width:0;color:#e3f6eb}
 .radioBar label svg{width:18px;flex:none}
 .radioBar input[type=range]{margin:0;accent-color:#a5e8c9;width:100%;min-width:0;height:36px;padding:0}
 .stationList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-bottom:2px}
@@ -3513,7 +3517,14 @@ function radioCareHint(){
  const box=document.getElementById('liveRadio')
  const hint=box?.querySelector('.radioCareHint')
  if(!hint)return
- const message=careOn()?({
+ const mode=box.dataset.cast
+ const help=mode==='connected'?({
+  idle:'Verbonden. Tik op een zender om te starten.',
+  loading:'De speaker laadt de zender.',
+  live:'De radio speelt via Cast. Tik op stop om de muziek te stoppen of op het Cast-icoon om te ontkoppelen.',
+  error:'Probeer een andere zender of verbreek de verbinding via het Cast-icoon.'
+ })[box.dataset.state]:mode==='ready'?'Tik op het Cast-icoon naast het volume en kies de Samsung-soundbar. Kies daarna een zender.':mode==='missing'?'Geen Cast-apparaat gevonden. Controleer of de tablet en soundbar op dezelfde wifi zitten.':''
+ const message=careOn()?help||({
   idle:'Zet de tv aan. Kies op de tablet bij Bluetooth de Samsung-tv en tik dan op een zender.',
   loading:'De radio laadt. Wacht even tot er Live staat.',
   live:'Geluid uit de tablet? Kies bij Bluetooth de Samsung-tv en bevestig zo nodig op de tv. Tik op pauze om te stoppen.',
@@ -3526,15 +3537,92 @@ const radioWidget=(()=>{
  const logos=["https://upload.wikimedia.org/wikipedia/commons/1/12/Sky_Radio_logo_2019.svg","https://upload.wikimedia.org/wikipedia/commons/7/70/Qmusic_logo.svg","https://upload.wikimedia.org/wikipedia/commons/3/3a/Logo_Radio_538_2014.svg","https://upload.wikimedia.org/wikipedia/commons/1/19/Radio_10_logo_2019.svg"]
  const stations=[['Sky Radio','SKYRADIO'],['Qmusic','Qmusic'],['538','RADIO538'],['Radio 10','RADIO10']]
  let selected=0,player=null,state='idle',volume=.65
+ const url=i=>i===1?'https://stream.qmusic.nl/qmusic/mp3':'https://playerservices.streamtheworld.com/api/livestream-redirect/'+stations[i][1]+'.mp3'
+ let ctx,remote,control,session=null,init=false,busy=false,version=0,last=''
+ try{last=localStorage.getItem('radio.receiver')||''}catch{}
+ function sync(){
+  if(!session||busy)return
+  const i=stations.findIndex((_,n)=>url(n)===remote.mediaInfo?.contentId)
+  if(i>=0)selected=i
+  state=i<0?'idle':remote.playerState==='PLAYING'?'live':['BUFFERING','LOADING'].includes(remote.playerState)?'loading':'idle'
+  draw()
+ }
+ async function send(i){
+  if(busy)return
+  const v=++version
+  busy=true;selected=i;state='loading';draw()
+  try{
+   const m=window.chrome.cast.media,info=new m.MediaInfo(url(i),'audio/mpeg')
+   info.streamType=m.StreamType.LIVE
+   info.metadata=new m.GenericMediaMetadata()
+   info.metadata.title=stations[i][0]
+   const req=new m.LoadRequest(info)
+   req.autoplay=true
+   await session.loadMedia(req)
+   if(version===v){busy=false;sync()}
+  }catch{if(version===v){busy=false;state='error';draw()}}
+ }
+ function change(next){
+  if(session===next)return
+  const playing=!!player
+  version++;busy=false;stop();session=next
+  if(session){
+   last=session.getCastDevice().friendlyName
+   try{localStorage.setItem('radio.receiver',last)}catch{}
+   if(playing){send(selected);return}
+   sync()
+  }
+  draw()
+ }
+ function setup(){
+  if(init)return
+  init=true
+  function ready(ok){
+   if(!ok||ctx)return
+   try{
+    const f=window.cast.framework,c=window.chrome.cast
+    ctx=f.CastContext.getInstance()
+    ctx.setOptions({receiverApplicationId:c.media.DEFAULT_MEDIA_RECEIVER_APP_ID,autoJoinPolicy:c.AutoJoinPolicy.ORIGIN_SCOPED})
+    remote=new f.RemotePlayer()
+    control=new f.RemotePlayerController(remote)
+    control.addEventListener(f.RemotePlayerEventType.ANY_CHANGE,sync)
+    ctx.addEventListener(f.CastContextEventType.CAST_STATE_CHANGED,draw)
+    ctx.addEventListener(f.CastContextEventType.SESSION_STATE_CHANGED,e=>{
+     if(['SESSION_STARTED','SESSION_RESUMED'].includes(e.sessionState))change(ctx.getCurrentSession())
+     if(e.sessionState==='SESSION_ENDED')change(null)
+    })
+    change(ctx.getCurrentSession());draw()
+   }catch{ctx=null;draw()}
+  }
+  if(window.cast?.framework){ready(true);return}
+  window.__onGCastApiAvailable=ready
+  const script=document.createElement('script')
+  script.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1'
+  script.async=true;document.head.appendChild(script)
+ }
+ function output(box){
+  const mode=session?'connected':!ctx?'local':ctx.getCastState()==='NO_DEVICES_AVAILABLE'?'missing':'ready'
+  box.dataset.cast=mode
+  box.querySelector('.radioCast').hidden=!ctx
+  const line=box.querySelector('.radioOutput')
+  line.textContent=session?'● '+last:mode==='ready'&&last?'Laatst gebruikt · '+last:''
+  line.hidden=!line.textContent
+  const slider=box.querySelector('input')
+  slider.disabled=!!session&&!remote.canControlVolume
+  slider.value=Math.round(100*(session?remote.volumeLevel||0:volume))
+  slider.setAttribute('aria-label',session?'Cast-volume':'Radiovolume')
+ }
  function draw(){
   const box=document.getElementById('liveRadio')
   if(!box)return
+  output(box)
   box.dataset.state=state
   radioCareHint()
-  const active=!!player
+  const active=session?state==='live'||state==='loading':!!player
   const play=box.querySelector('button')
-  play.setAttribute('aria-label',active?'Pauzeren':'Afspelen')
-  play.querySelector('path').setAttribute('d',active?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 3v18l15-9z')
+  play.disabled=busy
+  play.setAttribute('aria-label',active?(session?'Stoppen':'Pauzeren'):'Afspelen')
+  play.querySelector('path').setAttribute('d',active&&session?'M5 5h14v14H5z':active?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 3v18l15-9z')
   box.querySelector('strong').textContent=stations[selected][0]
   box.querySelector('small').textContent=({idle:'Radio',loading:'Verbinden…',live:'Live',error:'Geen stream · probeer opnieuw'})[state]
   box.querySelectorAll('[data-station]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
@@ -3546,6 +3634,7 @@ const radioWidget=(()=>{
   state=next;draw()
  }
  function start(i){
+  if(session){send(i);return}
   stop()
   selected=i
   const audio=player=new Audio()
@@ -3555,17 +3644,24 @@ const radioWidget=(()=>{
   audio.onplaying=()=>{if(player===audio){state='live';draw()}}
   audio.onwaiting=()=>{if(player===audio){state='loading';draw()}}
   audio.volume=volume
-  audio.src=i===1?'https://stream.qmusic.nl/qmusic/mp3':'https://playerservices.streamtheworld.com/api/livestream-redirect/'+stations[i][1]+'.mp3'
+  audio.src=url(i)
   state='loading';draw()
   audio.play().catch(fail)
  }
  return function mount(){
   const box=document.getElementById('liveRadio')
-  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div><p class="radioCareHint" hidden></p>'
-  box.querySelector('button').onclick=()=>player?stop():start(selected)
-  box.querySelector('input').oninput=e=>{volume=e.target.value/100;if(player)player.volume=volume}
-  box.querySelectorAll('[data-station]').forEach((b,i)=>b.onclick=()=>{if(!player||selected!==i)start(i)})
-  draw()
+  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label><google-cast-launcher class="radioCast" hidden aria-label="Cast naar speaker"></google-cast-launcher></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div><p class="radioCareHint" hidden></p>'
+  box.querySelector('button').onclick=()=>{
+   if(session&&(state==='live'||state==='loading')){control.stop();return}
+   if(player)stop();else start(selected)
+  }
+  box.querySelector('input').oninput=e=>{
+   const value=e.target.value/100
+   if(session){remote.volumeLevel=value;control.setVolumeLevel();return}
+   volume=value;if(player)player.volume=volume
+  }
+  box.querySelectorAll('[data-station]').forEach((b,i)=>b.onclick=()=>{if(selected!==i||(!player&&state!=='live'))start(i)})
+  draw();setup()
  }
 })()
 function home(){
