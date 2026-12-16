@@ -942,10 +942,10 @@ nav #clock{margin-bottom:0}
 <dialog id="driveEditor" aria-labelledby="driveTitle">
 <form id="driveForm">
 <h2 id="driveTitle">Autoroutes</h2>
-<fieldset><legend>Route 1</legend><label>Van<input required maxlength="250" name="from1"></label><label>Naar<input required maxlength="250" name="to1"></label><label style="grid-column:1/-1">Profiel <select name="owner1"></select></label></fieldset>
-<fieldset><legend>Route 2</legend><label>Van<input required maxlength="250" name="from2"></label><label>Naar<input required maxlength="250" name="to2"></label><label style="grid-column:1/-1">Profiel <select name="owner2"></select></label></fieldset>
-<fieldset><legend>Route 3 (optioneel)</legend><label>Van<input maxlength="250" name="from3"></label><label>Naar<input maxlength="250" name="to3"></label><label style="grid-column:1/-1">Profiel <select name="owner3"></select></label></fieldset>
-<p>De gekoppelde route vervalt die dag bij ‘Ziek’, ‘Hele dag vrij’ of afgemelde opvang of school.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
+<fieldset><legend>Route 1</legend><label>Van<input required maxlength="250" name="from1"></label><label>Naar<input required maxlength="250" name="to1"></label><label style="grid-column:1/-1">Koppelen aan <select name="owner1"></select></label></fieldset>
+<fieldset><legend>Route 2</legend><label>Van<input required maxlength="250" name="from2"></label><label>Naar<input required maxlength="250" name="to2"></label><label style="grid-column:1/-1">Koppelen aan <select name="owner2"></select></label></fieldset>
+<fieldset><legend>Route 3 (optioneel)</legend><label>Van<input maxlength="250" name="from3"></label><label>Naar<input maxlength="250" name="to3"></label><label style="grid-column:1/-1">Koppelen aan <select name="owner3"></select></label></fieldset>
+<p>Kies een werkprofiel of #oppas. De route vervalt bij ziekte, een vrije dag of als alle oppasafspraken die dag zijn afgezegd.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
 <fieldset class="driveDays"><legend>Richtingen per werkdag</legend><div class="driveGrid" id="driveGrid"></div></fieldset>
 <details class="settingsBox" open><summary>Extra verversen rond vertrek</summary>
 <p>Elke minuut binnen het tijdvak, anders elk kwartier. Laat beide tijden leeg om extra verversen uit te zetten. Heen geldt vóór 12.00 uur, terug vanaf 12.00 uur.</p>
@@ -971,7 +971,7 @@ nav #clock{margin-bottom:0}
 <dialog id="workDialog"><h2 id="shiftTitle">Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
 <button id="sickDay" onclick="saveShift('sick')">Ziek</button><button id="skipDay" onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
 <p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
-<dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><p id="titleSource"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
+<dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><button class="border" id="cancelCareEvent" onclick="toggleCareEvent()" hidden></button><p id="titleSource"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
 <label id="repeatChoice">Wijzigen voor<select id="titleRange" onchange="updateRange()"><option value="one">Alleen deze keer</option><option value="all">Hele reeks</option></select></label>
 <small id="rangeHint"></small><p id="titleError" role="alert"></p><div class="row"><button onclick="saveTitle(true)">Handmatige titel wissen</button><button class="add" onclick="saveTitle(false)">Opslaan</button></div></div><button onclick="detail.close()">Sluiten</button></dialog>
 <dialog id="texturePicker" aria-labelledby="textureTitle"><h2 id="textureTitle"></h2><div id="textureGrid"></div><div class="row"><button onclick="texturePicker.close()">Annuleren</button></div></dialog>
@@ -1486,6 +1486,7 @@ function highlights(n,compact=false,holidays=false){
 }
 const hiddenEvent=notes=>/#verberg(?![\p{L}\p{N}_-])/iu.test(notes||'')
 function group(x){
+ if(x.trip&&isCancelledCare(x))return []
  if(hiddenEvent(x.notes))return []
  if(isWaste(x))return people.length===1?[0]:[0,1]
  // Demo events keep their original column when a user renames it.
@@ -1598,6 +1599,7 @@ function sickLabel(){
  return '<s>Werk</s> <span class="sickLabel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 9v9m6-12h3m-3 4h2"/></svg>Ziek</span>'
 }
 function caption(x,title=x.t){
+ if(isCancelledCare(x))return cancelledLabel(x)
  if(x.sick&&x.col!=null)return sickLabel()
  const name=labels.get(x.category)?.name
  return esc(title)+(name?' · '+esc(name):'')
@@ -1934,6 +1936,9 @@ function editEvent(index){
  const x=items[index]
  if(!x)return
  editingEvent=x
+ const cancel=document.getElementById('cancelCareEvent')
+ cancel.hidden=!isCareEvent(x)
+ cancel.textContent=isCancelledCare(x)?'Oppas herstellen':'Oppas afzeggen · alleen deze keer'
  detailText.textContent=(x.original||x.t)+(labels.get(x.category)?.name?' · '+labels.get(x.category).name:'')
  const entry=titleMap()['id:'+(x.series||x.id)]
  const source=entry?.single?.['id:'+x.id]?'Handmatige titel voor deze afspraak':entry?.all?'Handmatige titel voor de hele reeks':''
@@ -2422,9 +2427,29 @@ function markTime(){
 }
 let careDay='',careModeDay=''
 const careKey=d=>'thuis.oppas.v1.'+d
-function hasCare(d){
- return items.some(x=>!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&/(?:^|[^#\p{L}\p{N}_])#oppas(?![\p{L}\p{N}_-])/iu.test(x.notes||''))
+function isCareEvent(x){return !!x&&/(?:^|[^#\p{L}\p{N}_])#oppas(?![\p{L}\p{N}_-])/iu.test(x.notes||'')}
+function cancelledKey(){return 'thuis.cancelCare.v1.'+encodeURIComponent(config?.calendar||'demo')}
+function cancelledCare(){
+ try{return JSON.parse(localStorage.getItem(cancelledKey()))||{}}catch{return {}}
 }
+function careRef(x){return x.source||x.id||[x.a,x.b,x.t].join('|')}
+function isCancelledCare(x){return isCareEvent(x)&&cancelledCare()[x.date]?.includes(careRef(x))}
+function hasCare(d){return items.some(x=>!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&isCareEvent(x)&&!isCancelledCare(x))}
+function careDayCancelled(d){return !!cancelledCare()[d]?.length&&!hasCare(d)}
+function toggleCareEvent(){
+ const x=editingEvent
+ if(!isCareEvent(x))return
+ const map=cancelledCare(),ids=new Set(map[x.date]||[]),id=careRef(x)
+ const restore=ids.delete(id)
+ if(!restore)ids.add(id)
+ if(ids.size)map[x.date]=[...ids];else delete map[x.date]
+ try{localStorage.setItem(cancelledKey(),JSON.stringify(map))}
+ catch{notice('Opslaan van de oppaswijziging is niet gelukt.');return}
+ if(!restore&&x.date===key(0)&&careDayCancelled(x.date))careModeDay=''
+ detail.close();scheduleCloud();redraw()
+ notice(restore?'Oppas hersteld':'Oppas afgezegd voor deze afspraak')
+}
+function cancelledLabel(x){return '<s>'+esc(x.t)+'</s> · Afgezegd'}
 function careButton(n){
  return hasCare(key(n))?'<button class="careOpen" aria-label="Oppasplanning aanpassen" title="Oppasplanning aanpassen" onclick="editCare('+n+')"><svg viewBox="0 0 32 26" aria-hidden="true"><circle cx="7" cy="6" r="3.5"/><circle cx="25" cy="6" r="3.5"/><circle cx="16" cy="13" r="2.8"/><path d="M2 23v-6a5.5 5.5 0 0 1 9-4.3M30 23v-6a5.5 5.5 0 0 0-9-4.3M11 24v-1a5 5 0 0 1 10 0v1M7 17v6m18-6v6"/></svg></button>':''
 }
@@ -3270,12 +3295,12 @@ function renderHomeSchedule(now){
   const who=ids.length===people.length&&ids.length>1?'Iedereen':ids.map(i=>people[i][0]).join(', ')
   const title=x.col==null?x.t:x.t.split(' · ')[0]
   const dots=ids.slice(0,4).map(i=>'<i style="background:'+profileColor(i)+'"></i>').join('')
-  const when=active?'<b>Nu</b>':x.a
+  const when=active&&!isCancelledCare(x)?'<b>Nu</b>':x.a
   const detail=active?'tot '+x.b:x.b
-  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+(x.sick?sickLabel():esc(title)+dashboardWorkIcon(x))+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
+  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+(isCancelledCare(x)?cancelledLabel(x):x.sick?sickLabel():esc(title)+dashboardWorkIcon(x))+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
  }).join('')
  const noteLimit=inPreview()?3:2
- const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
+ const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+(isCancelledCare(x)?cancelledLabel(x):esc(anniversaryTitle(x)))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
  const more=rows.length-selected.length+Math.max(0,notes.length-noteLimit)
  return '<div class="briefHead"><h2>Vandaag</h2>'+(more?'<small>Nog '+more+'</small>':'')+careSwitch()+'</div>'+
   (tags?'<div class="briefTags">'+tags+'</div>':'')+
@@ -3309,8 +3334,8 @@ const driveFields=['from1','to1','from2','to2','from3','to3','tomKey']
 function editDrives(){
  for(const n of [1,2,3]){
   const select=driveForm.elements['owner'+n]
-  select.replaceChildren(new Option('Niet gekoppeld',''))
-  people.forEach(([name],i)=>{select.add(new Option(name+' · '+(childProfiles[i]?careName(daycare[i]):'Werk'),name))})
+  select.replaceChildren(new Option('Niet gekoppeld',''),new Option('Oppas (#oppas)','@oppas'))
+  people.forEach(([name],i)=>{if(!childProfiles[i])select.add(new Option(name,name))})
   select.value=driveConfig?.owners?.[n-1]||''
   if(select.selectedIndex<0)select.selectedIndex=0
  }
@@ -3355,7 +3380,8 @@ function drivePairs(c,d=new Date()){
  const day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  for(const n of [1,2,3]){
   const owner=c.owners?.[n-1]
-  if(owner&&people.some(([name],i)=>name===owner&&(activePlan(i)?.changes?.[day]?.length===0||(!childProfiles[i]&&work[i]?.sick?.[day]))))continue
+  if(owner==='@oppas'&&careDayCancelled(day))continue
+  if(owner&&people.some(([name],i)=>name===owner&&!childProfiles[i]&&(work[i]?.sick?.[day]||work[i]?.changes?.[day]?.length===0)))continue
   if(!c['from'+n]||!c['to'+n])continue
   const choice=c.schedule[n-1]?.[d.getDay()-1]
   const a=c['from'+n],b=c['to'+n]
@@ -3866,7 +3892,7 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k===driveStorage||k===bookKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
+ return k.startsWith('thuis.cancelCare.v1.')||k===driveStorage||k===bookKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.).+/.test(k)
 }
 function localData(){
  const data={calendar:config.calendar,categories:!!config.categories}
@@ -3886,6 +3912,7 @@ function checkData(d){
   if(k===partnerKey)continue
   const p=JSON.parse(v)
   if(!p||typeof p!=='object')throw Error()
+  if(k.startsWith('thuis.cancelCare.v1.')&&Object.values(p).some(ids=>!Array.isArray(ids)||ids.some(id=>typeof id!=='string')))throw Error()
   if(k.startsWith('thuis.oppas.')){
    const time=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
    for(const a of ['work','stand','food','partner'])if(!Array.isArray(p[a])||p[a].length!==(a==='partner'?1:2)||!p[a].every(time))throw Error()
