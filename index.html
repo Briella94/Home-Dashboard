@@ -942,10 +942,10 @@ nav #clock{margin-bottom:0}
 <dialog id="driveEditor" aria-labelledby="driveTitle">
 <form id="driveForm">
 <h2 id="driveTitle">Autoroutes</h2>
-<fieldset><legend>Route 1</legend><label>Van<input required maxlength="250" name="from1"></label><label>Naar<input required maxlength="250" name="to1"></label></fieldset>
-<fieldset><legend>Route 2</legend><label>Van<input required maxlength="250" name="from2"></label><label>Naar<input required maxlength="250" name="to2"></label></fieldset>
-<fieldset><legend>Route 3 (optioneel)</legend><label>Van<input maxlength="250" name="from3"></label><label>Naar<input maxlength="250" name="to3"></label></fieldset>
-<p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
+<fieldset><legend>Route 1</legend><label>Van<input required maxlength="250" name="from1"></label><label>Naar<input required maxlength="250" name="to1"></label><label style="grid-column:1/-1">Werkprofiel <select name="owner1"></select></label></fieldset>
+<fieldset><legend>Route 2</legend><label>Van<input required maxlength="250" name="from2"></label><label>Naar<input required maxlength="250" name="to2"></label><label style="grid-column:1/-1">Werkprofiel <select name="owner2"></select></label></fieldset>
+<fieldset><legend>Route 3 (optioneel)</legend><label>Van<input maxlength="250" name="from3"></label><label>Naar<input maxlength="250" name="to3"></label><label style="grid-column:1/-1">Werkprofiel <select name="owner3"></select></label></fieldset>
+<p>Bij ziekte van het gekoppelde werkprofiel vervalt de route voor die dag.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
 <fieldset class="driveDays"><legend>Richtingen per werkdag</legend><div class="driveGrid" id="driveGrid"></div></fieldset>
 <details class="settingsBox" open><summary>Extra verversen rond vertrek</summary>
 <p>Elke minuut binnen het tijdvak, anders elk kwartier. Laat beide tijden leeg om extra verversen uit te zetten. Heen geldt vóór 12.00 uur, terug vanaf 12.00 uur.</p>
@@ -3307,6 +3307,13 @@ function migrateDrives(c){
 driveConfig=migrateDrives(driveConfig)
 const driveFields=['from1','to1','from2','to2','from3','to3','tomKey']
 function editDrives(){
+ for(const n of [1,2,3]){
+  const select=driveForm.elements['owner'+n]
+  select.replaceChildren(new Option('Niet gekoppeld',''))
+  people.forEach(([name],i)=>{if(!childProfiles[i])select.add(new Option(name,name))})
+  select.value=driveConfig?.owners?.[n-1]||''
+  if(select.selectedIndex<0)select.selectedIndex=0
+ }
  document.getElementById('driveGrid').innerHTML='<span></span><b>Route 1</b><b>Route 2</b><b>Route 3</b>'+['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag'].map((day,i)=>
   '<span>'+day+'</span>'+[1,2,3].map(n=>'<select aria-label="'+day+' route '+n+'" name="driveDay'+n+'_'+i+'"><option value="both">Beide</option><option value="out">Heen</option><option value="back">Terug</option><option value="off">Uit</option></select>').join('')
  ).join('')
@@ -3319,6 +3326,7 @@ driveForm.onsubmit=e=>{
  e.preventDefault()
  const data=Object.fromEntries(driveFields.map(k=>[k,driveForm.elements[k].value.trim()]))
  if(Boolean(data.from3)!==Boolean(data.to3))return notice('Vul voor route 3 beide adressen in of laat ze allebei leeg.')
+ data.owners=[1,2,3].map(n=>driveForm.elements['owner'+n].value)
  data.windows=readDriveWindows()
  data.schedule=[1,2,3].map(n=>Array.from({length:5},(_,i)=>driveForm.elements['driveDay'+n+'_'+i].value))
  if(driveFields.slice(0,4).some(k=>!data[k]))return notice('Vul alle vier de adressen in.')
@@ -3336,13 +3344,18 @@ function sharedDrives(raw){
  if(Object.values(fields).some(v=>typeof v!=='string')||!Array.isArray(p.schedule)||![2,3].includes(p.schedule.length)||p.schedule.some(row=>!Array.isArray(row)||row.length!==5||row.some(v=>!['out','back','both','off'].includes(v))))throw Error()
  const windows=p.windows??[]
  if(!Array.isArray(windows)||windows.length>6||windows.some(w=>w!==null&&(!Array.isArray(w)||w.length!==2||w.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))||w[0]>=w[1])))throw Error()
- return JSON.stringify({...fields,schedule:p.schedule,windows})
+ const owners=p.owners
+ if(owners!==undefined&&(!Array.isArray(owners)||owners.length!==3||owners.some(x=>typeof x!=='string')))throw Error()
+ return JSON.stringify({...fields,schedule:p.schedule,windows,owners})
 }
-function drivePeriod(d=new Date()){return d.toDateString()+(d.getHours()<12?'am':'pm')}
+function drivePeriod(d=new Date()){return d.toDateString()+(d.getHours()<12?'am':'pm')+':'+drivePairs(driveConfig,d).map(pair=>pair[3]).join(',')}
 function drivePairs(c,d=new Date()){
  if(!c||!driveWeekday(d))return []
  const pairs=[]
+ const day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  for(const n of [1,2,3]){
+  const owner=c.owners?.[n-1]
+  if(owner&&people.some(([name],i)=>name===owner&&!childProfiles[i]&&work[i]?.sick?.[day]))continue
   if(!c['from'+n]||!c['to'+n])continue
   const choice=c.schedule[n-1]?.[d.getDay()-1]
   const a=c['from'+n],b=c['to'+n]
