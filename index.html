@@ -566,9 +566,10 @@ nav #clock{margin-bottom:0}
 .todayTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .todayTop{background:#204f43;color:#fffaf0;border-radius:22px;padding:clamp(16px,3vw,32px);font-size:clamp(14px,1.6vw,19px)}
 .todayTop .border{background:white;color:#204f43}
-.homeClock{display:grid;width:max-content;max-width:100%;text-align:center}
+.homeClock{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:max-content;max-width:100%;text-align:center}
 .homeClock #homeTime+div{line-height:1.25;text-wrap:balance}
-#homeTime{color:white;display:block;font:600 clamp(48px,7vw,86px)/1.1 system-ui;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+/* Balance the negative spacing after the final digit around the date's center. */
+#homeTime{color:white;display:block;font:600 clamp(48px,7vw,86px)/1.1 system-ui;letter-spacing:-.05em;padding-inline-end:.05em;font-variant-numeric:tabular-nums}
 .todayForecast{display:grid;gap:6px;overflow-wrap:anywhere}
 .todayTop #dayWeather,.todayTop #dayWeather .rain{color:inherit;font-size:clamp(16px,2vw,24px);gap:8px}
 .todayTop #dayWeather svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor}
