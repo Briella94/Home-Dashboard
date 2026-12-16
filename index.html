@@ -847,7 +847,12 @@ nav #clock{margin-bottom:0}
 .radioBar small:before{content:"";display:inline-block;width:6px;height:6px;background:#a7bdb4;border-radius:50%;vertical-align:2px;margin-right:6px}
 #liveRadio[data-state=live] small:before{background:#75ffc1;box-shadow:0 0 7px #65ffb9}
 #liveRadio[data-state=error] small{color:#ffcdab;text-transform:none;letter-spacing:0}
-.radioCast{--connected-color:#83ffbd;--disconnected-color:white;width:38px;height:40px;padding:6px;flex:none;cursor:pointer}
+.radioBar button.radioCast{color:white;background:transparent;box-shadow:none;width:40px;height:40px;border-radius:10px}
+#liveRadio[data-cast=connected] button.radioCast{color:#83ffbd;background:#ffffff14}
+.sickLabel{white-space:nowrap;color:#953d34}
+.sickLabel svg{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;margin-right:2px}
+#sickDay{color:#963f37;background:#ffebe7;border-radius:10px;padding:10px 14px}
+#sickDay[hidden]{display:none}
 .radioCast[hidden],.radioOutput[hidden]{display:none!important}
 .radioOutput{font-size:12px;color:#49645b;overflow-wrap:anywhere}
 #liveRadio[data-cast=connected] .radioOutput{color:#17634d;font-weight:650}
@@ -964,7 +969,7 @@ nav #clock{margin-bottom:0}
 </dialog>
 
 <dialog id="workDialog"><h2 id="shiftTitle">Werk aanpassen</h2><p id="shiftInfo"></p><div id="dateParts" class="parts" data-name="Werk" oninput="syncParts(this)"></div><p id="dateHint"></p>
-<button id="skipDay" onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
+<button id="sickDay" onclick="saveShift('sick')">Ziek</button><button id="skipDay" onclick="saveShift('skip')">Hele dag vrij</button><button id="resetDay" onclick="saveShift('reset')">Weekschema herstellen</button>
 <p id="shiftError" role="alert"></p><div class="row"><button onclick="workDialog.close()">Annuleren</button><button class="add" id="saveDay" onclick="saveShift('save')">Opslaan</button></div></dialog>
 <dialog id="detail"><h2>Afspraak</h2><small id="eventTime"></small><p id="detailText"></p><p id="titleSource"></p><div id="titleControls"><label>Titel op het dashboard<input id="localTitle" maxlength="160" autocomplete="off"></label>
 <label id="repeatChoice">Wijzigen voor<select id="titleRange" onchange="updateRange()"><option value="one">Alleen deze keer</option><option value="all">Hele reeks</option></select></label>
@@ -1194,6 +1199,7 @@ function readWork(value){
  row.days=row.days.map((_,j)=>{const parts=clean(value?.days?.[j]);return parts.length?parts:null})
  for(const [d,parts] of Object.entries(value?.changes||{}))if(validDate(d))row.changes[d]=clean(parts)
  if(Array.isArray(value?.skip))for(const d of value.skip)if(validDate(d))row.changes[d]=[]
+ row.sick=Object.fromEntries(Object.keys(value?.sick||{}).filter(d=>validDate(d)&&value.sick[d]===true&&row.changes[d]?.length).map(d=>[d,true]))
  return row
 }
 function segments(parts,name){
@@ -1588,7 +1594,11 @@ function eventPaint(x,i){
  const ids=i==null?group(x):[i]
  return ids.length===1?paint(uncategorizedColor(ids[0]),profilePatterns[ids[0]]?.[0]):''
 }
+function sickLabel(){
+ return '<s>Werk</s> <span class="sickLabel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 9v9m6-12h3m-3 4h2"/></svg>Ziek</span>'
+}
 function caption(x,title=x.t){
+ if(x.sick&&x.col!=null)return sickLabel()
  const name=labels.get(x.category)?.name
  return esc(title)+(name?' · '+esc(name):'')
 }
@@ -2086,8 +2096,9 @@ function workItems(n,i){
   if(i!=null&&i!==col)return []
   const parts=partsFor(activePlan(col),d)
   if(childProfiles[col])return parts.map(([a,b])=>({date:d,a,b,place:'daycare',t:careName(daycare[col])+(i==null?' · '+name:''),col}))
-  const rides=routeInfo(parts).rides||[]
-  return [...parts,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,t:(place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
+  const sick=!!work[col]?.sick?.[d]
+  const rides=sick?[]:routeInfo(parts).rides||[]
+  return [...parts,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,sick,t:(place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
  })
 }
 function openShift(n,col){
@@ -2097,6 +2108,7 @@ function openShift(n,col){
  const plan=activePlan(col)
  const care=childProfiles[col]
  shiftTitle.textContent=care?careName(plan)+' aanpassen':'Werk aanpassen'
+ document.getElementById('sickDay').hidden=!!care
  skipDay.textContent=care?'Geen '+careName(plan).toLowerCase()+' deze dag':'Hele dag vrij'
  if(dateParts.dataset){
   dateParts.dataset.name=care?careName(plan):'Werk'
@@ -2116,15 +2128,20 @@ function saveShift(mode){
  const {date:d,col}=selectedShift
  const care=childProfiles[col]
  const plans=care?daycare.map(readCarePlan):work.map(readWork)
- const parts=mode==='save'?getParts(dateParts):[]
+ if(care&&mode==='sick')return
+ const parts=mode==='sick'?partsFor(plans[col],d):mode==='save'?getParts(dateParts):[]
  const error=shiftErrorText(parts)
  if(error){shiftError.textContent=error;return}
+ if(!care){
+  if(mode==='sick')plans[col].sick[d]=true
+  else delete plans[col].sick[d]
+ }
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
  try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
  if(care)daycare=plans;else work=plans
-scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':care?careName(plans[col])+' aangepast':'Werkdag aangepast')
+scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':mode==='sick'?'Ziek gemeld voor deze dag':care?careName(plans[col])+' aangepast':'Werkdag aangepast')
 }
 function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand(x)&&group(x).length&&(i==null||group(x).includes(i))).concat(workItems(n,i)).sort((a,b)=>a.a.localeCompare(b.a))}
 let menuDay=0
@@ -3245,7 +3262,8 @@ function renderHomeSchedule(now){
  const action=x=>x.col==null?'editEvent('+items.indexOf(x)+')':'showDay(0)'
  const limit=driveConfig&&drivePairs(driveConfig).length&&readMeal(0)?5:3
  const visible=current.slice(0,next.length?1:limit)
- const selected=visible.concat(next.slice(0,limit-visible.length))
+ for(const x of current)if(x.sick&&!visible.includes(x))visible.push(x)
+ const selected=visible.concat(next.slice(0,Math.max(0,limit-visible.length)))
  const lines=selected.map(x=>{
   const active=minutes(x.a)<=m
   const ids=x.col==null?group(x):[x.col]
@@ -3254,7 +3272,7 @@ function renderHomeSchedule(now){
   const dots=ids.slice(0,4).map(i=>'<i style="background:'+profileColor(i)+'"></i>').join('')
   const when=active?'<b>Nu</b>':x.a
   const detail=active?'tot '+x.b:x.b
-  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+esc(title)+dashboardWorkIcon(x)+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
+  return '<button class="briefRow" onclick="'+action(x)+'"><span class="briefTime">'+when+'<small>'+detail+'</small></span><strong>'+(x.sick?sickLabel():esc(title)+dashboardWorkIcon(x))+'</strong><span class="briefWho"><span>'+dots+'</span>'+esc(who)+'</span></button>'
  }).join('')
  const noteLimit=inPreview()?3:2
  const tags=notes.slice(0,noteLimit).map(x=>'<button onclick="'+action(x)+'">'+(isWaste(x)?binIcon:isBirthday(x)?balloons:isWedding(x)?rings:'')+esc(anniversaryTitle(x))+(x.early&&!x.allDay?' · '+x.a:'')+'</button>').join('')
@@ -3574,11 +3592,31 @@ const radioWidget=(()=>{
   }
   draw()
  }
+ let castNote='',castIssue=''
+ async function chooseSpeaker(){
+  if(session){
+   if(confirm('Stoppen met casten naar '+last+'?'))ctx.endCurrentSession(true)
+   return
+  }
+  if(!ctx){
+   castNote=castIssue||'Google Cast wordt geladen. Probeer het zo opnieuw.'
+   draw();return
+  }
+  castNote=''
+  try{await ctx.requestSession()}
+  catch(e){
+   const code=e?.code||e
+   if(code!=='cancel')castNote=ctx.getCastState()==='NO_DEVICES_AVAILABLE'?'Geen speaker gevonden. Controleer of de tablet en soundbar dezelfde wifi gebruiken en Google Cast aanstaat.':'Cast kon niet starten. Open het dashboard in Chrome en probeer opnieuw.'
+   draw()
+  }
+ }
  function setup(){
   if(init)return
   init=true
   function ready(ok){
-   if(!ok||ctx)return
+   if(ctx)return
+   if(!ok){castIssue='Cast is hier niet beschikbaar. Open het dashboard in Chrome op de tablet.';if(castNote){castNote=castIssue;draw()}return}
+   castNote='';castIssue=''
    try{
     const f=window.cast.framework,c=window.chrome.cast
     ctx=f.CastContext.getInstance()
@@ -3592,20 +3630,25 @@ const radioWidget=(()=>{
      if(e.sessionState==='SESSION_ENDED')change(null)
     })
     change(ctx.getCurrentSession());draw()
-   }catch{ctx=null;draw()}
+   }catch{ctx=null;ready(false);draw()}
   }
   if(window.cast?.framework){ready(true);return}
   window.__onGCastApiAvailable=ready
   const script=document.createElement('script')
   script.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1'
+  script.onerror=()=>ready(false)
+  setTimeout(()=>{if(!ctx)ready(false)},10000)
   script.async=true;document.head.appendChild(script)
  }
  function output(box){
   const mode=session?'connected':!ctx?'local':ctx.getCastState()==='NO_DEVICES_AVAILABLE'?'missing':'ready'
   box.dataset.cast=mode
-  box.querySelector('.radioCast').hidden=!ctx
+  const button=box.querySelector('.radioCast')
+  button.onclick=chooseSpeaker
+  button.setAttribute('aria-label',session?'Cast stoppen':'Cast naar speaker')
+  if(session)castNote=''
   const line=box.querySelector('.radioOutput')
-  line.textContent=session?'● '+last:mode==='ready'&&last?'Laatst gebruikt · '+last:''
+  line.textContent=session?'● '+last:castNote?castNote:mode==='ready'&&last?'Laatst gebruikt · '+last:''
   line.hidden=!line.textContent
   const slider=box.querySelector('input')
   slider.disabled=!!session&&!remote.canControlVolume
@@ -3650,7 +3693,7 @@ const radioWidget=(()=>{
  }
  return function mount(){
   const box=document.getElementById('liveRadio')
-  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label><google-cast-launcher class="radioCast" hidden aria-label="Cast naar speaker"></google-cast-launcher></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div><p class="radioCareHint" hidden></p>'
+  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label><button type="button" class="radioCast" aria-label="Cast naar speaker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8V5h20v14h-7M2 12a10 10 0 0 1 10 10M2 16a6 6 0 0 1 6 6M2 20a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div><p class="radioCareHint" hidden></p>'
   box.querySelector('button').onclick=()=>{
    if(session&&(state==='live'||state==='loading')){control.stop();return}
    if(player)stop();else start(selected)
