@@ -837,6 +837,7 @@ nav #clock{margin-bottom:0}
 .homeBrief #homeSchedule{align-self:stretch}
 #driveSlot:empty{display:none}
 #liveRadio{background:linear-gradient(145deg,#fafbf8,#e8eee9);border:1px solid #d5dfd9;border-radius:17px;padding:10px;display:grid;align-content:center;gap:10px;container-type:inline-size;box-shadow:inset 0 1px white}
+.radioCareHint{margin:0;padding:2px 3px;color:#294c40;font-size:13px;line-height:1.4}
 .radioBar{display:flex;align-items:center;gap:11px;background:linear-gradient(115deg,#112f2b,#205349);border-radius:11px;color:white;padding:10px 12px;box-shadow:inset 0 2px 5px #06191559}
 .radioBar button{display:grid;place-items:center;background:#f5fff9;color:#164b3c;border-radius:50%;width:44px;height:44px;flex:none;padding:0;box-shadow:0 2px 0 #afc8bb,0 3px 6px #051e1a61}
 .radioBar svg{width:22px;height:22px;fill:currentColor}
@@ -3266,6 +3267,7 @@ function updateToday(now,force=false){
  time.textContent=value
  const html=renderHomeSchedule(now)
  if(profiles.lastSummary!==html){profiles.innerHTML=html;profiles.lastSummary=html}
+ radioCareHint()
 }
 const driveStorage='dashboard.drives.v1'
 let driveConfig=null,drivePanel=null,drivePanelPeriod='',driveResults=[],drivePending=new Set(),driveVersion=0
@@ -3507,6 +3509,19 @@ document.addEventListener('scroll',()=>{
  clearTimeout(driveScrollTimer)
  driveScrollTimer=setTimeout(checkDrives,300)
 },true)
+function radioCareHint(){
+ const box=document.getElementById('liveRadio')
+ const hint=box?.querySelector('.radioCareHint')
+ if(!hint)return
+ const message=careOn()?({
+  idle:'Zet de tv aan. Kies op de tablet bij Bluetooth de Samsung-tv en tik dan op een zender.',
+  loading:'De radio laadt. Wacht even tot er Live staat.',
+  live:'Geluid uit de tablet? Kies bij Bluetooth de Samsung-tv en bevestig zo nodig op de tv. Tik op pauze om te stoppen.',
+  error:'De zender laadt niet. Controleer de wifi en tik opnieuw op de zender of kies een andere.'
+ })[box.dataset.state]:''
+ hint.hidden=!message
+ if(hint.textContent!==message)hint.textContent=message||''
+}
 const radioWidget=(()=>{
  const logos=["https://upload.wikimedia.org/wikipedia/commons/1/12/Sky_Radio_logo_2019.svg","https://upload.wikimedia.org/wikipedia/commons/7/70/Qmusic_logo.svg","https://upload.wikimedia.org/wikipedia/commons/3/3a/Logo_Radio_538_2014.svg","https://upload.wikimedia.org/wikipedia/commons/1/19/Radio_10_logo_2019.svg"]
  const stations=[['Sky Radio','SKYRADIO'],['Qmusic','Qmusic'],['538','RADIO538'],['Radio 10','RADIO10']]
@@ -3515,6 +3530,7 @@ const radioWidget=(()=>{
   const box=document.getElementById('liveRadio')
   if(!box)return
   box.dataset.state=state
+  radioCareHint()
   const active=!!player
   const play=box.querySelector('button')
   play.setAttribute('aria-label',active?'Pauzeren':'Afspelen')
@@ -3545,7 +3561,7 @@ const radioWidget=(()=>{
  }
  return function mount(){
   const box=document.getElementById('liveRadio')
-  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div>'
+  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div><p class="radioCareHint" hidden></p>'
   box.querySelector('button').onclick=()=>player?stop():start(selected)
   box.querySelector('input').oninput=e=>{volume=e.target.value/100;if(player)player.volume=volume}
   box.querySelectorAll('[data-station]').forEach((b,i)=>b.onclick=()=>{if(!player||selected!==i)start(i)})
