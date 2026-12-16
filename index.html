@@ -161,6 +161,7 @@ button.card{font-weight:inherit}
 .careOption{padding:9px 0;border-top:1px solid #dfe6de}
 .careOption>label{flex:1;min-width:170px;font-size:15px;display:flex;align-items:center;gap:9px;font-weight:600;min-height:38px}
 #careNoteInput{display:block;width:100%;margin-top:6px;border:1px solid #c7d4cb;border-radius:9px;padding:10px;font:inherit;color:inherit;resize:vertical}
+.careIllness{margin:4px 0 10px;padding:7px 12px;border-radius:9px;background:#eff4f1;color:#39594e;font-size:14px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}
 #careNotice{background:#ffebe3;color:#632c1d;border:1px solid #e8ad96;border-left:6px solid #b94a28;padding:13px 18px;flex-shrink:0;margin-bottom:14px}
 #careNotice strong{display:flex;align-items:center;gap:8px;font-size:18px;color:#903619}
 #careNotice svg{width:21px;height:21px}
@@ -2583,8 +2584,9 @@ function renderCareSchedule(now){
  if(p.show.partner&&!sick)rows.push({title:(partner||'Partner')+' thuis',a:p.partner[0]})
  const m=now.getHours()*60+now.getMinutes()
  const illness=partner+' is ziek'
- const notes=sick&&!(p.note||'').split('\n').some(line=>line.trim()===illness)?[illness,p.note].filter(Boolean).join('\n'):p.note
- const note=notes?'<div id="careNotice"><strong>Bijzonderheden</strong><div id="careNoteText">'+esc(notes)+'</div></div>':''
+ const autoNote=sick&&!(p.note||'').split('\n').some(line=>line.trim()===illness)
+ const note=(autoNote?'<div class="careIllness" aria-label="Bijzonderheid">'+esc(illness)+'</div>':'')+
+  (p.note?'<div id="careNotice"><strong>Bijzonderheden</strong><div id="careNoteText">'+esc(p.note)+'</div></div>':'')
  return heading+note+rows.sort((x,y)=>minutes(x.a)-minutes(y.a)).map(x=>{
   const active=x.b&&minutes(x.a)<=m&&m<careEndMin(x.b)
   return '<div class="briefRow careLine"><span class="briefTime">'+esc(x.a)+(x.b?' – '+esc(x.b):'')+'</span><strong>'+esc(x.title)+'</strong>'+(active?'<b>Nu</b>':'')+'</div>'
