@@ -836,17 +836,25 @@ nav #clock{margin-bottom:0}
 .homeBrief:has(#drives){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .homeBrief #homeSchedule{align-self:stretch}
 #driveSlot:empty{display:none}
-#liveRadio{background:white;border:1px solid #dfe7df;border-radius:16px;padding:12px;display:grid;align-content:center;gap:10px;container-type:inline-size}
-.radioBar{display:flex;align-items:center;gap:10px}
-.radioBar button{display:grid;place-items:center;background:#17634d;color:white;border-radius:50%;width:44px;height:44px;flex:none;padding:0}
-.radioBar svg{width:21px;height:21px;fill:currentColor}
-.radioBar small,.radioBar strong{display:block;line-height:1.25}
-.radioBar small{color:#49645b;font-size:12px}
-.radioBar input[type=range]{margin:0 0 0 auto;accent-color:#17634d;width:34%;min-width:0;height:36px;padding:0}
-.stationList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.stationList button{padding:4px 2px;background:#f1f5f2;color:#33594b;border-radius:10px;font-size:14px;font-weight:650;min-height:40px}
-.stationList button[aria-pressed=true]{background:#dff3e8;color:#11533d;box-shadow:inset 0 0 0 1.5px #308264}
-@container(max-width:300px){.stationList{grid-template-columns:repeat(2,1fr)}}
+#liveRadio{background:linear-gradient(145deg,#fafbf8,#e8eee9);border:1px solid #d5dfd9;border-radius:17px;padding:10px;display:grid;align-content:center;gap:10px;container-type:inline-size;box-shadow:inset 0 1px white}
+.radioBar{display:flex;align-items:center;gap:11px;background:linear-gradient(115deg,#112f2b,#205349);border-radius:11px;color:white;padding:10px 12px;box-shadow:inset 0 2px 5px #06191559}
+.radioBar button{display:grid;place-items:center;background:#f5fff9;color:#164b3c;border-radius:50%;width:44px;height:44px;flex:none;padding:0;box-shadow:0 2px 0 #afc8bb,0 3px 6px #051e1a61}
+.radioBar svg{width:22px;height:22px;fill:currentColor}
+.radioBar small,.radioBar strong{display:block;line-height:1.25;color:inherit}
+.radioBar strong{font-size:clamp(16px,5cqw,20px)}
+.radioBar small{color:#b4e4ce;font-size:11px;font-weight:650;letter-spacing:1px;text-transform:uppercase}
+.radioBar small:before{content:"";display:inline-block;width:6px;height:6px;background:#a7bdb4;border-radius:50%;vertical-align:2px;margin-right:6px}
+#liveRadio[data-state=live] small:before{background:#75ffc1;box-shadow:0 0 7px #65ffb9}
+#liveRadio[data-state=error] small{color:#ffcdab;text-transform:none;letter-spacing:0}
+.radioBar label{margin-left:auto;display:flex;align-items:center;gap:6px;width:34%;min-width:0;color:#e3f6eb}
+.radioBar label svg{width:18px;flex:none}
+.radioBar input[type=range]{margin:0;accent-color:#a5e8c9;width:100%;min-width:0;height:36px;padding:0}
+.stationList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-bottom:2px}
+.stationList button{display:grid;place-items:center;min-width:0;padding:5px;background:white;color:#33594b;border:1px solid #d5dfd9;border-radius:10px;font-size:13px;font-weight:650;min-height:46px;box-shadow:0 2px 0 #c6d3cb,0 3px 5px #12382b12}
+.stationList img{width:100%;max-width:76px;height:34px;object-fit:contain}
+.stationList button[aria-pressed=true]{border-color:#197458;box-shadow:inset 0 0 0 1px #197458,inset 0 2px 5px #1a584521;background:#f5fff9;transform:translateY(2px)}
+.stationList button:active,.radioBar button:active{transform:translateY(2px);box-shadow:none}
+@container(max-width:295px){.radioBar{padding:8px;gap:7px}.radioBar label svg{display:none}.stationList{gap:4px}}
 @media(min-width:781px) and (min-height:501px){
  .todayHome>.homeBrief{flex-grow:1}
  .todayHome .homeSide>#liveRadio{flex:1 0 auto}
@@ -3500,11 +3508,13 @@ document.addEventListener('scroll',()=>{
  driveScrollTimer=setTimeout(checkDrives,300)
 },true)
 const radioWidget=(()=>{
+ const logos=["https://upload.wikimedia.org/wikipedia/commons/1/12/Sky_Radio_logo_2019.svg","https://upload.wikimedia.org/wikipedia/commons/7/70/Qmusic_logo.svg","https://upload.wikimedia.org/wikipedia/commons/3/3a/Logo_Radio_538_2014.svg","https://upload.wikimedia.org/wikipedia/commons/1/19/Radio_10_logo_2019.svg"]
  const stations=[['Sky Radio','SKYRADIO'],['Qmusic','Qmusic'],['538','RADIO538'],['Radio 10','RADIO10']]
  let selected=0,player=null,state='idle',volume=.65
  function draw(){
   const box=document.getElementById('liveRadio')
   if(!box)return
+  box.dataset.state=state
   const active=!!player
   const play=box.querySelector('button')
   play.setAttribute('aria-label',active?'Pauzeren':'Afspelen')
@@ -3535,7 +3545,7 @@ const radioWidget=(()=>{
  }
  return function mount(){
   const box=document.getElementById('liveRadio')
-  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'">'+name+'</button>').join('')+'</div>'
+  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label></div><div class="stationList">'+stations.map(([name],i)=>'<button type="button" data-station="'+i+'" aria-label="'+name+'"><img referrerpolicy="no-referrer" src="'+logos[i]+'" alt="'+name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div>'
   box.querySelector('button').onclick=()=>player?stop():start(selected)
   box.querySelector('input').oninput=e=>{volume=e.target.value/100;if(player)player.volume=volume}
   box.querySelectorAll('[data-station]').forEach((b,i)=>b.onclick=()=>{if(!player||selected!==i)start(i)})
