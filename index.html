@@ -1497,7 +1497,9 @@ function highlightPaint(x,compact){
   return color==='#e1e9fa'?'background:#e1e9fa;color:#29446b':paint(color,'plain')
  }
  const cat=labels.get(x.category)
- if(!compact)return cat?eventPaint(x):''
+ // Keep featured day notices visually distinct from their Google category.
+ // Their own classes provide green for waste, pink for birthdays and gold for weddings.
+ if(!compact)return ''
  if(!isBirthday(x)&&!isWaste(x))return ''
  const tint=cat?googleShade(cat.color,76):isBirthday(x)?'#f8e4ee':'#e1efd5'
  return 'background-color:'+tint
