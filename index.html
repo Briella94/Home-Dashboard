@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#214e42">
+<meta name="theme-color" content="#3f5063">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
 <style id="thuisStyle">
@@ -857,6 +857,11 @@ nav #clock{margin-bottom:0}
 #liveRadio[data-state=error] small{color:#ffcdab;text-transform:none;letter-spacing:0}
 .radioBar button.radioCast{color:white;background:transparent;box-shadow:none;width:40px;height:40px;border-radius:10px}
 #liveRadio[data-cast=connected] button.radioCast{color:#83ffbd;background:#ffffff14}
+.spotifyControls{display:none;gap:3px;flex:none}
+#liveRadio[data-source=spotify] .spotifyControls{display:flex}
+#liveRadio[data-source=spotify] .radioCast{display:none}
+.radioBar .spotifyControls button{width:38px;height:38px;background:transparent;color:white;box-shadow:none;border-radius:9px}
+.radioBar .spotifyControls button:hover{background:#ffffff14}
 .sickLabel{white-space:nowrap;color:#953d34}
 .sickLabel svg{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;margin-right:2px}
 #sickDay{color:#963f37;background:#ffebe7;border-radius:10px;padding:10px 14px}
@@ -874,6 +879,12 @@ nav #clock{margin-bottom:0}
 .stationList button{display:grid;place-items:center;min-width:0;padding:5px;background:white;color:#33594b;border:1px solid #d5dfd9;border-radius:10px;font-size:13px;font-weight:650;min-height:46px;box-shadow:0 2px 0 #c6d3cb,0 3px 5px #12382b12}
 .stationList img{width:100%;max-width:76px;height:34px;object-fit:contain}
 .stationList button[aria-pressed=true]{border-color:#197458;box-shadow:inset 0 0 0 1px #197458,inset 0 2px 5px #1a584521;background:#f5fff9;transform:translateY(2px)}
+.stationList .spotifyChoice{background:#121212;color:white;border-color:#121212;font-size:15px;letter-spacing:-.3px}
+.stationList .spotifyChoice svg{width:25px;height:25px;margin-right:5px;fill:#1ed760;vertical-align:-6px}
+.stationList .spotifyChoice[aria-pressed=true]{background:#121212;color:white;border-color:#1ed760;box-shadow:inset 0 0 0 1px #1ed760,inset 0 2px 5px #000}
+.spotifySettings code{display:block;overflow-wrap:anywhere;margin:5px 0 12px;padding:8px;background:#edf2ef;border-radius:8px;font-size:12px}
+.spotifySettings input{display:block;width:100%;margin:5px 0 12px;border:1px solid #becfc8;border-radius:9px;padding:10px;font:inherit;color:inherit}
+.spotifySettings select{max-width:100%;padding:9px;border:1px solid #becfc8;border-radius:9px;background:white;color:inherit}
 .stationList button:active,.radioBar button:active{transform:translateY(2px);box-shadow:none}
 @container(max-width:295px){.radioBar{padding:8px;gap:7px}.radioBar label svg{display:none}.stationList{gap:4px}}
 @media(min-width:781px) and (min-height:501px){
@@ -893,13 +904,41 @@ nav #clock{margin-bottom:0}
 .alertCard.frost{background:#ddf0ff;color:#174768}
 .alertCard>svg{position:absolute;z-index:-1;right:0;bottom:-8%;height:112%;max-width:45%;stroke:currentColor;fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;opacity:.13}
 .alertError{font-size:13px;color:#415b56}
+:root{--ui-deep:#3f5063;--ui-main:#536b82;--ui-hover:#647d94;--ui-ink:#34495e;--ui-soft:#e1e9f0;--ui-pale:#eef2f5;--ui-line:#c9d4dd;--ui-accent:#dbe7f0}
+body{color:var(--ui-ink)}
+button:hover{background-color:var(--ui-soft)}
+nav{background:var(--ui-deep)}
+nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-deep)}
+.add{background:var(--ui-main)}.add:hover{background:var(--ui-hover)}
+.switch{background:var(--ui-soft)}
+.selected{background:var(--ui-main)}
+.home{background:#e8edf2}
+.band{background:var(--ui-main)}
+.band.solo{color:var(--ui-ink)}
+#message{background:var(--ui-deep)}
+#namesDialog output,.profileBox[open]>summary,.roster .undoDay,#dayWeather{color:var(--ui-main)}
+.choice input,#namesForm .shiftLine input[type=checkbox],#namesForm .childFlag input.isChild,#namesForm #sameRide,#shadeBar input{accent-color:var(--ui-main)}
+.briefHead .careViews button[aria-pressed=true]{background:var(--ui-main)}
+.careLine b,.briefHead button,.previewStyle .briefHead button,.previewStyle .tomorrowPanel button,.sourceLink{color:var(--ui-main)}
+.todayTop{background:var(--ui-deep)}
+.todayTop .border,#placeMenu,.extraGrid a,.plannedRecipes a{color:var(--ui-deep)}
+#styleChoice select,#rotatePhone[open]{color:var(--ui-main)}
+.previewStyle{--pine:#40566c;--line:#dbe3ea;--paper:#f4f6f8;--soft:0 3px 12px #34495e12}
+.previewStyle #board.week .weekDay .date.selected{background:#dde7ef;color:#40566c}
+#liveRadio{background:linear-gradient(145deg,#fafbfc,#e5ebf0);border-color:var(--ui-line)}
+.radioCareHint{color:var(--ui-ink)}
+.radioBar{background:linear-gradient(115deg,#314356,#566f86);box-shadow:inset 0 2px 5px #1d2b3959}
+.radioBar small{color:#d1e1ed}
+.radioOutput{color:#607286}
+.stationList button{color:var(--ui-main);border-color:var(--ui-line);box-shadow:0 2px 0 #bac7d1,0 3px 5px #34495e12}
+.stationList button[aria-pressed=true]{border-color:var(--ui-main);box-shadow:inset 0 0 0 1px var(--ui-main),inset 0 2px 5px #34495e21;background:#f5f8fa}
 </style>
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=2" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="kidsTab" onclick="leaveSettings(()=>openExtra('kids'))"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 11v1m6-1v1m-6 3q3 3 6 0M12 3q5 5 0 4"/></svg>Kinderen</button><button id="recipesTab" onclick="leaveSettings(()=>openExtra('recipes'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>Recepten</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><img width="40" height="40" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDAuNUMzMC43Njk2IDAuNSAzOS41IDkuMjMwNDUgMzkuNSAyMEMzOS41IDMwLjc2OTYgMzAuNzY5NiAzOS41IDIwIDM5LjVDOS4yMzA0NSAzOS41IDAuNSAzMC43Njk2IDAuNSAyMEMwLjUgOS4yMzA0NSA5LjIzMDQ1IDAuNSAyMCAwLjVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgMC41QzMwLjc2OTYgMC41IDM5LjUgOS4yMzA0NSAzOS41IDIwQzM5LjUgMzAuNzY5NiAzMC43Njk2IDM5LjUgMjAgMzkuNUM5LjIzMDQ1IDM5LjUgMC41IDMwLjc2OTYgMC41IDIwQzAuNSA5LjIzMDQ1IDkuMjMwNDUgMC41IDIwIDAuNVoiIHN0cm9rZT0iIzc0Nzc3NSIvPgo8bWFzayBpZD0ibWFzazBfMTI5OF8xMjUwNyIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiPgo8cGF0aCBkPSJNMjkuMzk4NyAxOC4xODE0SDE5Ljk4NDlWMjIuMDQ0NUgyNS4zNTk4QzI1LjEyODYgMjMuMjk0IDI0LjQyOTQgMjQuMzU5NiAyMy4zNjc2IDI1LjA3MTJDMjIuNDc0NiAyNS42NzE2IDIxLjMyNjYgMjYuMDIxMSAxOS45ODQ5IDI2LjAyMTFDMTcuMzg2NCAyNi4wMjExIDE1LjE4MjMgMjQuMjY2NiAxNC4zOTQ3IDIxLjkwMDRDMTQuMTk1MiAyMS4yOTg5IDE0LjA4NTMgMjAuNjU5OSAxNC4wODUzIDE5Ljk5ODNDMTQuMDg1MyAxOS4zMzY3IDE0LjE5NTIgMTguNjk2NiAxNC4zOTQ3IDE4LjA5NjJDMTUuMTgyMyAxNS43MzExIDE3LjM4NjQgMTMuOTc1NSAxOS45ODQ5IDEzLjk3NTVDMjEuNDUyNCAxMy45NzU1IDIyLjc2NyAxNC40ODE2IDIzLjgwMzkgMTUuNDcxM0wyNi42NjUzIDEyLjYwNTdDMjQuOTM2IDEwLjk5MDggMjIuNjc4NiAxMCAxOS45ODQ5IDEwQzE2LjA4MzIgMTAgMTIuNzA1IDEyLjI0MTQgMTEuMDYxOCAxNS41MDc2QzEwLjM4MyAxNi44NTkyIDEwIDE4LjM4MzQgMTAgMTkuOTk5NEMxMCAyMS42MTU1IDEwLjM4MyAyMy4xMzk2IDExLjA2MTggMjQuNDkxM0MxMi43MDUgMjcuNzU5NyAxNi4wODMyIDMwIDE5Ljk4NDkgMzBDMjIuNjc5NyAzMCAyNC45NDg1IDI5LjExMzcgMjYuNjAxOCAyNy41ODYxQzI4LjQ4ODcgMjUuODQ1MiAyOS41NzMyIDIzLjI3MDIgMjkuNTczMiAyMC4yMjc1QzI5LjU3MzIgMTkuNTE4MiAyOS41MTMxIDE4LjgzNSAyOS4zOTg3IDE4LjE4MjVWMTguMTgxNFoiIGZpbGw9IiNFOTRGRkYiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzEyOThfMTI1MDcpIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8xMjk4XzEyNTA3KSI+CjxnIGNsaXAtcGF0aD0idXJsKCNwYWludDBfYW5ndWxhcl8xMjk4XzEyNTA3X2NsaXBfcGF0aCkiIGRhdGEtZmlnbWEtc2tpcC1wYXJzZT0idHJ1ZSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMC4wMDgwNDEyOSAtMC4wMDgwNTE4NiAwLjAwODA0MTI4IDAuMDA4MDUxODYgMTkuNjgxOSAxOS43OTI3KSI+PGZvcmVpZ25PYmplY3QgeD0iLTIxMDUuNjQiIHk9Ii0yMTA1LjY0IiB3aWR0aD0iNDIxMS4yOSIgaGVpZ2h0PSI0MjExLjI5Ij48ZGl2IHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIiBzdHlsZT0iYmFja2dyb3VuZDpjb25pYy1ncmFkaWVudChmcm9tIDkwZGVnLHJnYmEoMjU1LCA3MCwgNjUsIDEpIDBkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgNC4xNDU1NWRlZyxyZ2JhKDQ5LCAxMzQsIDI1NSwgMSkgMzkuMTU0ZGVnLHJnYmEoNDksIDEzNCwgMjU1LCAxKSA3Mi4wMDQ0ZGVnLHJnYmEoMCwgMTY1LCAxODMsIDEpIDk2Ljc0NjNkZWcscmdiYSgxNCwgMTg4LCA5NSwgMSkgMTIwLjg5N2RlZyxyZ2JhKDE0LCAxODgsIDk1LCAxKSAxNTQuNzIyZGVnLHJnYmEoMTA4LCAxOTYsIDAsIDEpIDE3OS4xMzZkZWcscmdiYSgyNTUsIDIwNCwgMCwgMSkgMjAzLjU4OGRlZyxyZ2JhKDI1NSwgMjExLCAyMCwgMSkgMjI2LjkxNWRlZyxyZ2JhKDI1NSwgMjA0LCAwLCAxKSAyNTEuNjg4ZGVnLHJnYmEoMjU1LCAxMDYsIDQzLCAxKSAyNzMuMTI5ZGVnLHJnYmEoMjUzLCA3MCwgNjUsIDEpIDI4OS4zMDVkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgMzU5LjU5M2RlZyxyZ2JhKDI1NSwgNzAsIDY1LCAxKSAzNjBkZWcpO2hlaWdodDoxMDAlO3dpZHRoOjEwMCU7b3BhY2l0eToxIj48L2Rpdj48L2ZvcmVpZ25PYmplY3Q+PC9nPjwvZz48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIgZGF0YS1maWdtYS1ncmFkaWVudC1maWxsPSJ7JiMzNDt0eXBlJiMzNDs6JiMzNDtHUkFESUVOVF9BTkdVTEFSJiMzNDssJiMzNDtzdG9wcyYjMzQ7Olt7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMDExNTE1NDE3MTM2MjUxOTI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMTA4NzYxMjIxMTcwNDI1NDJ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMTkyMTU2ODY2MTkyODE3NjksJiMzNDtnJiMzNDs6MC41MjU0OTAyMjQzNjE0MTk2OCwmIzM0O2ImIzM0OzoxLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yMDAwMTIyOTY0MzgyMTcxNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wLCYjMzQ7ZyYjMzQ7OjAuNjQ3MDU4ODQ0NTY2MzQ1MjEsJiMzNDtiJiMzNDs6MC43MTc2NDcwNzU2NTMwNzYxNywmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjI2ODczOTYxMDkxMDQxNTY1fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjA1NDkwMTk2MTIzNzE5MjE1NCwmIzM0O2cmIzM0OzowLjczNzI1NDkxNzYyMTYxMjU1LCYjMzQ7YiYjMzQ7OjAuMzcyNTQ5MDI3MjA0NTEzNTUsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4zMzU4MjUwODU2Mzk5NTM2MX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDI5NzgzMzQ0MjY4Nzk4ODN9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuNDI1Mjg3ODEyOTQ4MjI2OTMsJiMzNDtnJiMzNDs6MC43NzIzMTQ0MjkyODMxNDIwOSwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC40OTc2MDEzMzAyODAzMDM5Nn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuODAwMDAwMDExOTIwOTI4OTYsJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNTY1NTIzMzI2Mzk2OTQyMTR9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgyNzQ1MDk5MDY3Njg3OTg4LCYjMzQ7YiYjMzQ7OjAuMDc4NDMxMzc1MzI0NzI2MTA1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNjMwMzE5NTk1MzM2OTE0MDZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjY5OTEzMjA4NDg0NjQ5NjU4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC40MTg0MjEyMzg2NjA4MTIzOCwmIzM0O2ImIzM0OzowLjE2OTE3MzE4MTA1Njk3NjMyLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNzU4NjkwMjk3NjAzNjA3MTh9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuOTkyMTU2ODYzMjEyNTg1NDUsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuODAzNjI0MDkzNTMyNTYyMjZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjI3NDUwOTgxNzM2MTgzMTY3LCYjMzQ7YiYjMzQ7OjAuMjU0OTAxOTc1MzkzMjk1MjksJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC45OTg4NzAzMTMxNjc1NzIwMn1dLCYjMzQ7c3RvcHNWYXImIzM0OzpbeyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjAxMTUxNTQxNzEzNjI1MTkyNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4xOTIxNTY4NjYxOTI4MTc2OSwmIzM0O2cmIzM0OzowLjUyNTQ5MDIyNDM2MTQxOTY4LCYjMzQ7YiYjMzQ7OjEuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjEwODc2MTIyMTE3MDQyNTQyfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMjAwMDEyMjk2NDM4MjE3MTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMCwmIzM0O2cmIzM0OzowLjY0NzA1ODg0NDU2NjM0NTIxLCYjMzQ7YiYjMzQ7OjAuNzE3NjQ3MDc1NjUzMDc2MTcsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yNjg3Mzk2MTA5MTA0MTU2NX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMzM1ODI1MDg1NjM5OTUzNjF9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMDU0OTAxOTYxMjM3MTkyMTU0LCYjMzQ7ZyYjMzQ7OjAuNzM3MjU0OTE3NjIxNjEyNTUsJiMzNDtiJiMzNDs6MC4zNzI1NDkwMjcyMDQ1MTM1NSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjQyOTc4MzM0NDI2ODc5ODgzfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjQyNTI4NzgxMjk0ODIyNjkzLCYjMzQ7ZyYjMzQ7OjAuNzcyMzE0NDI5MjgzMTQyMDksJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDk3NjAxMzMwMjgwMzAzOTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjU2NTUyMzMyNjM5Njk0MjE0fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44Mjc0NTA5OTA2NzY4Nzk4OCwmIzM0O2ImIzM0OzowLjA3ODQzMTM3NTMyNDcyNjEwNSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjYzMDMxOTU5NTMzNjkxNDA2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44MDAwMDAwMTE5MjA5Mjg5NiwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC42OTkxMzIwODQ4NDY0OTY1OH0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuNDE4NDIxMjM4NjYwODEyMzgsJiMzNDtiJiMzNDs6MC4xNjkxNzMxODEwNTY5NzYzMiwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjc1ODY5MDI5NzYwMzYwNzE4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjk5MjE1Njg2MzIxMjU4NTQ1LCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjgwMzYyNDA5MzUzMjU2MjI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuOTk4ODcwMzEzMTY3NTcyMDJ9XSwmIzM0O3RyYW5zZm9ybSYjMzQ7OnsmIzM0O20wMCYjMzQ7OjE2LjA4MjU3MTAyOTY2MzA4NiwmIzM0O20wMSYjMzQ7OjE2LjA4MjU2OTEyMjMxNDQ1MywmIzM0O20wMiYjMzQ7OjMuNTk5MzM0NzE2Nzk2ODc1MCwmIzM0O20xMCYjMzQ7Oi0xNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTEmIzM0OzoxNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTImIzM0OzoxOS43OTI2NjU0ODE1NjczODN9LCYjMzQ7b3BhY2l0eSYjMzQ7OjEuMCwmIzM0O2JsZW5kTW9kZSYjMzQ7OiYjMzQ7Tk9STUFMJiMzNDssJiMzNDt2aXNpYmxlJiMzNDs6dHJ1ZX0iLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyMV9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjIwLjA0OTYiIGN5PSIyMC4yNDEzIiByeD0iNS4zOTYzNCIgcnk9IjIuODM1MzciIHRyYW5zZm9ybT0icm90YXRlKDI0LjQ0NzMgMjAuMDQ5NiAyMC4yNDEzKSIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIyX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMzMuMzUzOCIgY3k9IjE4LjIxNTUiIHJ4PSI3LjQzOTE4IiByeT0iMy4wOTM1NyIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjUuMjc0NCIgY3k9IjE2LjIxOTUiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNDY0MSIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI0X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjkuNTQyNyIgY3k9IjEyLjkyNjgiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNUI4QiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI1X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjQuNDgxNyIgY3k9IjE5Ljg3OCIgcng9IjguNTA2MSIgcnk9IjMuMTA5NzYiIGZpbGw9IiMzMTg2RkYiLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyNl9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjI1LjE4NDIiIGN5PSIxNC4wMTk3IiByeD0iNC41Mzg4MiIgcnk9IjIuMzc4MDUiIHRyYW5zZm9ybT0icm90YXRlKC0yOC42NTk5IDI1LjE4NDIgMTQuMDE5NykiIGZpbGw9IiNGRjQ2NDEiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMTI5OF8xMjUwNyIgeD0iNS4yNTkyMiIgeT0iNC45MDY2OCIgd2lkdGg9IjI5LjczODEiIGhlaWdodD0iMjkuNzcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9InBhaW50MF9hbmd1bGFyXzEyOThfMTI1MDdfY2xpcF9wYXRoIj48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIvPjwvY2xpcFBhdGg+PGZpbHRlciBpZD0iZmlsdGVyMV9mXzEyOThfMTI1MDciIHg9IjEyLjk5NzciIHk9IjE0LjgyOCIgd2lkdGg9IjE0LjEwMzgiIGhlaWdodD0iMTAuODI2NSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMTI5OF8xMjUwNyIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyMl9mXzEyOThfMTI1MDciIHg9IjIzLjkxNDYiIHk9IjEzLjEyMTkiIHdpZHRoPSIxOC44Nzg0IiBoZWlnaHQ9IjEwLjE4NzEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjNfZl8xMjk4XzEyNTA3IiB4PSIxNS44NjU5IiB5PSIxMS44NDE1IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjRfZl8xMjk4XzEyNTA3IiB4PSIyMC4xMzQxIiB5PSI4LjU0ODc4IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjVfZl8xMjk4XzEyNTA3IiB4PSIxMy45NzU2IiB5PSIxNC43NjgzIiB3aWR0aD0iMjEuMDEyMiIgaGVpZ2h0PSIxMC4yMTk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXI2X2ZfMTI5OF8xMjUwNyIgeD0iMTkuMDQwNCIgeT0iOS4wMDQyIiB3aWR0aD0iMTIuMjg3OCIgaGVpZ2h0PSIxMC4wMzA5IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo="></button><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div><footer><small>Menu op dit apparaat</small></footer></main>
-<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.17.3</small><label class="settingsBox" id="styleChoice">Weergave op dit apparaat<select id="styleSelect" onchange="selectStyle(this.value)"><option value="classic">Klassiek</option><option value="preview">Proefstijl</option></select></label><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.17.4</small><label class="settingsBox" id="styleChoice">Weergave op dit apparaat<select id="styleSelect" onchange="selectStyle(this.value)"><option value="classic">Klassiek</option><option value="preview">Proefstijl</option></select></label><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <details id="googleIds"><summary>Client-ID en agenda-ID</summary>
 <label>Client ID<input id="clientField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="…apps.googleusercontent.com"></label>
@@ -921,6 +960,12 @@ nav #clock{margin-bottom:0}
 <select id="zoneChoice" aria-label="Extra tijdzone" onchange="saveZone(this.value)"></select>
 <button type="button" class="border" onclick="saveZone('')">Uitzetten</button></div>
 <p id="zoneStatus" role="status"></p><small>−1 is de vorige dag, +1 de volgende dag. Je keuze wordt direct opgeslagen.</small></details>
+<details class="settingsBox spotifySettings" id="spotifyPanel"><summary>Spotify op de soundbar</summary>
+<p>Maak een app aan in het <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify Developer Dashboard</a> en registreer onderstaande Redirect URI exact. Vul alleen de Client ID in, nooit een Client Secret.</p>
+<code id="spotifyRedirect"></code><label>Spotify Client ID<input id="spotifyClient" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="32 tekens"></label>
+<div class="row"><button type="button" class="add" onclick="connectSpotify()">Verbinden met Spotify</button><button type="button" onclick="disconnectSpotify()">Loskoppelen</button></div>
+<p id="spotifyStatus" role="status"></p><div id="spotifyDeviceRow" hidden><label>Soundbar <select id="spotifyDevice" onchange="chooseSpotifyDevice(this.value)"></select></label> <button type="button" class="border" onclick="refreshSpotifyDevices()">Speakers vernieuwen</button></div>
+<small>De Client ID, gekozen apparaatnaam en Spotify-sessie blijven alleen in deze browser. Spotify start alleen als het volume van de gekozen speaker tot maximaal 10% kan worden gezet.</small></details>
 <details class="settingsBox"><summary>Autoroutes op het dashboard</summary><button type="button" class="border" onclick="editDrives()">Routes en werkdagen instellen</button></details>
 <details class="settingsBox" id="weatherPanel"><summary>Weer op het dashboard en in de dagweergave</summary>
 <p id="weatherCurrent" role="status"></p><div id="savedPlaces"></div><form onsubmit="findPlace(event)" class="row"><input id="weatherQuery" type="search" required minlength="2" placeholder="Plaatsnaam" aria-label="Plaatsnaam"><button class="add">Zoeken</button></form>
@@ -1408,7 +1453,7 @@ function editNames(i=0){
  commonPattern.updateTexture?.()
  fillRows(currentRows())
  document.getElementById("connection").open=!token
- zoneFilter.value='';zoneOptions();weatherSettings();prepareGoogle();window.scrollTo(0,0)
+ zoneFilter.value='';zoneOptions();weatherSettings();prepareGoogle();prepareSpotify();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
@@ -3693,10 +3738,197 @@ document.addEventListener('scroll',()=>{
  clearTimeout(driveScrollTimer)
  driveScrollTimer=setTimeout(checkDrives,300)
 },true)
+const spotifyPlayer=(()=>{
+ const configKey='thuis.spotify.v1',tokenKey='thuis.spotify.tokens.v1',authKey='thuis.spotify.auth.v1'
+ const scopes='user-read-playback-state user-modify-playback-state user-read-currently-playing'
+ let config={},tokens={},devices=[],device=null,state='idle',title='Spotify',note='',playing=false,busy=false
+ let change=()=>{},stopRadio=()=>{},selectSpotify=()=>{},attached=false,startAfterLogin=false,pollTimer
+ try{config=JSON.parse(localStorage.getItem(configKey)||'{}')||{}}catch{}
+ try{tokens=JSON.parse(localStorage.getItem(tokenKey)||'{}')||{}}catch{}
+ const redirect=()=>location.origin+location.pathname
+ function saveConfig(){localStorage.setItem(configKey,JSON.stringify(config))}
+ function saveTokens(){localStorage.setItem(tokenKey,JSON.stringify(tokens))}
+ function setStatus(text){note=text;const el=document.getElementById('spotifyStatus');if(el)el.textContent=text;change()}
+ function cleanUrl(){
+  const url=new URL(location.href)
+  for(const key of ['code','state','error'])url.searchParams.delete(key)
+  history.replaceState(null,'',url.pathname+(url.search?'?'+url.searchParams:'')+url.hash)
+ }
+ function random(size=48){
+  const bytes=crypto.getRandomValues(new Uint8Array(size))
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+ }
+ async function challenge(verifier){
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
+  return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+ }
+ async function exchange(body){
+  const response=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body),credentials:'omit',signal:AbortSignal.timeout(15000)})
+  if(!response.ok)throw Error('token')
+  const data=await response.json()
+  tokens={access:data.access_token,refresh:data.refresh_token||tokens.refresh,expires:Date.now()+Math.max(60,Number(data.expires_in||3600)-30)*1000}
+  saveTokens();return tokens.access
+ }
+ async function access(){
+  if(tokens.access&&tokens.expires>Date.now())return tokens.access
+  if(!tokens.refresh||!config.clientId)throw Error('login')
+  return exchange({grant_type:'refresh_token',refresh_token:tokens.refresh,client_id:config.clientId})
+ }
+ async function api(path,options={},retry=true){
+  let token
+  try{token=await access()}catch{throw Error('login')}
+  const response=await fetch('https://api.spotify.com/v1'+path,{...options,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(response.status===401&&retry){tokens.access='';tokens.expires=0;saveTokens();return api(path,options,false)}
+  if(!response.ok&&response.status!==204){const error=Error('spotify');error.status=response.status;throw error}
+  return response.status===204?null:response.json()
+ }
+ function preferred(){
+  return devices.find(d=>d.name===config.deviceName&&!d.is_restricted)||devices.find(d=>d.type==='speaker'&&!d.is_restricted)||devices.find(d=>d.is_active&&!d.is_restricted)||null
+ }
+ function renderSettings(){
+  const field=document.getElementById('spotifyClient'),uri=document.getElementById('spotifyRedirect'),row=document.getElementById('spotifyDeviceRow'),select=document.getElementById('spotifyDevice')
+  if(uri)uri.textContent=redirect()
+  if(field&&document.activeElement!==field)field.value=config.clientId||''
+  if(!row||!select)return
+  row.hidden=!tokens.refresh
+  select.innerHTML=devices.length?devices.map(d=>'<option value="'+esc(d.id||'')+'" '+(device?.id===d.id?'selected':'')+' '+(d.is_restricted||!d.id?'disabled':'')+'>'+esc(d.name)+' · '+esc(d.type||'apparaat')+'</option>').join(''):'<option value="">Geen beschikbare speaker gevonden</option>'
+ }
+ async function refreshDevices(show=true){
+  try{
+   const data=await api('/me/player/devices')
+   devices=(data?.devices||[]).filter(d=>d.id)
+   device=preferred()
+   renderSettings()
+   if(show)setStatus(device?'Gekozen: '+device.name:'Geen beschikbare Spotify-speaker gevonden. Open Spotify op je telefoon en maak de soundbar één keer actief.')
+   return device
+  }catch(e){
+   if(e.message==='login'){if(show)setStatus('Verbind opnieuw met Spotify.');return null}
+   if(show)setStatus('Spotify-speakers ophalen mislukt.');return null
+  }
+ }
+ async function cap(id=device?.id,percent=10){
+  if(!device?.supports_volume)throw Error('volume')
+  const safe=Math.min(10,Math.max(0,percent))
+  await api('/me/player/volume?'+new URLSearchParams({volume_percent:String(safe),device_id:id}),{method:'PUT'})
+  if(device?.id===id)device.volume_percent=safe
+ }
+ async function playback(){
+  try{
+   const data=await api('/me/player')
+   if(!data){playing=false;state='idle';change();return}
+   if(data.device?.id===device?.id&&Number(data.device.volume_percent)>10)await cap(device.id,10)
+   const onSoundbar=data.device?.id===device?.id
+   playing=!!data.is_playing&&onSoundbar
+   if(data.item)title=data.item.name+(data.item.artists?.length?' · '+data.item.artists.map(a=>a.name).join(', '):'')
+   if(data.device&&!onSoundbar)note='Spotify speelt op '+data.device.name+'. Tik op afspelen voor de soundbar.'
+   state=playing?'live':'idle';change()
+  }catch{}
+ }
+ async function activate(){
+  selectSpotify()
+  if(!config.clientId){openSettings('Vul eerst de Spotify Client ID in.');return}
+  if(!tokens.refresh){await connect(true);return}
+  if(busy)return
+  busy=true;state='loading';note='Soundbar zoeken…';change()
+  try{
+   if(!await refreshDevices(false))throw Error('device')
+   if(!device.supports_volume)throw Error('volume')
+   stopRadio()
+   try{await api('/me/player/pause',{method:'PUT'})}catch(e){if(![403,404].includes(e.status))throw e}
+   await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[device.id],play:false})})
+   await cap(device.id,10)
+   await api('/me/player/play?device_id='+encodeURIComponent(device.id),{method:'PUT'})
+   await cap(device.id,10)
+   playing=true;state='live';note='● '+device.name
+   setStatus('Verbonden met '+device.name+'.')
+   playback()
+  }catch(e){
+   playing=false;state='error'
+   note=e.message==='volume'?'Spotify kan het volume van deze speaker niet veilig begrenzen.':e.message==='device'?'Soundbar niet gevonden. Open Spotify op je telefoon en maak hem één keer actief.':e.status===404?'Kies eerst muziek in Spotify en probeer daarna opnieuw.':'Spotify kon niet starten.'
+   setStatus(note)
+  }finally{busy=false;change()}
+ }
+ async function toggle(){
+  if(busy)return
+  if(!device)return activate()
+  busy=true;state='loading';change()
+  try{
+   if(playing){await api('/me/player/pause?device_id='+encodeURIComponent(device.id),{method:'PUT'});playing=false;state='idle'}
+   else{await cap(device.id,10);await api('/me/player/play?device_id='+encodeURIComponent(device.id),{method:'PUT'});await cap(device.id,10);playing=true;state='live'}
+  }catch{state='error';note='Spotify-bediening mislukt.'}
+  busy=false;change()
+ }
+ async function skip(direction){
+  if(!device||busy)return
+  busy=true;change()
+  try{await cap(device.id,10);await api('/me/player/'+direction+'?device_id='+encodeURIComponent(device.id),{method:'POST'});setTimeout(playback,500)}catch{state='error';note='Spotify-bediening mislukt.'}
+  busy=false;change()
+ }
+ async function volume(percent){
+  if(!device)return
+  try{await cap(device.id,percent)}catch{state='error';note='Spotify-volume wijzigen mislukt.';change()}
+ }
+ async function connect(intent=false){
+  const field=document.getElementById('spotifyClient')
+  const id=(field?.value.trim()||config.clientId||'')
+  if(!/^[a-z0-9]{32}$/i.test(id)){openSettings('Vul de Spotify Client ID van 32 tekens in.');return}
+  if(config.clientId!==id){tokens={};try{localStorage.removeItem(tokenKey)}catch{}}
+  config={...config,clientId:id};saveConfig()
+  const verifier=random(),state=random(24),uri=redirect()
+  sessionStorage.setItem(authKey,JSON.stringify({verifier,state,uri,intent,created:Date.now()}))
+  const url=new URL('https://accounts.spotify.com/authorize')
+  url.search=new URLSearchParams({client_id:id,response_type:'code',redirect_uri:uri,scope:scopes,state,code_challenge_method:'S256',code_challenge:await challenge(verifier)})
+  location.assign(url)
+ }
+ async function callback(){
+  const url=new URL(location.href),code=url.searchParams.get('code'),error=url.searchParams.get('error')
+  if(!code&&!error)return
+  let auth
+  try{auth=JSON.parse(sessionStorage.getItem(authKey)||'null')}catch{}
+  sessionStorage.removeItem(authKey);cleanUrl()
+  if(error||!auth||auth.state!==url.searchParams.get('state')||Date.now()-auth.created>600000){setStatus('Spotify-koppeling is geannuleerd of verlopen.');return}
+  try{
+   await exchange({grant_type:'authorization_code',code,redirect_uri:auth.uri,client_id:config.clientId,code_verifier:auth.verifier})
+   startAfterLogin=!!auth.intent;setStatus('Spotify is verbonden.')
+   await refreshDevices(false)
+   if(startAfterLogin&&attached){startAfterLogin=false;activate()}
+  }catch{setStatus('Spotify-koppeling mislukt. Controleer de Client ID en Redirect URI.')}
+ }
+ function openSettings(message){
+  if(namesDialog.hidden)editNames()
+  spotifyPanel.open=true
+  if(message)setStatus(message)
+  spotifyClient.focus()
+ }
+ function prepare(){renderSettings();setStatus(tokens.refresh?(note||'Spotify is verbonden.'):'Nog niet verbonden met Spotify.')}
+ function disconnect(){
+  tokens={};devices=[];device=null;playing=false;state='idle';title='Spotify';note=''
+  try{localStorage.removeItem(tokenKey)}catch{}
+  renderSettings();setStatus('Spotify is lokaal losgekoppeld.');change()
+ }
+ function choose(id){
+  device=devices.find(d=>d.id===id)||null
+  if(device){config={...config,deviceName:device.name};saveConfig();setStatus('Gekozen: '+device.name)}
+  renderSettings();change()
+ }
+ function attach(callbacks){
+  change=callbacks.change||change;stopRadio=callbacks.stopRadio||stopRadio;selectSpotify=callbacks.select||selectSpotify;attached=true
+  clearInterval(pollTimer);pollTimer=setInterval(()=>{if(!document.hidden&&device)playback()},5000)
+  if(startAfterLogin){startAfterLogin=false;activate()}
+ }
+ callback()
+ return {attach,activate,toggle,skip,volume,prepare,connect,disconnect,choose,refreshDevices,view:()=>({state,title,note,playing,busy,device,connected:!!tokens.refresh})}
+})()
+function prepareSpotify(){spotifyPlayer.prepare()}
+function connectSpotify(){spotifyPlayer.connect(false)}
+function disconnectSpotify(){spotifyPlayer.disconnect()}
+function chooseSpotifyDevice(id){spotifyPlayer.choose(id)}
+function refreshSpotifyDevices(){spotifyPlayer.refreshDevices()}
 function radioCareHint(){
  const box=document.getElementById('liveRadio')
  const hint=box?.querySelector('.radioCareHint')
  if(!hint)return
+ if(box.dataset.source==='spotify'){hint.hidden=true;hint.textContent='';return}
  const mode=box.dataset.cast
  const help=mode==='connected'?({
   idle:'Verbonden. Tik op een zender om te starten.',
@@ -3726,7 +3958,7 @@ const radioWidget=(()=>{
   {name:'Deep Radio',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/DEEP_RADIO.mp3',logo:'https://deep.radio/favicon.ico'}
  ]
  const maxVolume=.1
- let selected=0,player=null,state='idle',volume=maxVolume
+ let selected=0,player=null,state='idle',volume=maxVolume,source='radio'
  const url=i=>stations[i].url
  let ctx,remote,control,session=null,init=false,busy=false,version=0,last=''
  try{last=localStorage.getItem('radio.receiver')||''}catch{}
@@ -3821,6 +4053,16 @@ const radioWidget=(()=>{
   script.async=true;document.head.appendChild(script)
  }
  function output(box){
+  box.dataset.source=source
+  if(source==='spotify'){
+   const spotify=spotifyPlayer.view(),line=box.querySelector('.radioOutput'),slider=box.querySelector('input')
+   line.textContent=spotify.note||spotify.device?.name||''
+   line.hidden=!line.textContent
+   slider.disabled=!spotify.device?.supports_volume
+   slider.value=Math.min(10,spotify.device?.volume_percent??10)
+   slider.setAttribute('aria-label','Spotify-volume, maximaal 10 procent')
+   return
+  }
   const mode=session?'connected':!ctx?'local':ctx.getCastState()==='NO_DEVICES_AVAILABLE'?'missing':'ready'
   box.dataset.cast=mode
   const button=box.querySelector('.radioCast')
@@ -3839,16 +4081,18 @@ const radioWidget=(()=>{
   const box=document.getElementById('liveRadio')
   if(!box)return
   output(box)
-  box.dataset.state=state
+  const spotify=spotifyPlayer.view(),shown=source==='spotify'?spotify.state:state
+  box.dataset.state=shown
   radioCareHint()
-  const active=session?state==='live'||state==='loading':!!player
+  const active=source==='spotify'?spotify.playing:session?state==='live'||state==='loading':!!player
   const play=box.querySelector('button')
-  play.disabled=busy
-  play.setAttribute('aria-label',active?(session?'Stoppen':'Pauzeren'):'Afspelen')
-  play.querySelector('path').setAttribute('d',active&&session?'M5 5h14v14H5z':active?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 3v18l15-9z')
-  box.querySelector('strong').textContent=stations[selected].name
-  box.querySelector('small').textContent=({idle:'Radio',loading:'Verbinden…',live:'Live',error:'Geen stream · probeer opnieuw'})[state]
-  box.querySelectorAll('[data-station]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
+  play.disabled=source==='spotify'?spotify.busy:busy
+  play.setAttribute('aria-label',active?(source==='spotify'||!session?'Pauzeren':'Stoppen'):'Afspelen')
+  play.querySelector('path').setAttribute('d',active&&source==='radio'&&session?'M5 5h14v14H5z':active?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 3v18l15-9z')
+  box.querySelector('strong').textContent=source==='spotify'?spotify.title:stations[selected].name
+  box.querySelector('small').textContent=source==='spotify'?({idle:'Spotify',loading:'Verbinden…',live:'Spotify',error:'Spotify · controleer melding'})[shown]:({idle:'Radio',loading:'Verbinden…',live:'Live',error:'Geen stream · probeer opnieuw'})[shown]
+  box.querySelectorAll('[data-station]').forEach((b,i)=>b.setAttribute('aria-pressed',String(source==='radio'&&i===selected)))
+  box.querySelector('.spotifyChoice').setAttribute('aria-pressed',String(source==='spotify'))
  }
  function stop(next='idle'){
   const old=player
@@ -3857,6 +4101,8 @@ const radioWidget=(()=>{
   state=next;draw()
  }
  function start(i){
+  source='radio'
+  if(spotifyPlayer.view().playing)spotifyPlayer.toggle()
   if(session){send(i);return}
   stop()
   selected=i
@@ -3873,17 +4119,26 @@ const radioWidget=(()=>{
  }
  return function mount(){
   const box=document.getElementById('liveRadio')
-  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume, maximaal 10 procent" type="range" min="0" max="10" value="'+Math.round(volume*100)+'"></label><button type="button" class="radioCast" aria-label="Cast naar speaker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8V5h20v14h-7M2 12a10 10 0 0 1 10 10M2 16a6 6 0 0 1 6 6M2 20a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map((station,i)=>'<button type="button" data-station="'+i+'" aria-label="'+station.name+'"><img referrerpolicy="no-referrer" src="'+station.logo+'" alt="'+station.name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'</div><p class="radioCareHint" hidden></p>'
+  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><div class="spotifyControls"><button type="button" data-spotify="previous" aria-label="Vorige nummer"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 8 12l11 7z"/></svg></button><button type="button" data-spotify="next" aria-label="Volgende nummer"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l11 7-11 7z"/></svg></button></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume, maximaal 10 procent" type="range" min="0" max="10" value="'+Math.round(volume*100)+'"></label><button type="button" class="radioCast" aria-label="Cast naar speaker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8V5h20v14h-7M2 12a10 10 0 0 1 10 10M2 16a6 6 0 0 1 6 6M2 20a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map((station,i)=>'<button type="button" data-station="'+i+'" aria-label="'+station.name+'"><img referrerpolicy="no-referrer" src="'+station.logo+'" alt="'+station.name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'<button type="button" class="spotifyChoice" aria-label="Spotify"><span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6 9q6-2 12 1M7 13q5-2 10 1M8 16q4-1 8 1" fill="none" stroke="#121212" stroke-width="1.7" stroke-linecap="round"/></svg>Spotify</span></button></div><p class="radioCareHint" hidden></p>'
   box.querySelector('button').onclick=()=>{
+   if(source==='spotify'){spotifyPlayer.toggle();return}
    if(session&&(state==='live'||state==='loading')){control.stop();return}
    if(player)stop();else start(selected)
   }
   box.querySelector('input').oninput=e=>{
    const value=e.target.value/100
+   if(source==='spotify'){spotifyPlayer.volume(e.target.valueAsNumber);return}
    if(session){remote.volumeLevel=value;control.setVolumeLevel();return}
    volume=value;if(player)player.volume=volume
   }
   box.querySelectorAll('[data-station]').forEach((b,i)=>b.onclick=()=>{if(selected!==i||(!player&&state!=='live'))start(i)})
+  box.querySelector('.spotifyChoice').onclick=()=>spotifyPlayer.activate()
+  box.querySelector('[data-spotify=previous]').onclick=()=>spotifyPlayer.skip('previous')
+  box.querySelector('[data-spotify=next]').onclick=()=>spotifyPlayer.skip('next')
+  spotifyPlayer.attach({change:draw,select:()=>{source='spotify';draw()},stopRadio:()=>{
+   stop()
+   if(session)ctx?.endCurrentSession(true)
+  }})
   draw();setup()
  }
 })()
