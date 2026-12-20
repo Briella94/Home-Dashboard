@@ -844,6 +844,7 @@ nav #clock{margin-bottom:0}
 .radioBar{display:flex;align-items:center;gap:11px;background:linear-gradient(115deg,#112f2b,#205349);border-radius:11px;color:white;padding:10px 12px;box-shadow:inset 0 2px 5px #06191559}
 .radioBar button{display:grid;place-items:center;background:#f5fff9;color:#164b3c;border-radius:50%;width:44px;height:44px;flex:none;padding:0;box-shadow:0 2px 0 #afc8bb,0 3px 6px #051e1a61}
 .radioBar svg{width:22px;height:22px;fill:currentColor}
+.radioBar svg.lucide{fill:none}
 .radioBar small,.radioBar strong{display:block;line-height:1.25;color:inherit}
 .radioBar strong{font-size:clamp(16px,5cqw,20px)}
 .radioBar small{color:#b4e4ce;font-size:11px;font-weight:650;letter-spacing:1px;text-transform:uppercase}
@@ -984,6 +985,7 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 .contactCard .contactPets{display:flex;gap:14px;flex-wrap:wrap;color:#40566c}
 .contactCard .contactPets span{display:inline-flex;align-items:center;gap:5px}
 .contactCard .contactPets svg{width:18px;height:18px;flex:none;stroke-width:1.7}
+.lucide{stroke-width:2}
 #contactError,#addressError{color:#8a2530;min-height:1.3em}
 @media(max-width:900px){.addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.addressDirectory{grid-template-columns:minmax(0,1fr) 29px;gap:6px}.addressGroupCards{grid-template-columns:1fr}.addressAlphabet{top:4px}.addressAlphabet button{width:24px;min-height:21px;font-size:10px}#contactDialog .contactNameRow,#contactDialog .contactNameRow:has(#contactFamily:checked),#contactDialog .familyPets,#contactDialog .adultContactRow,#contactDialog .childContactRow,#driveEditor .driveLocationGrid{grid-template-columns:1fr}#contactDialog .adultContactRow button,#contactDialog .childContactRow button{justify-self:start}}
@@ -994,7 +996,7 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 <button id="addressTab" onclick="leaveSettings(()=>openExtra('address'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3 7h5M3 12h5M3 17h5"/><circle cx="14" cy="10" r="2.5"/><path d="M10 17q4-5 8 0"/></svg>Adresboek</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="kidsTab" onclick="leaveSettings(()=>openExtra('kids'))"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 11v1m6-1v1m-6 3q3 3 6 0M12 3q5 5 0 4"/></svg>Kinderen</button><button id="recipesTab" onclick="leaveSettings(()=>openExtra('recipes'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>Recepten</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><img width="40" height="40" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDAuNUMzMC43Njk2IDAuNSAzOS41IDkuMjMwNDUgMzkuNSAyMEMzOS41IDMwLjc2OTYgMzAuNzY5NiAzOS41IDIwIDM5LjVDOS4yMzA0NSAzOS41IDAuNSAzMC43Njk2IDAuNSAyMEMwLjUgOS4yMzA0NSA5LjIzMDQ1IDAuNSAyMCAwLjVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgMC41QzMwLjc2OTYgMC41IDM5LjUgOS4yMzA0NSAzOS41IDIwQzM5LjUgMzAuNzY5NiAzMC43Njk2IDM5LjUgMjAgMzkuNUM5LjIzMDQ1IDM5LjUgMC41IDMwLjc2OTYgMC41IDIwQzAuNSA5LjIzMDQ1IDkuMjMwNDUgMC41IDIwIDAuNVoiIHN0cm9rZT0iIzc0Nzc3NSIvPgo8bWFzayBpZD0ibWFzazBfMTI5OF8xMjUwNyIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiPgo8cGF0aCBkPSJNMjkuMzk4NyAxOC4xODE0SDE5Ljk4NDlWMjIuMDQ0NUgyNS4zNTk4QzI1LjEyODYgMjMuMjk0IDI0LjQyOTQgMjQuMzU5NiAyMy4zNjc2IDI1LjA3MTJDMjIuNDc0NiAyNS42NzE2IDIxLjMyNjYgMjYuMDIxMSAxOS45ODQ5IDI2LjAyMTFDMTcuMzg2NCAyNi4wMjExIDE1LjE4MjMgMjQuMjY2NiAxNC4zOTQ3IDIxLjkwMDRDMTQuMTk1MiAyMS4yOTg5IDE0LjA4NTMgMjAuNjU5OSAxNC4wODUzIDE5Ljk5ODNDMTQuMDg1MyAxOS4zMzY3IDE0LjE5NTIgMTguNjk2NiAxNC4zOTQ3IDE4LjA5NjJDMTUuMTgyMyAxNS43MzExIDE3LjM4NjQgMTMuOTc1NSAxOS45ODQ5IDEzLjk3NTVDMjEuNDUyNCAxMy45NzU1IDIyLjc2NyAxNC40ODE2IDIzLjgwMzkgMTUuNDcxM0wyNi42NjUzIDEyLjYwNTdDMjQuOTM2IDEwLjk5MDggMjIuNjc4NiAxMCAxOS45ODQ5IDEwQzE2LjA4MzIgMTAgMTIuNzA1IDEyLjI0MTQgMTEuMDYxOCAxNS41MDc2QzEwLjM4MyAxNi44NTkyIDEwIDE4LjM4MzQgMTAgMTkuOTk5NEMxMCAyMS42MTU1IDEwLjM4MyAyMy4xMzk2IDExLjA2MTggMjQuNDkxM0MxMi43MDUgMjcuNzU5NyAxNi4wODMyIDMwIDE5Ljk4NDkgMzBDMjIuNjc5NyAzMCAyNC45NDg1IDI5LjExMzcgMjYuNjAxOCAyNy41ODYxQzI4LjQ4ODcgMjUuODQ1MiAyOS41NzMyIDIzLjI3MDIgMjkuNTczMiAyMC4yMjc1QzI5LjU3MzIgMTkuNTE4MiAyOS41MTMxIDE4LjgzNSAyOS4zOTg3IDE4LjE4MjVWMTguMTgxNFoiIGZpbGw9IiNFOTRGRkYiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzEyOThfMTI1MDcpIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8xMjk4XzEyNTA3KSI+CjxnIGNsaXAtcGF0aD0idXJsKCNwYWludDBfYW5ndWxhcl8xMjk4XzEyNTA3X2NsaXBfcGF0aCkiIGRhdGEtZmlnbWEtc2tpcC1wYXJzZT0idHJ1ZSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMC4wMDgwNDEyOSAtMC4wMDgwNTE4NiAwLjAwODA0MTI4IDAuMDA4MDUxODYgMTkuNjgxOSAxOS43OTI3KSI+PGZvcmVpZ25PYmplY3QgeD0iLTIxMDUuNjQiIHk9Ii0yMTA1LjY0IiB3aWR0aD0iNDIxMS4yOSIgaGVpZ2h0PSI0MjExLjI5Ij48ZGl2IHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIiBzdHlsZT0iYmFja2dyb3VuZDpjb25pYy1ncmFkaWVudChmcm9tIDkwZGVnLHJnYmEoMjU1LCA3MCwgNjUsIDEpIDBkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgNC4xNDU1NWRlZyxyZ2JhKDQ5LCAxMzQsIDI1NSwgMSkgMzkuMTU0ZGVnLHJnYmEoNDksIDEzNCwgMjU1LCAxKSA3Mi4wMDQ0ZGVnLHJnYmEoMCwgMTY1LCAxODMsIDEpIDk2Ljc0NjNkZWcscmdiYSgxNCwgMTg4LCA5NSwgMSkgMTIwLjg5N2RlZyxyZ2JhKDE0LCAxODgsIDk1LCAxKSAxNTQuNzIyZGVnLHJnYmEoMTA4LCAxOTYsIDAsIDEpIDE3OS4xMzZkZWcscmdiYSgyNTUsIDIwNCwgMCwgMSkgMjAzLjU4OGRlZyxyZ2JhKDI1NSwgMjExLCAyMCwgMSkgMjI2LjkxNWRlZyxyZ2JhKDI1NSwgMjA0LCAwLCAxKSAyNTEuNjg4ZGVnLHJnYmEoMjU1LCAxMDYsIDQzLCAxKSAyNzMuMTI5ZGVnLHJnYmEoMjUzLCA3MCwgNjUsIDEpIDI4OS4zMDVkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgMzU5LjU5M2RlZyxyZ2JhKDI1NSwgNzAsIDY1LCAxKSAzNjBkZWcpO2hlaWdodDoxMDAlO3dpZHRoOjEwMCU7b3BhY2l0eToxIj48L2Rpdj48L2ZvcmVpZ25PYmplY3Q+PC9nPjwvZz48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIgZGF0YS1maWdtYS1ncmFkaWVudC1maWxsPSJ7JiMzNDt0eXBlJiMzNDs6JiMzNDtHUkFESUVOVF9BTkdVTEFSJiMzNDssJiMzNDtzdG9wcyYjMzQ7Olt7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMDExNTE1NDE3MTM2MjUxOTI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMTA4NzYxMjIxMTcwNDI1NDJ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMTkyMTU2ODY2MTkyODE3NjksJiMzNDtnJiMzNDs6MC41MjU0OTAyMjQzNjE0MTk2OCwmIzM0O2ImIzM0OzoxLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yMDAwMTIyOTY0MzgyMTcxNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wLCYjMzQ7ZyYjMzQ7OjAuNjQ3MDU4ODQ0NTY2MzQ1MjEsJiMzNDtiJiMzNDs6MC43MTc2NDcwNzU2NTMwNzYxNywmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjI2ODczOTYxMDkxMDQxNTY1fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjA1NDkwMTk2MTIzNzE5MjE1NCwmIzM0O2cmIzM0OzowLjczNzI1NDkxNzYyMTYxMjU1LCYjMzQ7YiYjMzQ7OjAuMzcyNTQ5MDI3MjA0NTEzNTUsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4zMzU4MjUwODU2Mzk5NTM2MX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDI5NzgzMzQ0MjY4Nzk4ODN9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuNDI1Mjg3ODEyOTQ4MjI2OTMsJiMzNDtnJiMzNDs6MC43NzIzMTQ0MjkyODMxNDIwOSwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC40OTc2MDEzMzAyODAzMDM5Nn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuODAwMDAwMDExOTIwOTI4OTYsJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNTY1NTIzMzI2Mzk2OTQyMTR9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgyNzQ1MDk5MDY3Njg3OTg4LCYjMzQ7YiYjMzQ7OjAuMDc4NDMxMzc1MzI0NzI2MTA1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNjMwMzE5NTk1MzM2OTE0MDZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjY5OTEzMjA4NDg0NjQ5NjU4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC40MTg0MjEyMzg2NjA4MTIzOCwmIzM0O2ImIzM0OzowLjE2OTE3MzE4MTA1Njk3NjMyLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNzU4NjkwMjk3NjAzNjA3MTh9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuOTkyMTU2ODYzMjEyNTg1NDUsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuODAzNjI0MDkzNTMyNTYyMjZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjI3NDUwOTgxNzM2MTgzMTY3LCYjMzQ7YiYjMzQ7OjAuMjU0OTAxOTc1MzkzMjk1MjksJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC45OTg4NzAzMTMxNjc1NzIwMn1dLCYjMzQ7c3RvcHNWYXImIzM0OzpbeyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjAxMTUxNTQxNzEzNjI1MTkyNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4xOTIxNTY4NjYxOTI4MTc2OSwmIzM0O2cmIzM0OzowLjUyNTQ5MDIyNDM2MTQxOTY4LCYjMzQ7YiYjMzQ7OjEuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjEwODc2MTIyMTE3MDQyNTQyfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMjAwMDEyMjk2NDM4MjE3MTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMCwmIzM0O2cmIzM0OzowLjY0NzA1ODg0NDU2NjM0NTIxLCYjMzQ7YiYjMzQ7OjAuNzE3NjQ3MDc1NjUzMDc2MTcsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yNjg3Mzk2MTA5MTA0MTU2NX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMzM1ODI1MDg1NjM5OTUzNjF9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMDU0OTAxOTYxMjM3MTkyMTU0LCYjMzQ7ZyYjMzQ7OjAuNzM3MjU0OTE3NjIxNjEyNTUsJiMzNDtiJiMzNDs6MC4zNzI1NDkwMjcyMDQ1MTM1NSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjQyOTc4MzM0NDI2ODc5ODgzfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjQyNTI4NzgxMjk0ODIyNjkzLCYjMzQ7ZyYjMzQ7OjAuNzcyMzE0NDI5MjgzMTQyMDksJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDk3NjAxMzMwMjgwMzAzOTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjU2NTUyMzMyNjM5Njk0MjE0fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44Mjc0NTA5OTA2NzY4Nzk4OCwmIzM0O2ImIzM0OzowLjA3ODQzMTM3NTMyNDcyNjEwNSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjYzMDMxOTU5NTMzNjkxNDA2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44MDAwMDAwMTE5MjA5Mjg5NiwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC42OTkxMzIwODQ4NDY0OTY1OH0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuNDE4NDIxMjM4NjYwODEyMzgsJiMzNDtiJiMzNDs6MC4xNjkxNzMxODEwNTY5NzYzMiwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjc1ODY5MDI5NzYwMzYwNzE4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjk5MjE1Njg2MzIxMjU4NTQ1LCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjgwMzYyNDA5MzUzMjU2MjI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuOTk4ODcwMzEzMTY3NTcyMDJ9XSwmIzM0O3RyYW5zZm9ybSYjMzQ7OnsmIzM0O20wMCYjMzQ7OjE2LjA4MjU3MTAyOTY2MzA4NiwmIzM0O20wMSYjMzQ7OjE2LjA4MjU2OTEyMjMxNDQ1MywmIzM0O20wMiYjMzQ7OjMuNTk5MzM0NzE2Nzk2ODc1MCwmIzM0O20xMCYjMzQ7Oi0xNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTEmIzM0OzoxNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTImIzM0OzoxOS43OTI2NjU0ODE1NjczODN9LCYjMzQ7b3BhY2l0eSYjMzQ7OjEuMCwmIzM0O2JsZW5kTW9kZSYjMzQ7OiYjMzQ7Tk9STUFMJiMzNDssJiMzNDt2aXNpYmxlJiMzNDs6dHJ1ZX0iLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyMV9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjIwLjA0OTYiIGN5PSIyMC4yNDEzIiByeD0iNS4zOTYzNCIgcnk9IjIuODM1MzciIHRyYW5zZm9ybT0icm90YXRlKDI0LjQ0NzMgMjAuMDQ5NiAyMC4yNDEzKSIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIyX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMzMuMzUzOCIgY3k9IjE4LjIxNTUiIHJ4PSI3LjQzOTE4IiByeT0iMy4wOTM1NyIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjUuMjc0NCIgY3k9IjE2LjIxOTUiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNDY0MSIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI0X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjkuNTQyNyIgY3k9IjEyLjkyNjgiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNUI4QiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI1X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjQuNDgxNyIgY3k9IjE5Ljg3OCIgcng9IjguNTA2MSIgcnk9IjMuMTA5NzYiIGZpbGw9IiMzMTg2RkYiLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyNl9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjI1LjE4NDIiIGN5PSIxNC4wMTk3IiByeD0iNC41Mzg4MiIgcnk9IjIuMzc4MDUiIHRyYW5zZm9ybT0icm90YXRlKC0yOC42NTk5IDI1LjE4NDIgMTQuMDE5NykiIGZpbGw9IiNGRjQ2NDEiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMTI5OF8xMjUwNyIgeD0iNS4yNTkyMiIgeT0iNC45MDY2OCIgd2lkdGg9IjI5LjczODEiIGhlaWdodD0iMjkuNzcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9InBhaW50MF9hbmd1bGFyXzEyOThfMTI1MDdfY2xpcF9wYXRoIj48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIvPjwvY2xpcFBhdGg+PGZpbHRlciBpZD0iZmlsdGVyMV9mXzEyOThfMTI1MDciIHg9IjEyLjk5NzciIHk9IjE0LjgyOCIgd2lkdGg9IjE0LjEwMzgiIGhlaWdodD0iMTAuODI2NSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMTI5OF8xMjUwNyIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyMl9mXzEyOThfMTI1MDciIHg9IjIzLjkxNDYiIHk9IjEzLjEyMTkiIHdpZHRoPSIxOC44Nzg0IiBoZWlnaHQ9IjEwLjE4NzEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjNfZl8xMjk4XzEyNTA3IiB4PSIxNS44NjU5IiB5PSIxMS44NDE1IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjRfZl8xMjk4XzEyNTA3IiB4PSIyMC4xMzQxIiB5PSI4LjU0ODc4IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjVfZl8xMjk4XzEyNTA3IiB4PSIxMy45NzU2IiB5PSIxNC43NjgzIiB3aWR0aD0iMjEuMDEyMiIgaGVpZ2h0PSIxMC4yMTk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXI2X2ZfMTI5OF8xMjUwNyIgeD0iMTkuMDQwNCIgeT0iOS4wMDQyIiB3aWR0aD0iMTIuMjg3OCIgaGVpZ2h0PSIxMC4wMzA5IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo="></button><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div></main>
-<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.20.11</small><label class="settingsBox" id="styleChoice">Weergave op dit apparaat<select id="styleSelect" onchange="selectStyle(this.value)"><option value="classic">Klassiek</option><option value="preview">Proefstijl</option></select></label><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.20.12</small><label class="settingsBox" id="styleChoice">Weergave op dit apparaat<select id="styleSelect" onchange="selectStyle(this.value)"><option value="classic">Klassiek</option><option value="preview">Proefstijl</option></select></label><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <input id="clientField" type="hidden" value="47271546366-g6foi3v2brej4rpe9o4kmicighvr1hlj.apps.googleusercontent.com">
 <details id="googleIds"><summary>Agenda-ID</summary>
@@ -1106,6 +1108,36 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 <textarea id="pasteAH" rows="5" oninput="previewAH()" placeholder="Plak hier de planning uit de AH-app"></textarea>
 <small>Controleer het jaar en vink per dag één gerecht aan. Bestaande maaltijden zijn standaard uitgevinkt.</small>
 <div id="resultAH"></div><p id="problemAH" role="alert"></p><div class="row"><button onclick="ahDialog.close()">Annuleren</button><button class="add" id="submitAH" onclick="applyAH()">Selectie opslaan</button></div></dialog>
+<script src="./lucide-icons.js?v=1"></script>
+<script>
+let lucidePaintQueued=false
+function paintLucide(root=document){
+ if(!window.lucide)return
+ lucide.createIcons({icons:lucide.icons,root})
+}
+function uiIcon(name,className=''){
+ if(!lucidePaintQueued){
+  lucidePaintQueued=true
+  requestAnimationFrame(()=>{lucidePaintQueued=false;paintLucide()})
+ }
+ return '<i data-lucide="'+name+'"'+(className?' class="'+className+'"':'')+' aria-hidden="true"></i>'
+}
+;[
+ ['nav b','house'],
+ ['#overview','layout-dashboard'],
+ ['#addressTab','contact-round'],
+ ['#agenda','calendar-days'],
+ ['#kidsTab','baby'],
+ ['#recipesTab','book-open'],
+ ['#settingsTab','sliders-horizontal'],
+ ['#ahImport','shopping-basket'],
+ ['#namesDialog .refreshIcon','refresh-cw']
+].forEach(([selector,name])=>{
+ const current=document.querySelector(selector+' svg')
+ if(current)current.outerHTML='<i data-lucide="'+name+'" aria-hidden="true"></i>'
+})
+paintLucide()
+</script>
 <script id="weatherScript" src="./weather-alerts.js?v=5"></script>
 <script id="thuisCode">
 // Keep the visible dashboard awake, including after app switches.
@@ -1257,7 +1289,7 @@ try{
   extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  }
 }catch{}
-const workIcon=place=>place==='daycare'?'':'<svg class="workIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(place==='car'?'M3 11l2-6h14l2 6v8h-3v-2H6v2H3zM3 11h18M6 14h2m8 0h2':place==='office'?'M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5':'M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7')+'"/></svg>'
+const workIcon=place=>place==='daycare'?'':uiIcon(place==='car'?'car':place==='office'?'building-2':'house','workIcon')
 const placeName=x=>x.place==='car'?'Onderweg':x.place==='office'?'Kantoor':'Thuis'
 function routeOptions(parts){
  const data=parts?.[0]?.[3]||{}
@@ -1581,10 +1613,10 @@ const isWaste=x=>/(?:^|[^#\p{L}\d_])#afval(?![\p{L}\d_-])/iu.test(x.notes)
 const isBirthday=x=>/(?:^|[^#\p{L}\p{N}_])#verjaardag(?![\p{L}\p{N}_-])/iu.test(x.notes)
 const featured=x=>x.holiday||isWaste(x)||isBirthday(x)||isWedding(x)
 const isBand=x=>x.allDay||x.early||featured(x)
-const binIcon='<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4v4m-2 0h24M8 10l2-5h14l4 5M8 10l3 19h9m8-19-2 15M14 15h7"/><circle cx="24" cy="29" r="4"/></svg>'
-const balloons='<svg viewBox="0 0 36 36" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="10"/><path d="M17 20c1.4 4 4.5 7 8 7 4 0 7.5-4.8 7.5-10S29 7 25 7c-1 0-1.6.2-2.5.6M12 22c-4 4 4 7 1 11m12-6c2 3-3 4-2 7M8 11q0-2 2-4m14 4q2-1 4 2"/></svg>'
+const binIcon=uiIcon('trash-2')
+const balloons=uiIcon('party-popper')
 const isWedding=x=>/(?:^|[^#\p{L}\p{N}_])#trouwdag(?![\p{L}\p{N}_-])/iu.test(x.notes)
-const rings='<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><circle cx="12" cy="21" r="9.5"/><circle cx="24" cy="21" r="9.5"/><path d="M24 11.5 19 6l2-2.5h6L29 6zM19 6h10"/></svg>'
+const rings=uiIcon('gem')
 function anniversaryTitle(x){
  const title=x.t
  if(!isBirthday(x)&&!isWedding(x))return title
@@ -1742,7 +1774,7 @@ function eventPaint(x,i){
  return ids.length===1?paint(uncategorizedColor(ids[0]),profilePatterns[ids[0]]?.[0]):''
 }
 function sickLabel(title='Werk'){
- return '<s>'+esc(title)+'</s> <span class="sickLabel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 9v9m6-12h3m-3 4h2"/></svg>Ziek</span>'
+ return '<s>'+esc(title)+'</s> <span class="sickLabel">'+uiIcon('thermometer')+'Ziek</span>'
 }
 function caption(x,title=x.t){
  if(isCancelledCare(x))return cancelledLabel(x)
@@ -2387,10 +2419,10 @@ menuForm.onsubmit=e=>{
  const plannerId=shortRecipe(old?.url)||old?.plannerId
  saveMeal(url?{name,url,...(plannerId&&name===old.name&&directRecipe(url)?{plannerId}:{})}:{name})
 }
-const dish='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h26q-1 10-13 10T3 16M11 28h10M10 12c-5-5 4-5 0-9M16 12c-5-5 4-5 0-9M22 12c-5-5 4-5 0-9"/></svg>'
+const dish=uiIcon('soup')
 function mealPlus(n){
  if(n<firstMealDay())return '<div></div>'
- return '<button class="mealPlus" aria-label="Voeg gerecht toe" title="Voeg gerecht toe" onclick="editMeal('+n+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>'
+ return '<button class="mealPlus" aria-label="Voeg gerecht toe" title="Voeg gerecht toe" onclick="editMeal('+n+')">'+uiIcon('plus')+'</button>'
 }
 function ahURL(raw){
  const href=validLink(raw)
@@ -2467,7 +2499,7 @@ function recipeDestination(raw,name){
 }
 function recipeLinks(raw,name){
  const link=recipeDestination(raw,name)
- return link?'<a class="recipe" href="'+esc(link).replaceAll('"','&quot;')+'" rel="noreferrer" aria-label="AH-recept openen">AH-recept ↗<svg class="openRecipe" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 9 15M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>':''
+ return link?'<a class="recipe" href="'+esc(link).replaceAll('"','&quot;')+'" rel="noreferrer" aria-label="AH-recept openen">AH-recept ↗'+uiIcon('external-link','openRecipe')+'</a>':''
 }
 function meal(n,compact=false){
  const x=readMeal(n)
@@ -2480,7 +2512,7 @@ function cards(n,i,compact=false,rows=list(n,i)){return rows.filter(x=>!compact|
  const body='<strong>'+title+'</strong><time>'+x.a+'–'+x.b+'</time>'
  return x.col==null?'<button class="card'+(x.trip?' workItem ride':'')+'" style="'+(compact?'':eventPaint(x,i))+'" onclick="editEvent('+items.indexOf(x)+')">'+body+'</button>':'<button style="'+(compact?'':eventPaint(x,i))+'" class="card workItem'+(x.place==='daycare'?' daycareItem':x.place==='car'?' ride':'')+'" onclick="showDay('+n+')">'+body+'</button>'
 }).join('')||(compact?'':'<small>Geen afspraken</small>')}
-const dayIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 15h10"/></svg>'
+const dayIcon=uiIcon('calendar-days')
 function bandTime(x){return !x.allDay&&x.a?'<time>'+esc(x.a)+(x.b?'–'+esc(x.b):'')+'</time>':''}
 function weekBadgeStyle(x){
  if(!x.allDay)return ''
@@ -2623,7 +2655,7 @@ function toggleCareEvent(){
 }
 function cancelledLabel(x){return '<s>'+esc(x.t)+'</s> · Afgezegd'}
 function careButton(n){
- return hasCare(key(n))?'<button class="careOpen" aria-label="Oppasplanning aanpassen" title="Oppasplanning aanpassen" onclick="editCare('+n+')"><svg viewBox="0 0 32 26" aria-hidden="true"><circle cx="7" cy="6" r="3.5"/><circle cx="25" cy="6" r="3.5"/><circle cx="16" cy="13" r="2.8"/><path d="M2 23v-6a5.5 5.5 0 0 1 9-4.3M30 23v-6a5.5 5.5 0 0 0-9-4.3M11 24v-1a5 5 0 0 1 10 0v1M7 17v6m18-6v6"/></svg></button>':''
+ return hasCare(key(n))?'<button class="careOpen" aria-label="Oppasplanning aanpassen" title="Oppasplanning aanpassen" onclick="editCare('+n+')">'+uiIcon('users-round')+'</button>':''
 }
 const partnerKey='thuis.oppas.partnerName'
 function partnerName(){
@@ -2729,8 +2761,8 @@ function toggleCare(enabled){
  document.getElementById('agendaToggle')?.focus({preventScroll:true})
 }
 function careSwitch(){
- const view=(care,label,path)=>'<button type="button" id="'+(care?'careToggle':'agendaToggle')+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(careOn()===care)+'" onclick="if(careOn()!=='+care+')toggleCare('+care+')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg></button>'
- return '<div class="careViews" role="group" aria-label="Weergave">'+view(false,'Agenda','M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M7 14h2m3 0h5M7 17h2m3 0h3')+view(true,'Oppas','M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 4c-4 4 3 6 3 2M8.5 12v.6m7-.6v.6M9 16q3 3 6 0')+'</div>'
+ const view=(care,label)=>'<button type="button" id="'+(care?'careToggle':'agendaToggle')+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(careOn()===care)+'" onclick="if(careOn()!=='+care+')toggleCare('+care+')">'+uiIcon(care?'baby':'calendar-days')+'</button>'
+ return '<div class="careViews" role="group" aria-label="Weergave">'+view(false,'Agenda')+view(true,'Oppas')+'</div>'
 }
 function savedCare(){
  try{
@@ -3068,7 +3100,7 @@ function fitWeek(target=board){
  }
 }
 if(window.ResizeObserver)new ResizeObserver(()=>fitWeek()).observe(board.parentElement)
-const refreshIcon='<button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>'
+const refreshIcon='<button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)">'+uiIcon('refresh-cw')+'</button>'
 const addressKey='thuis.addressbook.v1'
 let addressContacts=[],addressIndex=-1,addressView='contacts'
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
@@ -3203,8 +3235,8 @@ function addressGroupKey(contact){
  return /^\d/.test(value)?'0-9':/^[A-Z]/.test(value)?value[0]:'#'
 }
 const addressGroupId=key=>'address-group-'+(key==='#'?'other':key.toLowerCase())
-const dogContactIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11.25 16.25h1.5L12 17zM16 14v.5M4.42 11.25A13 13 0 0 0 4 14c0 3.87 3.58 7 8 7s8-3.13 8-7c0-.94-.19-1.84-.54-2.66M8 14v.5M8.5 8.5 9 10l-2.5 2.5L4 12c-1.5-.5-2.5-1.5-2.5-3 0-1 .5-2 2-2.5 1.6-.8 3.5-.5 5 2ZM15.5 8.5 15 10l2.5 2.5 2.5-.5c1.5-.5 2.5-1.5 2.5-3 0-1-.5-2-2-2.5-1.6-.8-3.5-.5-5 2Z"/></svg>'
-const catContactIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9 5 4l5 3h4l5-3-1 5v5c0 4-2.5 6-6 6s-6-2-6-6V9M9 12h.01M15 12h.01M10 16q2 2 4 0M12 14v2"/></svg>'
+const dogContactIcon=uiIcon('dog')
+const catContactIcon=uiIcon('cat')
 function contactCardHTML({contact,index}){
  const title=contactTitleText(contact),person=contact.family?familyContactLine(contact):contact.company?personName(contact):''
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
@@ -4243,7 +4275,7 @@ const spotifyEmbedPlayer=(()=>{
   const item=current()
   if(!active||!item){host.innerHTML='';return}
   const src='https://open.spotify.com/embed/'+item.type+'/'+item.id+'?utm_source=generator&theme=0'
-  host.innerHTML='<div class="spotifyEmbedHead"><span>Spotify · geluid via tablet</span><button type="button" aria-label="Soundbar kiezen in Spotify" title="Soundbar kiezen in Spotify"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8V5h20v14h-7M2 12a10 10 0 0 1 10 10M2 16a6 6 0 0 1 6 6M2 20a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><iframe title="Spotify-speler" src="'+src+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+  host.innerHTML='<div class="spotifyEmbedHead"><span>Spotify · geluid via tablet</span><button type="button" aria-label="Soundbar kiezen in Spotify" title="Soundbar kiezen in Spotify">'+uiIcon('cast')+'</button></div><iframe title="Spotify-speler" src="'+src+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
   host.querySelector('button').onclick=()=>{window.open(item.share,'_blank','noopener');toggle()}
  }
  function openSettings(message){
@@ -4446,7 +4478,8 @@ const radioWidget=(()=>{
   const play=box.querySelector('button')
   play.disabled=source==='spotify'?spotify.busy:busy
   play.setAttribute('aria-label',active?(source==='spotify'||!session?'Pauzeren':'Stoppen'):'Afspelen')
-  play.querySelector('path').setAttribute('d',active&&source==='radio'&&session?'M5 5h14v14H5z':active?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 3v18l15-9z')
+  const controlIcon=active&&source==='radio'&&session?'square':active?'pause':'play'
+  if(play.dataset.icon!==controlIcon){play.dataset.icon=controlIcon;play.innerHTML=uiIcon(controlIcon)}
   box.querySelector('strong').textContent=source==='spotify'?spotify.title:stations[selected].name
   box.querySelector('small').textContent=source==='spotify'?({idle:'Spotify',loading:'Verbinden…',live:'Spotify',error:'Spotify · controleer melding'})[shown]:({idle:'Radio',loading:'Verbinden…',live:'Live',error:'Geen stream · probeer opnieuw'})[shown]
   box.querySelectorAll('[data-station]').forEach((b,i)=>b.setAttribute('aria-pressed',String(source==='radio'&&i===selected)))
@@ -4477,7 +4510,7 @@ const radioWidget=(()=>{
  }
  return function mount(){
   const box=document.getElementById('liveRadio')
-  box.innerHTML='<div class="radioBar"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><div aria-live="polite"><small></small><strong></strong></div><div class="spotifyControls"><button type="button" data-spotify="previous" aria-label="Vorige nummer"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 8 12l11 7z"/></svg></button><button type="button" data-spotify="next" aria-label="Volgende nummer"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l11 7-11 7z"/></svg></button></div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg><input aria-label="Radiovolume, maximaal 10 procent" type="range" min="0" max="10" value="'+Math.round(volume*100)+'"></label><button type="button" class="radioCast" aria-label="Cast naar speaker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8V5h20v14h-7M2 12a10 10 0 0 1 10 10M2 16a6 6 0 0 1 6 6M2 20a2 2 0 0 1 2 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map((station,i)=>'<button type="button" data-station="'+i+'" aria-label="'+station.name+'"><img referrerpolicy="no-referrer" src="'+station.logo+'" alt="'+station.name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'<button type="button" class="spotifyChoice" aria-label="Spotify"><span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6 9q6-2 12 1M7 13q5-2 10 1M8 16q4-1 8 1" fill="none" stroke="#121212" stroke-width="1.7" stroke-linecap="round"/></svg>Spotify</span></button></div><p class="radioCareHint" hidden></p>'
+  box.innerHTML='<div class="radioBar"><button type="button"></button><div aria-live="polite"><small></small><strong></strong></div><div class="spotifyControls"><button type="button" data-spotify="previous" aria-label="Vorige nummer">'+uiIcon('skip-back')+'</button><button type="button" data-spotify="next" aria-label="Volgende nummer">'+uiIcon('skip-forward')+'</button></div><label>'+uiIcon('volume-2')+'<input aria-label="Radiovolume, maximaal 10 procent" type="range" min="0" max="10" value="'+Math.round(volume*100)+'"></label><button type="button" class="radioCast" aria-label="Cast naar speaker">'+uiIcon('cast')+'</button></div><div class="radioOutput" role="status" hidden></div><div class="stationList">'+stations.map((station,i)=>'<button type="button" data-station="'+i+'" aria-label="'+station.name+'"><img referrerpolicy="no-referrer" src="'+station.logo+'" alt="'+station.name+'" onerror="this.replaceWith(this.alt)"></button>').join('')+'<button type="button" class="spotifyChoice" aria-label="Spotify"><span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6 9q6-2 12 1M7 13q5-2 10 1M8 16q4-1 8 1" fill="none" stroke="#121212" stroke-width="1.7" stroke-linecap="round"/></svg>Spotify</span></button></div><p class="radioCareHint" hidden></p>'
   box.querySelector('.radioBar').insertAdjacentHTML('afterend','<div class="spotifyEmbed"></div>')
   box.querySelector('button').onclick=()=>{
    if(source==='spotify'){spotifyPlayer.toggle();return}
