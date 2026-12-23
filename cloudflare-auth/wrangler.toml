@@ -1,0 +1,13 @@
+name = "home-dashboard-auth"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+APP_URL = "https://briella94.github.io/Home-Dashboard/"
+
+# Add these as encrypted Worker secrets, never as plain variables:
+#   GOOGLE_CLIENT_ID
+#   GOOGLE_CLIENT_SECRET
+#   MICROSOFT_CLIENT_ID
+#   MICROSOFT_CLIENT_SECRET
+#   SESSION_KEY       (32 random bytes, base64url encoded)
