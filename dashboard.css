@@ -767,8 +767,8 @@ nav #clock{margin-bottom:0}
 .cookGrid{align-items:start;grid-template-columns:minmax(0,1fr)}
 @container(min-width:420px){.cookGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(min-width:660px){.cookGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.cookGrid:has(details[open]) section:has(details[open]){grid-column:1/-1}
-.cookGrid section:has(details[open]) .recipePhoto{max-width:460px}
+.cookGrid section:has(> .cooking[open]){grid-column:1/-1}
+.cookGrid section:has(> .cooking[open]) .recipePhoto{max-width:460px}
 .sourceLink{font-size:14px;font-weight:600;color:#276452;text-decoration:underline;text-underline-offset:3px}
 .bookActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bookActions small:empty{display:none}
