@@ -1075,5 +1075,5 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 .weekWeatherReading,.weekWeatherReading :is(.rangeTemps,.rain){display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .weekWeatherReading svg{width:15px;height:15px}
 
-.recipePhoto[hidden],.recipePhotoError[hidden],.recipePhotoRetry[hidden]{display:none}
+.recipePhoto[hidden],.recipePhotoError[hidden]{display:none}
 .recipePhotoError{display:block;color:var(--ui-deep);background:var(--ui-pale);padding:10px;margin-bottom:8px;border-radius:12px;font-size:13px}
