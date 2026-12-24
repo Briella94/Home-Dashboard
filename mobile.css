@@ -64,9 +64,6 @@ body #dashboard:has(#board.grid) {
 #head .switch { display: flex; padding: 2px }
 #dashboard #head .switch button { min-height: 40px; min-width: 48px; padding: 4px }
 #dashboard #head .dateNav button[aria-label] { min-width: 44px }
-#head .dateInfo .dayMeta { width: 100% }
-#head .dayMeta #dayWeather { font-size: 12px; gap: 3px }
-#head .dayMeta .holidayBadge { flex: 0 1 auto }
 
 :is(#board,.swipePreview).timeline {
   --axis: 31px;
@@ -145,7 +142,6 @@ dialog .careActions { bottom: 0; gap: 6px; flex-wrap: wrap }
   #head .agendaActions { grid-area: 1 / 3 }
   #head .agendaActions .dailyMeal { max-width: 115px }
   #head .dateInfo h1 { font-size: 14px }
-  #head .dateInfo .dayMeta { flex-wrap: wrap; gap: 2px }
   #todayProfiles { grid-template-columns: repeat(auto-fit,minmax(220px,1fr)) }
 }
 

@@ -1,6 +1,6 @@
 *{box-sizing:border-box}body{margin:0;background:#f8f8f3;color:#223f38;font:16px system-ui}button,input,textarea{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;border-radius:13px;padding:12px;font-weight:550;min-height:44px}button:hover{filter:brightness(.95);background-color:#e4ece5}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}nav{background:#183f37;color:#fff;position:fixed;inset:0 auto 0 0;width:90px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 6px}nav button{font-size:12px;width:78px}nav svg{display:block;margin:auto auto 6px}nav button:hover,nav .on,.primary{background:#cff3ba;color:#183f37}nav b{margin-bottom:26px;font-size:19px;letter-spacing:-1px}nav b svg{width:38px;height:38px;color:inherit}main{margin-left:90px;padding:2vw 3vw;max-width:1700px}header,.row,h2{display:flex;align-items:center;gap:10px}header{justify-content:space-between;margin-bottom:24px}small,time{font-size:13px;font-weight:600;color:#58726b}h1{font-size:clamp(23px,3vw,40px);margin:4px 0;letter-spacing:-1px}h1:first-letter,.date:first-letter{text-transform:uppercase}.switch{background:#e8ece6;padding:4px;border-radius:16px}.switch button{padding:9px 18px}.on,.border{background:white;box-shadow:0 1px 4px #163c3020}.add{background:#225547;color:white}.add:hover{background:#336959}.grid{display:grid;grid-template-columns:repeat(var(--count,3),minmax(0,1fr));gap:16px}section{background:var(--bg);border-radius:24px;padding:14px;min-height:62vh}h2{font-size:21px;margin:2px 3px 16px}h2 small{margin-left:auto;padding-right:6px}.card{border-radius:13px;width:100%;display:block;text-align:left;background:#ffffffed;padding:10px 14px;margin-bottom:10px;box-shadow:0 2px 4px #163c3008;overflow-wrap:anywhere}.card strong{display:block;margin:5px 0;font-size:18px}.card time{font-variant-numeric:tabular-nums}.week{gap:5px;grid-template-columns:90px repeat(var(--count,3),minmax(0,1fr))}.week section{min-height:0;border-radius:12px;padding:6px}.week h2{justify-content:center;margin:0;font-size:16px}.week .card{padding:7px;margin:2px 0;font-size:13px}.week time{margin-right:6px}.date{text-align:left}.selected{background:#214e42;color:white}#clock{margin-top:auto;font-size:20px}.home{background:#e0eee4;max-width:640px}p{line-height:1.5}button:active{transform:scale(.97)}
 @media(max-width:950px){main{padding:16px;margin-left:80px}nav{width:80px}.grid:not(.week){gap:8px}section,.card{padding:10px}.row{gap:4px}.switch button{padding:8px}.card strong{font-size:16px}header{flex-wrap:wrap;margin-bottom:14px}}
-@media(max-width:680px){nav{position:static;width:auto;flex-direction:row;padding:5px}nav b,#clock{display:none}nav button{padding:4px}main{margin:0;padding:10px}.grid:not(.week){grid-template-columns:1fr}section{min-height:0}.week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr))}.week .date{padding:2px;font-size:12px}.week .card{font-size:12px}.week section{padding:1px}}
+@media(max-width:680px){nav{position:static;width:auto;flex-direction:row;padding:5px}nav b,#clock{display:none}nav button{padding:4px}main{margin:0;padding:10px}.grid:not(.week){grid-template-columns:1fr}section{min-height:0}.week{grid-template-columns:var(--week-date,52px) repeat(var(--count,3),minmax(0,1fr))}.week .date{padding:2px;font-size:12px}.week .card{font-size:12px}.week section{padding:1px}}
 
 .meal{background:#ffedc5;color:#644515;border-radius:20px;display:flex;align-items:center;gap:14px;padding:12px 18px;margin-bottom:16px}
 .meal svg{width:36px;height:36px;flex-shrink:0}.meal small{display:block;color:#805c22;letter-spacing:1.2px;font-size:11px;text-transform:uppercase}.meal strong{font-size:19px}.meal time{color:inherit;margin-left:auto;font-size:17px}
@@ -318,9 +318,9 @@ nav #clock{margin-bottom:0}
 :is(#board,.swipePreview).week div.meal{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px}
 :is(#board,.swipePreview).week .meal .editMeal{flex:none!important;width:100%;min-height:0;text-align:center;line-height:1.2}
 :is(#board,.swipePreview).week .meal a.recipe{margin:0 auto;justify-content:center;padding:3px 4px;min-height:26px;font-size:12px}
-:is(#board,.swipePreview).week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(120px,.8fr);min-width:calc(181px + var(--count,3) * 155px)}
+:is(#board,.swipePreview).week{grid-template-columns:var(--week-date,52px) repeat(var(--count,3),minmax(0,1fr)) minmax(120px,.8fr);min-width:calc(181px + var(--count,3) * 155px + var(--week-date-extra,0px))}
 @media (orientation:portrait){
- :is(#board,.swipePreview).week{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr)) minmax(96px,.8fr);min-width:calc(157px + var(--count,3) * 138px)}
+ :is(#board,.swipePreview).week{grid-template-columns:var(--week-date,52px) repeat(var(--count,3),minmax(0,1fr)) minmax(96px,.8fr);min-width:calc(157px + var(--count,3) * 138px + var(--week-date-extra,0px))}
  :is(#board,.swipePreview).week h2.meal span{display:none}
  :is(#board,.swipePreview).week .trio:has(>.day-bands),:is(#board,.swipePreview).week .trio:has(>.highlights){grid-template-rows:max-content 1fr}
  :is(#board,.swipePreview).week .trio:has(>.day-bands):has(>.highlights){grid-template-rows:max-content max-content 1fr}
@@ -371,9 +371,6 @@ nav #clock{margin-bottom:0}
 }
 #weatherPanel input{min-width:0;flex:1;padding:10px;border:1px solid #becfc8;border-radius:10px}
 #weatherResults button{display:block;width:100%;text-align:left}
-#head .dateInfo:has(#dayWeather:not(:empty)){grid-template-columns:minmax(0,1fr);row-gap:2px}
-#head:has(#dayWeather:not(:empty)) small{grid-column:1/-1}
-#dashboard #head:has(#dayWeather:not(:empty)) h1{font-size:clamp(16px,1.7vw,23px)}
 #dayWeather:empty{display:none}
 #dayWeather{display:flex;align-items:center;gap:5px;color:#245948;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
 #dayWeather .rain{display:flex;align-items:center;gap:2px;color:#315d7e}
@@ -389,7 +386,7 @@ nav #clock{margin-bottom:0}
  content:"";position:absolute;left:4px;top:3px;bottom:3px;border-left:3px solid;
  border-left-color:inherit;pointer-events:none
 }
-:is(#board,.swipePreview).week.noMeals{grid-template-columns:52px repeat(var(--count,3),minmax(0,1fr));min-width:calc(60px + var(--count,3) * 138px)}
+:is(#board,.swipePreview).week.noMeals{grid-template-columns:var(--week-date,52px) repeat(var(--count,3),minmax(0,1fr));min-width:calc(60px + var(--count,3) * 138px + var(--week-date-extra,0px))}
 :is(#board,.swipePreview).timeline{
  --zone:0px;--axis:48px;column-gap:var(--axis);
  grid-template-columns:var(--zone) repeat(var(--count),minmax(0,1fr));
@@ -543,19 +540,8 @@ nav #clock{margin-bottom:0}
 
 .holidayBadges{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%;margin:2px 0}
 #head .refreshTitle:has(.holidayBadges){flex-wrap:wrap}
-.holidayBadges .holidayBadge{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:14px;padding:3px 9px;font:600 12px/1.25 system-ui;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.holidayBadges .holidayBadge{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:14px;padding:5px 10px;min-height:32px;font:600 13px/1.25 system-ui;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .holidayBadge svg{width:14px;height:14px;flex:none;fill:currentColor;stroke:currentColor;stroke-width:1.5}
-#head .dayMeta{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;max-width:100%}
-#head .dayMeta:not(:has(.holidayBadges,#dayWeather:not(:empty))){display:none}
-#head .dayMeta #dayWeather{flex:none}
-#head .dayMeta .holidayBadges{min-width:0;margin:0;flex-wrap:nowrap}
-#dashboard #head .holidayBadge{min-width:0;min-height:0;height:18px;padding:0 5px;gap:3px;font:600 11px/1 system-ui;border-radius:9px;white-space:nowrap}
-#head .holidayBadge svg{width:11px;height:11px}
-#head .holidayBadge>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.week .weekDay:has(.holidayBadges){flex-direction:column}
-.week .weekDay .date:has(+.holidayBadges){flex:1}
-.week .holidayBadges .holidayBadge{padding:4px;min-width:22px;min-height:22px}
-.week .holidayBadge>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
 #board .todayHome{max-width:1120px;margin:auto;background:transparent;padding:0}
 .todayTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -564,9 +550,8 @@ nav #clock{margin-bottom:0}
 .homeClock{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:max-content;max-width:100%;text-align:center}
 .homeClockGroup{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 12px}
 .homeClockGroup>.holidayBadges{justify-content:flex-start;gap:5px;margin:0}
-.homeClockGroup .holidayBadge{padding:5px 10px;gap:6px;min-height:32px;font-size:13px}
-.homeClockGroup .holidayBadge svg{fill:none;stroke-width:1.75}
-.homeClockGroup .holidayBadgeChristmas{
+.holidayBadges .holidayBadge svg{fill:none;stroke-width:1.75}
+.holidayBadges .holidayBadgeChristmas{
  position:relative;
  box-shadow:inset 0 0 0 1px #50745f;
 }
@@ -660,7 +645,6 @@ nav #clock{margin-bottom:0}
 .weatherGroup>span:first-child{font-size:14px;color:#dcf4e3}
 .todayForecast .dailyRange{position:relative;top:-4px;color:inherit;text-decoration:none}
 #dayWeather{cursor:pointer;background:transparent;padding:0;text-align:left;border:0}
-#head #dayWeather{padding:2px 4px;min-height:26px}
 .todayForecast .forecastPlace{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;text-align:left}
 .forecastPlace:after,#head #dayWeather:not(:empty):after{
  content:'';display:block;flex:none;width:1em;height:1em;align-self:center;background:currentColor;
@@ -1074,3 +1058,16 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 #contactError,#addressError{color:#8a2530;min-height:1.3em}
 @media(max-width:900px){.addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#dashboard:has(.addressDirectory){height:calc(100dvh - 64px)}.addressDirectory{grid-template-columns:minmax(0,1fr) 29px;gap:6px}.addressGroupCards,.addressBookCompanies .addressGroupCards{grid-template-columns:1fr}.addressAlphabet{top:4px}.addressAlphabet button{width:24px;min-height:21px;font-size:10px}.contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}.contactCard.companyCard .openingHours{margin-top:0;padding:10px 0 0;border-left:0;border-top:1px solid var(--ui-line)}#contactDialog .contactNameRow,#contactDialog .contactNameRow:has(#contactFamily:checked),#contactDialog .familyPets,#contactDialog .locationFields,#contactDialog .adultContactRow,#contactDialog .childContactRow,#contactDialog .openingHoursGrid,#driveEditor .driveLocationGrid{grid-template-columns:1fr}#contactDialog .adultContactRow button,#contactDialog .childContactRow button{justify-self:start}}
+
+/* Keep the date and its holiday badges together in both agenda views. */
+:is(#board,.swipePreview).week:has(.weekDay>.holidayBadges){--week-date:156px;--week-date-extra:104px}
+:is(#board,.swipePreview).week .weekDay:has(>.holidayBadges){display:flex;flex-direction:row;align-items:center;gap:4px;padding-block:4px}
+:is(#board,.swipePreview).week .weekDay:has(>.holidayBadges) .date{width:46px;flex:0 0 46px}
+.weekDay>.holidayBadges{justify-content:flex-start;min-width:0;margin:0;gap:6px}
+.weekDay>.holidayBadges .holidayBadge{font-size:11px;padding-inline:5px;text-align:left}
+.weekWeather{background:#fff;border:1px solid var(--ui-line);border-radius:var(--round);padding:10px 14px}
+.weekWeather summary{color:var(--ui-deep);font-weight:650;cursor:pointer;padding:4px 0}
+#weekWeatherDays ul{list-style:none;padding:0;margin:6px 0 0}
+#weekWeatherDays li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:6px 0;border-top:1px solid var(--ui-line);font-size:13px}
+.weekWeatherReading,.weekWeatherReading :is(.rangeTemps,.rain){display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.weekWeatherReading svg{width:15px;height:15px}
