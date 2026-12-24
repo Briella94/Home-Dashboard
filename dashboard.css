@@ -577,12 +577,12 @@ nav #clock{margin-bottom:0}
  height:7px;
  pointer-events:none;
  background:
-  radial-gradient(ellipse 2.5px 3px at 6px 50%,#ff625e 75%,transparent 100%),
-  radial-gradient(ellipse 2.5px 3px at 18px 50%,#ffcc55 75%,transparent 100%),
-  radial-gradient(ellipse 2.5px 3px at 30px 50%,#73dfaa 75%,transparent 100%),
-  radial-gradient(ellipse 2.5px 3px at 42px 50%,#76bdff 75%,transparent 100%);
+  radial-gradient(ellipse 2.5px 3px at 12.5% 50%,#ff625e 75%,transparent 100%),
+  radial-gradient(ellipse 2.5px 3px at 37.5% 50%,#ffcc55 75%,transparent 100%),
+  radial-gradient(ellipse 2.5px 3px at 62.5% 50%,#73dfaa 75%,transparent 100%),
+  radial-gradient(ellipse 2.5px 3px at 87.5% 50%,#76bdff 75%,transparent 100%);
  background-size:48px 7px;
- background-repeat:repeat-x;
+ background-repeat:round no-repeat;
 }
 .holidayBadgeChristmas::before{top:-3px}
 .holidayBadgeChristmas::after{bottom:-3px;transform:scaleX(-1)}
