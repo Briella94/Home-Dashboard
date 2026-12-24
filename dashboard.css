@@ -602,10 +602,9 @@ nav #clock{margin-bottom:0}
  #board>.todayHome{display:flex;flex-direction:column}
  .todayHome>.todayTop{flex:none;padding-block:clamp(12px,2.5vh,32px)}
  .todayHome>.homeBrief{min-height:160px;flex:0 1 auto;grid-template-rows:minmax(0,1fr)}
- .todayHome #homeSchedule,.todayHome .homeSide{min-height:0;overflow-y:auto;scroll-padding-block:10px}
+ .todayHome .homeMain,.todayHome .homeSide{min-height:0;overflow-y:auto;scroll-padding-block:10px}
  .todayHome .homeSide{align-self:stretch}
  .todayHome .homeSide>*{flex:none}
- .todayHome>.tomorrowPanel{flex:none}
 }
 @media(min-width:781px) and (min-height:501px) and (max-height:750px){
  .todayHome #homeSchedule{padding-block:10px}
@@ -616,7 +615,8 @@ nav #clock{margin-bottom:0}
 .homeBrief{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:16px;margin-top:16px;align-items:start}
 #homeSchedule,.supper{border-radius:20px;min-width:0;padding:16px clamp(16px,2vw,26px)}
 #homeSchedule{background:#fff;border:1px solid #dfe7df;box-shadow:0 3px 12px #163c3005}
-#homeSchedule:only-child{grid-column:1/-1}
+.homeMain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.homeMain>*{flex:none;min-width:0}
 .briefHead,.briefWho,.briefWho>span,.briefTags,.supperLabel{display:flex;align-items:center}
 .briefHead{justify-content:space-between;gap:8px;margin-bottom:4px}
 .briefHead h2{margin:0;font-size:19px;letter-spacing:-.4px}
@@ -747,7 +747,7 @@ nav #clock{margin-bottom:0}
 :root .supper{border-radius:var(--round);background:#fceac4;border:1px solid #f1dfb8}
 :root .supper>svg{opacity:.17}
 :root .supperLabel{font-size:16px}
-:root .tomorrowPanel{min-height:0;margin-top:16px;padding:16px clamp(16px,2vw,26px)}
+:root .tomorrowPanel{min-height:0;margin:0;padding:16px clamp(16px,2vw,26px)}
 :root .tomorrowPanel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
 :root .tomorrowGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:14px;margin:12px 0 6px}
 :root .tomorrowGrid button{border-left:3px solid var(--ui-line);border-radius:0;text-align:left;display:grid;align-content:start;gap:5px;padding:3px 12px;min-width:0;color:var(--ui-ink)}
@@ -852,7 +852,6 @@ nav #clock{margin-bottom:0}
 .homeSide .supper a.recipe{padding:6px 10px;font-size:13px}
 .homeSide #drives{min-height:0;margin:0;container-type:inline-size}
 .homeBrief:has(#drives){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-.homeBrief #homeSchedule{align-self:stretch}
 #driveSlot:empty{display:none}
 #liveRadio{background:linear-gradient(145deg,#fafbf8,#e8eee9);border:1px solid #d5dfd9;border-radius:17px;padding:10px;display:grid;align-content:center;gap:10px;container-type:inline-size;box-shadow:inset 0 1px white}
 .radioCareHint{margin:0;padding:2px 3px;color:#294c40;font-size:13px;line-height:1.4}
