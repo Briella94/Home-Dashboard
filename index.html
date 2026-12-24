@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2026.12.24.2"><link rel="manifest" href="./manifest.webmanifest">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2026.12.24.3"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#365e7d">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
@@ -1069,7 +1069,7 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 <button id="addressTab" onclick="leaveSettings(()=>openExtra('address'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3 7h5M3 12h5M3 17h5"/><circle cx="14" cy="10" r="2.5"/><path d="M10 17q4-5 8 0"/></svg>Adresboek</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="kidsTab" onclick="leaveSettings(()=>openExtra('kids'))"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 11v1m6-1v1m-6 3q3 3 6 0M12 3q5 5 0 4"/></svg>Kinderen</button><button id="recipesTab" onclick="leaveSettings(()=>openExtra('recipes'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>Recepten</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><img width="40" height="40" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDAuNUMzMC43Njk2IDAuNSAzOS41IDkuMjMwNDUgMzkuNSAyMEMzOS41IDMwLjc2OTYgMzAuNzY5NiAzOS41IDIwIDM5LjVDOS4yMzA0NSAzOS41IDAuNSAzMC43Njk2IDAuNSAyMEMwLjUgOS4yMzA0NSA5LjIzMDQ1IDAuNSAyMCAwLjVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgMC41QzMwLjc2OTYgMC41IDM5LjUgOS4yMzA0NSAzOS41IDIwQzM5LjUgMzAuNzY5NiAzMC43Njk2IDM5LjUgMjAgMzkuNUM5LjIzMDQ1IDM5LjUgMC41IDMwLjc2OTYgMC41IDIwQzAuNSA5LjIzMDQ1IDkuMjMwNDUgMC41IDIwIDAuNVoiIHN0cm9rZT0iIzc0Nzc3NSIvPgo8bWFzayBpZD0ibWFzazBfMTI5OF8xMjUwNyIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiPgo8cGF0aCBkPSJNMjkuMzk4NyAxOC4xODE0SDE5Ljk4NDlWMjIuMDQ0NUgyNS4zNTk4QzI1LjEyODYgMjMuMjk0IDI0LjQyOTQgMjQuMzU5NiAyMy4zNjc2IDI1LjA3MTJDMjIuNDc0NiAyNS42NzE2IDIxLjMyNjYgMjYuMDIxMSAxOS45ODQ5IDI2LjAyMTFDMTcuMzg2NCAyNi4wMjExIDE1LjE4MjMgMjQuMjY2NiAxNC4zOTQ3IDIxLjkwMDRDMTQuMTk1MiAyMS4yOTg5IDE0LjA4NTMgMjAuNjU5OSAxNC4wODUzIDE5Ljk5ODNDMTQuMDg1MyAxOS4zMzY3IDE0LjE5NTIgMTguNjk2NiAxNC4zOTQ3IDE4LjA5NjJDMTUuMTgyMyAxNS43MzExIDE3LjM4NjQgMTMuOTc1NSAxOS45ODQ5IDEzLjk3NTVDMjEuNDUyNCAxMy45NzU1IDIyLjc2NyAxNC40ODE2IDIzLjgwMzkgMTUuNDcxM0wyNi42NjUzIDEyLjYwNTdDMjQuOTM2IDEwLjk5MDggMjIuNjc4NiAxMCAxOS45ODQ5IDEwQzE2LjA4MzIgMTAgMTIuNzA1IDEyLjI0MTQgMTEuMDYxOCAxNS41MDc2QzEwLjM4MyAxNi44NTkyIDEwIDE4LjM4MzQgMTAgMTkuOTk5NEMxMCAyMS42MTU1IDEwLjM4MyAyMy4xMzk2IDExLjA2MTggMjQuNDkxM0MxMi43MDUgMjcuNzU5NyAxNi4wODMyIDMwIDE5Ljk4NDkgMzBDMjIuNjc5NyAzMCAyNC45NDg1IDI5LjExMzcgMjYuNjAxOCAyNy41ODYxQzI4LjQ4ODcgMjUuODQ1MiAyOS41NzMyIDIzLjI3MDIgMjkuNTczMiAyMC4yMjc1QzI5LjU3MzIgMTkuNTE4MiAyOS41MTMxIDE4LjgzNSAyOS4zOTg3IDE4LjE4MjVWMTguMTgxNFoiIGZpbGw9IiNFOTRGRkYiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzEyOThfMTI1MDcpIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8xMjk4XzEyNTA3KSI+CjxnIGNsaXAtcGF0aD0idXJsKCNwYWludDBfYW5ndWxhcl8xMjk4XzEyNTA3X2NsaXBfcGF0aCkiIGRhdGEtZmlnbWEtc2tpcC1wYXJzZT0idHJ1ZSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMC4wMDgwNDEyOSAtMC4wMDgwNTE4NiAwLjAwODA0MTI4IDAuMDA4MDUxODYgMTkuNjgxOSAxOS43OTI3KSI+PGZvcmVpZ25PYmplY3QgeD0iLTIxMDUuNjQiIHk9Ii0yMTA1LjY0IiB3aWR0aD0iNDIxMS4yOSIgaGVpZ2h0PSI0MjExLjI5Ij48ZGl2IHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIiBzdHlsZT0iYmFja2dyb3VuZDpjb25pYy1ncmFkaWVudChmcm9tIDkwZGVnLHJnYmEoMjU1LCA3MCwgNjUsIDEpIDBkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgNC4xNDU1NWRlZyxyZ2JhKDQ5LCAxMzQsIDI1NSwgMSkgMzkuMTU0ZGVnLHJnYmEoNDksIDEzNCwgMjU1LCAxKSA3Mi4wMDQ0ZGVnLHJnYmEoMCwgMTY1LCAxODMsIDEpIDk2Ljc0NjNkZWcscmdiYSgxNCwgMTg4LCA5NSwgMSkgMTIwLjg5N2RlZyxyZ2JhKDE0LCAxODgsIDk1LCAxKSAxNTQuNzIyZGVnLHJnYmEoMTA4LCAxOTYsIDAsIDEpIDE3OS4xMzZkZWcscmdiYSgyNTUsIDIwNCwgMCwgMSkgMjAzLjU4OGRlZyxyZ2JhKDI1NSwgMjExLCAyMCwgMSkgMjI2LjkxNWRlZyxyZ2JhKDI1NSwgMjA0LCAwLCAxKSAyNTEuNjg4ZGVnLHJnYmEoMjU1LCAxMDYsIDQzLCAxKSAyNzMuMTI5ZGVnLHJnYmEoMjUzLCA3MCwgNjUsIDEpIDI4OS4zMDVkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgMzU5LjU5M2RlZyxyZ2JhKDI1NSwgNzAsIDY1LCAxKSAzNjBkZWcpO2hlaWdodDoxMDAlO3dpZHRoOjEwMCU7b3BhY2l0eToxIj48L2Rpdj48L2ZvcmVpZ25PYmplY3Q+PC9nPjwvZz48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIgZGF0YS1maWdtYS1ncmFkaWVudC1maWxsPSJ7JiMzNDt0eXBlJiMzNDs6JiMzNDtHUkFESUVOVF9BTkdVTEFSJiMzNDssJiMzNDtzdG9wcyYjMzQ7Olt7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMDExNTE1NDE3MTM2MjUxOTI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMTA4NzYxMjIxMTcwNDI1NDJ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMTkyMTU2ODY2MTkyODE3NjksJiMzNDtnJiMzNDs6MC41MjU0OTAyMjQzNjE0MTk2OCwmIzM0O2ImIzM0OzoxLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yMDAwMTIyOTY0MzgyMTcxNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wLCYjMzQ7ZyYjMzQ7OjAuNjQ3MDU4ODQ0NTY2MzQ1MjEsJiMzNDtiJiMzNDs6MC43MTc2NDcwNzU2NTMwNzYxNywmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjI2ODczOTYxMDkxMDQxNTY1fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjA1NDkwMTk2MTIzNzE5MjE1NCwmIzM0O2cmIzM0OzowLjczNzI1NDkxNzYyMTYxMjU1LCYjMzQ7YiYjMzQ7OjAuMzcyNTQ5MDI3MjA0NTEzNTUsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4zMzU4MjUwODU2Mzk5NTM2MX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDI5NzgzMzQ0MjY4Nzk4ODN9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuNDI1Mjg3ODEyOTQ4MjI2OTMsJiMzNDtnJiMzNDs6MC43NzIzMTQ0MjkyODMxNDIwOSwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC40OTc2MDEzMzAyODAzMDM5Nn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuODAwMDAwMDExOTIwOTI4OTYsJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNTY1NTIzMzI2Mzk2OTQyMTR9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgyNzQ1MDk5MDY3Njg3OTg4LCYjMzQ7YiYjMzQ7OjAuMDc4NDMxMzc1MzI0NzI2MTA1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNjMwMzE5NTk1MzM2OTE0MDZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjY5OTEzMjA4NDg0NjQ5NjU4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC40MTg0MjEyMzg2NjA4MTIzOCwmIzM0O2ImIzM0OzowLjE2OTE3MzE4MTA1Njk3NjMyLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNzU4NjkwMjk3NjAzNjA3MTh9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuOTkyMTU2ODYzMjEyNTg1NDUsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuODAzNjI0MDkzNTMyNTYyMjZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjI3NDUwOTgxNzM2MTgzMTY3LCYjMzQ7YiYjMzQ7OjAuMjU0OTAxOTc1MzkzMjk1MjksJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC45OTg4NzAzMTMxNjc1NzIwMn1dLCYjMzQ7c3RvcHNWYXImIzM0OzpbeyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjAxMTUxNTQxNzEzNjI1MTkyNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4xOTIxNTY4NjYxOTI4MTc2OSwmIzM0O2cmIzM0OzowLjUyNTQ5MDIyNDM2MTQxOTY4LCYjMzQ7YiYjMzQ7OjEuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjEwODc2MTIyMTE3MDQyNTQyfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMjAwMDEyMjk2NDM4MjE3MTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMCwmIzM0O2cmIzM0OzowLjY0NzA1ODg0NDU2NjM0NTIxLCYjMzQ7YiYjMzQ7OjAuNzE3NjQ3MDc1NjUzMDc2MTcsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yNjg3Mzk2MTA5MTA0MTU2NX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMzM1ODI1MDg1NjM5OTUzNjF9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMDU0OTAxOTYxMjM3MTkyMTU0LCYjMzQ7ZyYjMzQ7OjAuNzM3MjU0OTE3NjIxNjEyNTUsJiMzNDtiJiMzNDs6MC4zNzI1NDkwMjcyMDQ1MTM1NSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjQyOTc4MzM0NDI2ODc5ODgzfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjQyNTI4NzgxMjk0ODIyNjkzLCYjMzQ7ZyYjMzQ7OjAuNzcyMzE0NDI5MjgzMTQyMDksJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDk3NjAxMzMwMjgwMzAzOTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjU2NTUyMzMyNjM5Njk0MjE0fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44Mjc0NTA5OTA2NzY4Nzk4OCwmIzM0O2ImIzM0OzowLjA3ODQzMTM3NTMyNDcyNjEwNSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjYzMDMxOTU5NTMzNjkxNDA2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44MDAwMDAwMTE5MjA5Mjg5NiwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC42OTkxMzIwODQ4NDY0OTY1OH0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuNDE4NDIxMjM4NjYwODEyMzgsJiMzNDtiJiMzNDs6MC4xNjkxNzMxODEwNTY5NzYzMiwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjc1ODY5MDI5NzYwMzYwNzE4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjk5MjE1Njg2MzIxMjU4NTQ1LCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjgwMzYyNDA5MzUzMjU2MjI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuOTk4ODcwMzEzMTY3NTcyMDJ9XSwmIzM0O3RyYW5zZm9ybSYjMzQ7OnsmIzM0O20wMCYjMzQ7OjE2LjA4MjU3MTAyOTY2MzA4NiwmIzM0O20wMSYjMzQ7OjE2LjA4MjU2OTEyMjMxNDQ1MywmIzM0O20wMiYjMzQ7OjMuNTk5MzM0NzE2Nzk2ODc1MCwmIzM0O20xMCYjMzQ7Oi0xNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTEmIzM0OzoxNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTImIzM0OzoxOS43OTI2NjU0ODE1NjczODN9LCYjMzQ7b3BhY2l0eSYjMzQ7OjEuMCwmIzM0O2JsZW5kTW9kZSYjMzQ7OiYjMzQ7Tk9STUFMJiMzNDssJiMzNDt2aXNpYmxlJiMzNDs6dHJ1ZX0iLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyMV9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjIwLjA0OTYiIGN5PSIyMC4yNDEzIiByeD0iNS4zOTYzNCIgcnk9IjIuODM1MzciIHRyYW5zZm9ybT0icm90YXRlKDI0LjQ0NzMgMjAuMDQ5NiAyMC4yNDEzKSIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIyX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMzMuMzUzOCIgY3k9IjE4LjIxNTUiIHJ4PSI3LjQzOTE4IiByeT0iMy4wOTM1NyIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjUuMjc0NCIgY3k9IjE2LjIxOTUiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNDY0MSIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI0X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjkuNTQyNyIgY3k9IjEyLjkyNjgiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNUI4QiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI1X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjQuNDgxNyIgY3k9IjE5Ljg3OCIgcng9IjguNTA2MSIgcnk9IjMuMTA5NzYiIGZpbGw9IiMzMTg2RkYiLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyNl9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjI1LjE4NDIiIGN5PSIxNC4wMTk3IiByeD0iNC41Mzg4MiIgcnk9IjIuMzc4MDUiIHRyYW5zZm9ybT0icm90YXRlKC0yOC42NTk5IDI1LjE4NDIgMTQuMDE5NykiIGZpbGw9IiNGRjQ2NDEiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMTI5OF8xMjUwNyIgeD0iNS4yNTkyMiIgeT0iNC45MDY2OCIgd2lkdGg9IjI5LjczODEiIGhlaWdodD0iMjkuNzcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9InBhaW50MF9hbmd1bGFyXzEyOThfMTI1MDdfY2xpcF9wYXRoIj48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIvPjwvY2xpcFBhdGg+PGZpbHRlciBpZD0iZmlsdGVyMV9mXzEyOThfMTI1MDciIHg9IjEyLjk5NzciIHk9IjE0LjgyOCIgd2lkdGg9IjE0LjEwMzgiIGhlaWdodD0iMTAuODI2NSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMTI5OF8xMjUwNyIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyMl9mXzEyOThfMTI1MDciIHg9IjIzLjkxNDYiIHk9IjEzLjEyMTkiIHdpZHRoPSIxOC44Nzg0IiBoZWlnaHQ9IjEwLjE4NzEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjNfZl8xMjk4XzEyNTA3IiB4PSIxNS44NjU5IiB5PSIxMS44NDE1IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjRfZl8xMjk4XzEyNTA3IiB4PSIyMC4xMzQxIiB5PSI4LjU0ODc4IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjVfZl8xMjk4XzEyNTA3IiB4PSIxMy45NzU2IiB5PSIxNC43NjgzIiB3aWR0aD0iMjEuMDEyMiIgaGVpZ2h0PSIxMC4yMTk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXI2X2ZfMTI5OF8xMjUwNyIgeD0iMTkuMDQwNCIgeT0iOS4wMDQyIiB3aWR0aD0iMTIuMjg3OCIgaGVpZ2h0PSIxMC4wMzA5IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo="></button><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div></main>
-<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.24.2</small><label class="settingsBox" id="styleChoice">Weergave op dit apparaat<select id="styleSelect" onchange="selectStyle(this.value)"><option value="classic">Klassiek</option><option value="preview">Proefstijl</option></select></label><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.24.3</small><label class="settingsBox" id="styleChoice">Weergave op dit apparaat<select id="styleSelect" onchange="selectStyle(this.value)"><option value="classic">Klassiek</option><option value="preview">Proefstijl</option></select></label><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <input id="clientField" type="hidden" value="47271546366-g6foi3v2brej4rpe9o4kmicighvr1hlj.apps.googleusercontent.com">
 <details id="googleIds"><summary>Agenda-ID</summary>
@@ -1668,6 +1668,7 @@ namesForm.onsubmit=e=>{
  }
  try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),sharedRide:sharedDraft(),sharedPattern:patternDraft(),profilePatterns:profiles.map(r=>r[7]),activityColors:profiles.map(r=>r[6]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
+ renameDriveOwners(people.map(([name])=>name),names)
  useNames(names)
 sharedRide=sharedDraft()
  sharedPattern=patternDraft()
@@ -2727,9 +2728,6 @@ function cancelledCare(){
 function careRef(x){return x.source||x.id||[x.a,x.b,x.t].join('|')}
 function isCancelledCare(x){return isCareEvent(x)&&cancelledCare()[x.date]?.includes(careRef(x))}
 function hasCare(d){return items.some(x=>!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&isCareEvent(x)&&!isCancelledCare(x))}
-function hasCareRoute(d){
- return items.some(x=>!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&isCareEvent(x)&&/(?:^|[^#\p{L}\p{N}_])#route(?![\p{L}\p{N}_-])/iu.test(x.notes||'')&&!isCancelledCare(x))
-}
 function careDayCancelled(d){return !!cancelledCare()[d]?.length&&!hasCare(d)}
 function toggleCareEvent(){
  const x=editingEvent
@@ -4046,6 +4044,19 @@ driveForm.onsubmit=e=>{
  applyDriveConfig(data);scheduleCloud()
  if(isHome&&namesDialog.hidden)home()
 }
+function renameDriveOwners(previousNames,nextNames){
+ if(!driveConfig?.owners)return
+ const owners=driveConfig.owners.map(owner=>{
+  if(!owner||owner==='@oppas'||owner.startsWith('@tags:'))return owner
+  const index=previousNames.indexOf(owner)
+  return index<0?owner:nextNames[index]||owner
+ })
+ if(owners.every((owner,i)=>owner===driveConfig.owners[i]))return
+ const data={...driveConfig,owners}
+ try{localStorage.setItem(driveStorage,JSON.stringify(data))}
+ catch{notice('Profielnamen opgeslagen. Routekoppelingen konden niet worden bijgewerkt.');return}
+ applyDriveConfig(data)
+}
 function applyDriveConfig(data){
  driveConfig=data;driveVersion++;drivePending=new Set();driveResults=[];drivePanel=null;drivePoints.clear()
 }
@@ -4062,32 +4073,34 @@ function sharedDrives(raw){
  if(!locations||typeof locations.home!=='string'||locations.home.length>250||!Array.isArray(locations.profiles)||locations.profiles.length>20||locations.profiles.some(x=>typeof x!=='string'||x.length>250))throw Error()
  return JSON.stringify({...fields,routeCount:count,schedule:p.schedule,windows,owners,locations:{home:locations.home,profiles:locations.profiles}})
 }
-function drivePeriod(d=new Date()){return d.toDateString()+(d.getHours()<12?'am':'pm')+':'+drivePairs(driveConfig,d).map(pair=>pair[3]).join(',')}
+function drivePeriod(d=new Date(),pairs=drivePairs(driveConfig,d)){return d.toDateString()+(d.getHours()<12?'am':'pm')+':'+pairs.map(pair=>pair[3]).join(',')}
 function parseRouteTags(value){
  const tags=value.trim().normalize('NFC').toLowerCase().split(/[\s,]+/)
  return tags.every(tag=>/^#[\p{L}\p{N}_-]+$/u.test(tag))?tags:null
 }
-function hasTaggedRoute(day,value){
- const tags=parseRouteTags(value)
- return !!tags&&items.some(event=>{
-  if(event.trip||event.date!==day||event.sick||hiddenEvent(event.notes)||isCancelledCare(event))return false
-  const notes=(event.notes||'').normalize('NFC').toLowerCase()
-  const eventTags=new Set(Array.from(notes.matchAll(/(?:^|[^#\p{L}\p{N}_])(?<tag>#[\p{L}\p{N}_-]+)/gu),match=>match.groups.tag))
-  return tags.every(tag=>eventTags.has(tag))
+function driveAgenda(day){
+ const cancellations=cancelledCare()[day]||[]
+ return items.filter(event=>!event.trip&&event.date===day&&!event.sick&&!hiddenEvent(event.notes)
+  &&!(isCareEvent(event)&&cancellations.includes(careRef(event)))).map(event=>{
+   const notes=(event.notes||'').normalize('NFC').toLowerCase()
+   return new Set(Array.from(notes.matchAll(/(?:^|[^#\p{L}\p{N}_])(?<tag>#[\p{L}\p{N}_-]+)/gu),match=>match.groups.tag))
  })
 }
 function drivePairs(c,d=new Date()){
  if(!c||!driveWeekday(d))return []
  const pairs=[]
  const day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ let agendaTags
  for(const n of driveNumbers(driveCount(c))){
   const owner=c.owners?.[n-1]
-  if(owner==='@oppas'&&!hasCareRoute(day))continue
-  if(owner?.startsWith('@tags:')){
-   if(!hasTaggedRoute(day,owner.slice(6)))continue
-  }else if(owner&&owner!=='@oppas'){
+  if(owner==='@oppas'||owner?.startsWith('@tags:')){
+   const tags=owner==='@oppas'?['#oppas','#route']:parseRouteTags(owner.slice(6))
+   agendaTags??=driveAgenda(day)
+   if(!tags||!agendaTags.some(eventTags=>tags.every(tag=>eventTags.has(tag))))continue
+  }else if(owner){
    const profiles=people.flatMap(([name],i)=>name===owner&&!childProfiles[i]?[i]:[])
-   const plan=profiles.length===1?work[profiles[0]]:null
+   if(profiles.length!==1)continue
+   const plan=work[profiles[0]]
    if(plan?.sick?.[day]===true||plan?.changes?.[day]?.length===0)continue
   }
   if(!c['from'+n]||!c['to'+n])continue
@@ -4201,33 +4214,33 @@ async function liveDrive([a,b],token,visible){
  if(!Number.isFinite(r?.travelTimeInSeconds))throw Error('Geen reistijd beschikbaar.')
  return {crashes:crashSections(data.routes[0]),minutes:Math.round(r.travelTimeInSeconds/60),delay:Number.isFinite(r.trafficDelayInSeconds)?Math.round(r.trafficDelayInSeconds/60):null}
 }
-function mountDrives(){
+function mountDrives(d=new Date(),pairs=drivePairs(driveConfig,d)){
  const slot=document.getElementById('driveSlot')
  if(!slot)return
- if(drivePanelPeriod!==drivePeriod()){
-  const period=drivePeriod()
-  const visibleIds=drivePairs(driveConfig).map(pair=>pair[3])
+ const period=drivePeriod(d,pairs)
+ if(drivePanelPeriod!==period){
+  const visibleIds=pairs.map(pair=>pair[3])
   if(drivePanelPeriod.split(':')[0]!==period.split(':')[0])driveResults=[]
   else driveResults.forEach((_,id)=>{if(!visibleIds.includes(id))delete driveResults[id]})
   driveVersion++;drivePending=new Set();drivePanel=null
   drivePanelPeriod=period
   slot.replaceChildren()
  }
- if(driveConfig&&!drivePairs(driveConfig).length)return
+ if(driveConfig&&!pairs.length)return
  if(!drivePanel){
   drivePanel=document.createElement('section')
   drivePanel.id='drives'
   drivePanel.innerHTML='<div class="briefHead"><h2>Actuele reistijd</h2>'+(driveConfig?'':'<button onclick="editDrives()">Routes instellen</button>')+'</div>'
   if(driveConfig){
    drivePanel.insertAdjacentHTML('beforeend','<div class="driveTabs"></div><small role="status"></small>')
-   renderDrives()
+   renderDrives(pairs)
   }
  }
  slot.append(drivePanel)
- checkDrives()
+ if(!document.hidden&&!driveEditor.open)refreshDrives(-1,d,pairs)
 }
-function renderDrives(){
- drivePanel.querySelector('.driveTabs').innerHTML=drivePairs(driveConfig).map((pair,i)=>{
+function renderDrives(pairs){
+ drivePanel.querySelector('.driveTabs').innerHTML=pairs.map((pair,i)=>{
   const result=driveResults[pair[3]],r=result?.value
   const delay=r?.delay
   const status=delay==null?'—':delay>0?'+'+delay+' min':'+0 min'
@@ -4251,29 +4264,31 @@ function driveVisible(i){
  }
  return Math.min(rect.bottom,bottom)>Math.max(rect.top,top)&&Math.min(rect.right,right)>Math.max(rect.left,left)
 }
-async function refreshDrives(only=-1){
+async function refreshDrives(only=-1,d=new Date(),pairs=drivePairs(driveConfig,d)){
  if(!driveConfig?.tomKey||!drivePanel?.isConnected)return
- const version=driveVersion,now=Date.now(),pairs=drivePairs(driveConfig)
+ if(drivePanelPeriod!==drivePeriod(d,pairs))return mountDrives(d,pairs)
+ const version=driveVersion,now=Date.now()
  const ids=pairs.map((_,i)=>i).filter(i=>!drivePending.has(i)&&driveVisible(i)&&(only===-1?now-(driveResults[pairs[i][3]]?.stamp||0)>=driveRefreshMs(pairs[i]):only===i))
  if(!ids.length)return
- ids.forEach(i=>drivePending.add(i));renderDrives()
+ ids.forEach(i=>drivePending.add(i));renderDrives(pairs)
  const batch=await Promise.allSettled(ids.map(i=>liveDrive(pairs[i],driveConfig.tomKey,()=>version===driveVersion&&driveVisible(i))))
  if(version!==driveVersion)return
  if(drivePanelPeriod!==drivePeriod())return mountDrives()
  batch.forEach((result,j)=>{
   if(result.value!==null)driveResults[pairs[ids[j]][3]]={...result,stamp:now}
  })
- ids.forEach(i=>drivePending.delete(i));renderDrives()
+ ids.forEach(i=>drivePending.delete(i));renderDrives(pairs)
  const shown=ids.filter(driveVisible).map(i=>driveResults[pairs[i][3]]).filter(Boolean)
  if(shown.some(x=>x.value?.crashes?.length)){
   try{await locateCrashes(shown,driveConfig.tomKey)}catch{return}
-  if(version===driveVersion&&drivePanelPeriod===drivePeriod())renderDrives()
+  if(version===driveVersion&&drivePanelPeriod===drivePeriod())renderDrives(pairs)
  }
 }
 function checkDrives(){
  if(document.hidden)return
- if(drivePanelPeriod!==drivePeriod())return mountDrives()
- if(!driveEditor.open)refreshDrives()
+ const d=new Date(),pairs=drivePairs(driveConfig,d)
+ if(drivePanelPeriod!==drivePeriod(d,pairs))return mountDrives(d,pairs)
+ if(!driveEditor.open)refreshDrives(-1,d,pairs)
 }
 document.addEventListener('visibilitychange',checkDrives)
 let driveScrollTimer
@@ -4283,189 +4298,8 @@ document.addEventListener('scroll',()=>{
  driveScrollTimer=setTimeout(checkDrives,300)
 },true)
 const spotifyPlayer=(()=>{
- const configKey='thuis.spotify.v1',tokenKey='thuis.spotify.tokens.v1',authKey='thuis.spotify.auth.v1'
- const scopes='user-read-playback-state user-modify-playback-state user-read-currently-playing'
- let config={},tokens={},devices=[],device=null,state='idle',title='Spotify',note='',playing=false,busy=false
- let change=()=>{},stopRadio=()=>{},selectSpotify=()=>{},attached=false,startAfterLogin=false,pollTimer
- try{config=JSON.parse(localStorage.getItem(configKey)||'{}')||{}}catch{}
- try{tokens=JSON.parse(localStorage.getItem(tokenKey)||'{}')||{}}catch{}
- const redirect=()=>location.origin+location.pathname
- function saveConfig(){localStorage.setItem(configKey,JSON.stringify(config))}
- function saveTokens(){localStorage.setItem(tokenKey,JSON.stringify(tokens))}
- function setStatus(text){note=text;const el=document.getElementById('spotifyStatus');if(el)el.textContent=text;change()}
- function cleanUrl(){
-  const url=new URL(location.href)
-  for(const key of ['code','state','error'])url.searchParams.delete(key)
-  history.replaceState(null,'',url.pathname+(url.search?'?'+url.searchParams:'')+url.hash)
- }
- function random(size=48){
-  const bytes=crypto.getRandomValues(new Uint8Array(size))
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
- }
- async function challenge(verifier){
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
-  return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
- }
- async function exchange(body){
-  const response=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body),credentials:'omit',signal:AbortSignal.timeout(15000)})
-  if(!response.ok)throw Error('token')
-  const data=await response.json()
-  tokens={access:data.access_token,refresh:data.refresh_token||tokens.refresh,expires:Date.now()+Math.max(60,Number(data.expires_in||3600)-30)*1000}
-  saveTokens();return tokens.access
- }
- async function access(){
-  if(tokens.access&&tokens.expires>Date.now())return tokens.access
-  if(!tokens.refresh||!config.clientId)throw Error('login')
-  return exchange({grant_type:'refresh_token',refresh_token:tokens.refresh,client_id:config.clientId})
- }
- async function api(path,options={},retry=true){
-  let token
-  try{token=await access()}catch{throw Error('login')}
-  const response=await fetch('https://api.spotify.com/v1'+path,{...options,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
-  if(response.status===401&&retry){tokens.access='';tokens.expires=0;saveTokens();return api(path,options,false)}
-  if(!response.ok&&response.status!==204){const error=Error('spotify');error.status=response.status;throw error}
-  return response.status===204?null:response.json()
- }
- function preferred(){
-  return devices.find(d=>d.name===config.deviceName&&!d.is_restricted)||devices.find(d=>d.type==='speaker'&&!d.is_restricted)||devices.find(d=>d.is_active&&!d.is_restricted)||null
- }
- function renderSettings(){
-  const field=document.getElementById('spotifyClient'),uri=document.getElementById('spotifyRedirect'),row=document.getElementById('spotifyDeviceRow'),select=document.getElementById('spotifyDevice')
-  if(uri)uri.textContent=redirect()
-  if(field&&document.activeElement!==field)field.value=config.clientId||''
-  if(!row||!select)return
-  row.hidden=!tokens.refresh
-  select.innerHTML=devices.length?devices.map(d=>'<option value="'+esc(d.id||'')+'" '+(device?.id===d.id?'selected':'')+' '+(d.is_restricted||!d.id?'disabled':'')+'>'+esc(d.name)+' · '+esc(d.type||'apparaat')+'</option>').join(''):'<option value="">Geen beschikbare speaker gevonden</option>'
- }
- async function refreshDevices(show=true){
-  try{
-   const data=await api('/me/player/devices')
-   devices=(data?.devices||[]).filter(d=>d.id)
-   device=preferred()
-   renderSettings()
-   if(show)setStatus(device?'Gekozen: '+device.name:'Geen beschikbare Spotify-speaker gevonden. Open Spotify op je telefoon en maak de soundbar één keer actief.')
-   return device
-  }catch(e){
-   if(e.message==='login'){if(show)setStatus('Verbind opnieuw met Spotify.');return null}
-   if(show)setStatus('Spotify-speakers ophalen mislukt.');return null
-  }
- }
- async function cap(id=device?.id,percent=10){
-  if(!device?.supports_volume)throw Error('volume')
-  const safe=Math.min(10,Math.max(0,percent))
-  await api('/me/player/volume?'+new URLSearchParams({volume_percent:String(safe),device_id:id}),{method:'PUT'})
-  if(device?.id===id)device.volume_percent=safe
- }
- async function playback(){
-  try{
-   const data=await api('/me/player')
-   if(!data){playing=false;state='idle';change();return}
-   if(data.device?.id===device?.id&&Number(data.device.volume_percent)>10)await cap(device.id,10)
-   const onSoundbar=data.device?.id===device?.id
-   playing=!!data.is_playing&&onSoundbar
-   if(data.item)title=data.item.name+(data.item.artists?.length?' · '+data.item.artists.map(a=>a.name).join(', '):'')
-   if(data.device&&!onSoundbar)note='Spotify speelt op '+data.device.name+'. Tik op afspelen voor de soundbar.'
-   state=playing?'live':'idle';change()
-  }catch{}
- }
- async function activate(){
-  selectSpotify()
-  if(!config.clientId){openSettings('Vul eerst de Spotify Client ID in.');return}
-  if(!tokens.refresh){await connect(true);return}
-  if(busy)return
-  busy=true;state='loading';note='Soundbar zoeken…';change()
-  try{
-   if(!await refreshDevices(false))throw Error('device')
-   if(!device.supports_volume)throw Error('volume')
-   stopRadio()
-   try{await api('/me/player/pause',{method:'PUT'})}catch(e){if(![403,404].includes(e.status))throw e}
-   await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[device.id],play:false})})
-   await cap(device.id,10)
-   await api('/me/player/play?device_id='+encodeURIComponent(device.id),{method:'PUT'})
-   await cap(device.id,10)
-   playing=true;state='live';note='● '+device.name
-   setStatus('Verbonden met '+device.name+'.')
-   playback()
-  }catch(e){
-   playing=false;state='error'
-   note=e.message==='volume'?'Spotify kan het volume van deze speaker niet veilig begrenzen.':e.message==='device'?'Soundbar niet gevonden. Open Spotify op je telefoon en maak hem één keer actief.':e.status===404?'Kies eerst muziek in Spotify en probeer daarna opnieuw.':'Spotify kon niet starten.'
-   setStatus(note)
-  }finally{busy=false;change()}
- }
- async function toggle(){
-  if(busy)return
-  if(!device)return activate()
-  busy=true;state='loading';change()
-  try{
-   if(playing){await api('/me/player/pause?device_id='+encodeURIComponent(device.id),{method:'PUT'});playing=false;state='idle'}
-   else{await cap(device.id,10);await api('/me/player/play?device_id='+encodeURIComponent(device.id),{method:'PUT'});await cap(device.id,10);playing=true;state='live'}
-  }catch{state='error';note='Spotify-bediening mislukt.'}
-  busy=false;change()
- }
- async function skip(direction){
-  if(!device||busy)return
-  busy=true;change()
-  try{await cap(device.id,10);await api('/me/player/'+direction+'?device_id='+encodeURIComponent(device.id),{method:'POST'});setTimeout(playback,500)}catch{state='error';note='Spotify-bediening mislukt.'}
-  busy=false;change()
- }
- async function volume(percent){
-  if(!device)return
-  try{await cap(device.id,percent)}catch{state='error';note='Spotify-volume wijzigen mislukt.';change()}
- }
- async function connect(intent=false){
-  const field=document.getElementById('spotifyClient')
-  const id=(field?.value.trim()||config.clientId||'')
-  if(!/^[a-z0-9]{32}$/i.test(id)){openSettings('Vul de Spotify Client ID van 32 tekens in.');return}
-  if(config.clientId!==id){tokens={};try{localStorage.removeItem(tokenKey)}catch{}}
-  config={...config,clientId:id};saveConfig()
-  const verifier=random(),state=random(24),uri=redirect()
-  sessionStorage.setItem(authKey,JSON.stringify({verifier,state,uri,intent,created:Date.now()}))
-  const url=new URL('https://accounts.spotify.com/authorize')
-  url.search=new URLSearchParams({client_id:id,response_type:'code',redirect_uri:uri,scope:scopes,state,code_challenge_method:'S256',code_challenge:await challenge(verifier)})
-  location.assign(url)
- }
- async function callback(){
-  const url=new URL(location.href),code=url.searchParams.get('code'),error=url.searchParams.get('error')
-  if(!code&&!error)return
-  let auth
-  try{auth=JSON.parse(sessionStorage.getItem(authKey)||'null')}catch{}
-  sessionStorage.removeItem(authKey);cleanUrl()
-  if(error||!auth||auth.state!==url.searchParams.get('state')||Date.now()-auth.created>600000){setStatus('Spotify-koppeling is geannuleerd of verlopen.');return}
-  try{
-   await exchange({grant_type:'authorization_code',code,redirect_uri:auth.uri,client_id:config.clientId,code_verifier:auth.verifier})
-   startAfterLogin=!!auth.intent;setStatus('Spotify is verbonden.')
-   await refreshDevices(false)
-   if(startAfterLogin&&attached){startAfterLogin=false;activate()}
-  }catch{setStatus('Spotify-koppeling mislukt. Controleer de Client ID en Redirect URI.')}
- }
- function openSettings(message){
-  if(namesDialog.hidden)editNames()
-  spotifyPanel.open=true
-  if(message)setStatus(message)
-  spotifyClient.focus()
- }
- function prepare(){renderSettings();setStatus(tokens.refresh?(note||'Spotify is verbonden.'):'Nog niet verbonden met Spotify.')}
- function disconnect(){
-  tokens={};devices=[];device=null;playing=false;state='idle';title='Spotify';note=''
-  try{localStorage.removeItem(tokenKey)}catch{}
-  renderSettings();setStatus('Spotify is lokaal losgekoppeld.');change()
- }
- function choose(id){
-  device=devices.find(d=>d.id===id)||null
-  if(device){config={...config,deviceName:device.name};saveConfig();setStatus('Gekozen: '+device.name)}
-  renderSettings();change()
- }
- function attach(callbacks){
-  change=callbacks.change||change;stopRadio=callbacks.stopRadio||stopRadio;selectSpotify=callbacks.select||selectSpotify;attached=true
-  clearInterval(pollTimer);pollTimer=setInterval(()=>{if(!document.hidden&&device)playback()},5000)
-  if(startAfterLogin){startAfterLogin=false;activate()}
- }
- callback()
- return {attach,activate,toggle,skip,volume,prepare,connect,disconnect,choose,refreshDevices,view:()=>({state,title,note,playing,busy,device,connected:!!tokens.refresh})}
-})()
-const spotifyEmbedPlayer=(()=>{
  const key='thuis.spotify.embed.v1'
- let share='',entity=null,active=false,change=()=>{},stopRadio=()=>{},select=()=>{},reset=()=>{}
+ let share='',active=false,change=()=>{},stopRadio=()=>{},select=()=>{},reset=()=>{}
  try{share=localStorage.getItem(key)||''}catch{}
  try{localStorage.removeItem('thuis.spotify.tokens.v1');localStorage.removeItem('thuis.spotify.v1')}catch{}
  function parse(value){
@@ -4480,7 +4314,7 @@ const spotifyEmbedPlayer=(()=>{
   }
   return match?{type:match[1].toLowerCase(),id:match[2],share:'https://open.spotify.com/'+match[1].toLowerCase()+'/'+match[2]}:null
  }
- function current(){entity=parse(share);return entity}
+ function current(){return parse(share)}
  function render(){
   const host=document.querySelector('.spotifyEmbed')
   if(!host)return
@@ -4513,7 +4347,7 @@ const spotifyEmbedPlayer=(()=>{
   spotifyEmbedLink.value=share;spotifyEmbedStatus.textContent='Spotify-speler opgeslagen.';render();change()
  }
  function clear(){
-  share='';entity=null;active=false
+  share='';active=false
   try{localStorage.removeItem(key)}catch{}
   if(document.getElementById('spotifyEmbedLink'))spotifyEmbedLink.value=''
   if(document.getElementById('spotifyEmbedStatus'))spotifyEmbedStatus.textContent='Spotify-speler verwijderd.'
@@ -4522,7 +4356,6 @@ const spotifyEmbedPlayer=(()=>{
  function attach(callbacks){change=callbacks.change||change;stopRadio=callbacks.stopRadio||stopRadio;select=callbacks.select||select;reset=callbacks.reset||reset;render()}
  return {attach,activate,toggle,skip:()=>{},volume:()=>{},prepare,save,clear,view:()=>({state:active?'live':'idle',title:'Spotify',note:'',playing:active,busy:false,device:null,connected:!!current()})}
 })()
-Object.assign(spotifyPlayer,spotifyEmbedPlayer)
 function prepareSpotify(){spotifyPlayer.prepare()}
 function saveSpotifyEmbed(){spotifyPlayer.save()}
 function clearSpotifyEmbed(){spotifyPlayer.clear()}
@@ -4851,15 +4684,11 @@ async function checkUpdate(manual=false){
  checking=true;document.body?.classList.add('refreshing')
  if(manual){notice('Controleren op updates…');syncCloud()}
  try{
-  const url=new URL(location.href)
-  url.searchParams.set('check',Date.now())
-  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)})
+  const response=await fetch(new URL('./version.txt',location.href),{cache:'no-cache',signal:AbortSignal.timeout(15000)})
   if(!response.ok)throw Error()
-  const page=new DOMParser().parseFromString(await response.text(),'text/html')
-  if(!page.querySelector('#board'))throw Error()
+  const remoteVersion=(await response.text()).trim()
+  if(!/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(remoteVersion))throw Error()
   if(busy(fromSettings)||document.hidden)return
-  const remoteVersion=page.querySelector('meta[name="thuis-version"]')?.content||''
-  if(!remoteVersion)throw Error()
   if(versionOrder(remoteVersion,appVersion)>0){
    if(!manual){
     let announced=''
