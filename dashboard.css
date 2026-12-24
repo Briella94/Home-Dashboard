@@ -1056,6 +1056,7 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 #contactDialog .locationFields[hidden],#contactDialog .emergencyFlag[hidden],#contactDialog .contactNameRow[hidden]{display:none}
 nav #emergencyButton{display:block;width:78px;margin-top:auto;padding:8px 3px;background:#b42331;color:white;box-shadow:0 2px 8px #70131d2b;text-align:center;line-height:1.2}
 nav #emergencyButton:hover{background:#941b26;color:white}
+nav #kidsTab[hidden]{display:none}
 nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;stroke-width:2.2}
 .previewStyle nav #emergencyButton{order:6;margin-top:0}
 @media(max-width:680px){nav #emergencyButton{width:auto;margin:0;flex:1;padding:4px 0}nav #emergencyButton svg{margin:0 auto 3px}}
