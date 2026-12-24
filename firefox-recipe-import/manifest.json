@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Opslaan in Thuis-receptenboek",
+  "version": "1.0.0",
+  "description": "Bewaar het geopende Allerhande-recept in je Thuis-dashboard.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Opslaan in Thuis-receptenboek",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "allerhande-recepten@home-dashboard",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}
