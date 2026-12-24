@@ -565,6 +565,7 @@ nav #clock{margin-bottom:0}
 .homeClockRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;min-width:0;max-width:100%}
 .homeClockRow .holidayBadges{justify-content:center;gap:5px;margin:0}
 .homeClockRow .holidayBadge{padding:5px 10px;gap:6px;min-height:32px;font-size:13px}
+.homeClockRow .holidayBadge svg{fill:none;stroke-width:1.75}
 .homeClock .homeDate{line-height:1.25;text-wrap:balance}
 /* Balance the negative spacing after the final digit around the date's center. */
 #homeTime{color:white;display:block;font:600 clamp(48px,7vw,86px)/1.1 system-ui;letter-spacing:-.05em;padding-inline-end:.05em;font-variant-numeric:tabular-nums}
