@@ -775,6 +775,11 @@ nav #clock{margin-bottom:0}
 .cooking{width:100%;margin-bottom:14px;line-height:1.55}
 .cooking summary{cursor:pointer;background:#e4f0e6;padding:10px 14px;border-radius:12px;font-weight:600}
 .cooking li{margin:6px 0}
+.recipeServing{display:flex;align-items:center;gap:12px;margin:10px 0}
+.recipeServing button{min-width:44px;padding:4px 10px}
+.recipeServing button:disabled{opacity:.45}
+.recipeEditFields{border:1px solid var(--ui-line);border-radius:12px;padding:12px;margin:0}
+.recipeEditFields textarea{display:block;width:100%;margin:5px 0 12px;padding:10px;border:1px solid var(--ui-line);border-radius:10px;resize:vertical;font:inherit}
 .cookGrid .bookActions button{min-height:44px}
 .recipePhoto{display:block;object-fit:cover;border-radius:12px;background:#eef3ed}
 .plannedRecipes .recipePhoto{width:80px;height:64px;flex:none}
