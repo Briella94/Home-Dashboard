@@ -1073,8 +1073,13 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 :is(#board,.swipePreview).week .weekDay:has(>.holidayBadges) .date{width:46px;flex:0 0 46px}
 .weekDay>.holidayBadges{justify-content:flex-start;min-width:0;margin:0;gap:6px}
 .weekDay>.holidayBadges .holidayBadge{font-size:11px;padding-inline:5px;text-align:left}
-.weekWeather{background:#fff;border:1px solid var(--ui-line);border-radius:var(--round);padding:10px 14px}
-.weekWeather summary{color:var(--ui-deep);font-weight:650;cursor:pointer;padding:4px 0}
+.todayForecast{position:relative;min-width:0}
+.weekWeather{display:flex;justify-content:flex-end;margin-top:3px}
+.weekWeather summary{display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid #ffffff63;border-radius:20px;color:inherit;background:#ffffff13;font-size:13px;font-weight:650;cursor:pointer;list-style:none}
+.weekWeather summary::-webkit-details-marker{display:none}
+.weekWeather summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 2px 3px}
+.weekWeather[open] summary::after{transform:rotate(225deg);margin:3px 2px 0}
+#weekWeatherDays{position:absolute;z-index:5;right:0;top:calc(100% + 6px);width:min(360px,100%);max-height:min(65vh,360px);overflow:auto;padding:8px 12px;border:1px solid var(--ui-line);border-radius:12px;background:white;color:var(--ui-ink);box-shadow:0 8px 24px #273b4a30}
 #weekWeatherDays ul{list-style:none;padding:0;margin:6px 0 0}
 #weekWeatherDays li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:6px 0;border-top:1px solid var(--ui-line);font-size:13px}
 .weekWeatherReading,.weekWeatherReading :is(.rangeTemps,.rain){display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
