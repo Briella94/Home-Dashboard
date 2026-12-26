@@ -23,9 +23,17 @@ function routeFields(n){
  const optional=n>2?' (optioneel)':''
  return '<fieldset><legend>Route '+n+optional+'</legend><label>Van<input '+(n<3?'required ':'')+'maxlength="250" name="from'+n+'" list="driveLocationOptions"></label><label>Naar<input '+(n<3?'required ':'')+'maxlength="250" name="to'+n+'" list="driveLocationOptions"></label><label style="grid-column:1/-1">Koppelen aan <select name="owner'+n+'"></select></label><label style="grid-column:1/-1" hidden>Agendatags<input name="routeTags'+n+'" placeholder="#sport #halen" maxlength="160" title="Gebruik één of meer tags, gescheiden door spaties of komma’s"></label></fieldset>'
 }
+function profileLocationLabel(i){
+ const type=rosterTypes[i]
+ return (type==='none'?'Vaste locatie':rosterLabels[type])+' · '+people[i][0]
+}
+function parseRouteRoster(owner){
+ const match=/^@roster:(work|daycare|school):(.+)$/.exec(owner||'')
+ return match?{type:match[1],name:match[2]}:null
+}
 function renderDriveLocations(source){
  driveHome.value=source?.locations?.home||''
- driveProfileLocations.innerHTML=people.map(([name],i)=>'<label>'+esc(childProfiles[i]?'Opvang '+name:'Werk '+name)+'<input class="driveProfileLocation" maxlength="250" autocomplete="street-address" data-profile="'+i+'" oninput="updateDriveLocationOptions()"></label>').join('')
+ driveProfileLocations.innerHTML=people.map(([name],i)=>'<label>'+esc(profileLocationLabel(i))+'<input class="driveProfileLocation" maxlength="250" autocomplete="street-address" data-profile="'+i+'" oninput="updateDriveLocationOptions()"></label>').join('')
  driveProfileLocations.querySelectorAll('input').forEach((input,i)=>input.value=source?.locations?.profiles?.[i]||'')
  updateDriveLocationOptions()
 }
@@ -33,7 +41,7 @@ function updateDriveLocationOptions(){
  const options=[]
  const add=(label,value)=>{value=value.trim();if(value){const option=new Option('',value);option.label=label;options.push(option)}}
  add('Thuis',driveHome.value)
- driveProfileLocations.querySelectorAll('input').forEach((input,i)=>add((childProfiles[i]?'Opvang ':'Werk ')+people[i][0],input.value))
+ driveProfileLocations.querySelectorAll('input').forEach((input,i)=>add(profileLocationLabel(i),input.value))
  driveLocationOptions.replaceChildren(...options)
 }
 function renderDriveEditor(source){
@@ -43,8 +51,12 @@ function renderDriveEditor(source){
   const select=driveForm.elements['owner'+n]
   const tagInput=driveForm.elements['routeTags'+n]
   select.replaceChildren(new Option('Niet gekoppeld',''),new Option('Agendatags','@tags'),new Option('Oppas (#oppas + #route)','@oppas'))
-  people.forEach(([name],i)=>{if(!childProfiles[i])select.add(new Option('Werk · '+name,name))})
   const owner=source?.owners?.[n-1]||''
+  people.forEach(([name],i)=>{
+   const type=rosterTypes[i]
+   if(type!=='none')select.add(new Option(rosterLabels[type]+' · '+name,'@roster:'+type+':'+name))
+   if(type==='work'&&owner===name)select.add(new Option('Werk · '+name+' (bestaande koppeling)',name))
+  })
   const isTagRoute=owner.startsWith('@tags:')
   select.value=isTagRoute?'@tags':owner
   tagInput.value=isTagRoute?owner.slice(6):''
@@ -54,7 +66,7 @@ function renderDriveEditor(source){
    tagInput.disabled=!enabled
   }
   select.onchange()
-  if(select.selectedIndex<0)select.selectedIndex=0
+  if(select.selectedIndex<0){select.add(new Option('Koppeling niet actief',owner));select.value=owner}
  }
  const numbers=driveNumbers(driveEditCount)
  document.getElementById('driveGrid').style.setProperty('--routes',driveEditCount)
@@ -93,17 +105,21 @@ function editDrives(){
  renderDriveEditor(driveConfig)
  driveEditor.showModal()
 }
-function renameDriveOwners(previousNames,nextNames){
- if(!driveConfig?.owners)return
- const owners=driveConfig.owners.map(owner=>{
-  if(!owner||owner==='@oppas'||owner.startsWith('@tags:'))return owner
-  const index=previousNames.indexOf(owner)
-  return index<0?owner:nextNames[index]||owner
+function renameDriveOwners(previousNames,nextNames,originalNames){
+ if(!driveConfig)return
+ const updates=new Map(originalNames.map((name,i)=>[name,nextNames[i]]))
+ const owners=driveConfig.owners?.map(owner=>{
+  const binding=parseRouteRoster(owner)
+  if(binding&&updates.has(binding.name))return '@roster:'+binding.type+':'+updates.get(binding.name)
+  if(!owner||owner.startsWith('@')||!updates.has(owner))return owner
+  return updates.get(owner)
  })
- if(owners.every((owner,i)=>owner===driveConfig.owners[i]))return
- const data={...driveConfig,owners}
+ const locations=driveConfig.locations
+ const profiles=locations?originalNames.map(name=>locations.profiles?.[previousNames.indexOf(name)]||''):null
+ if(JSON.stringify(owners)===JSON.stringify(driveConfig.owners)&&(!locations||JSON.stringify(profiles)===JSON.stringify(locations.profiles)))return
+ const data={...driveConfig,owners,...(locations?{locations:{...locations,profiles}}:{})}
  try{localStorage.setItem(driveStorage,JSON.stringify(data))}
- catch{notice('Profielnamen opgeslagen. Routekoppelingen konden niet worden bijgewerkt.');return}
+ catch{notice('De nieuwe profielen zijn opgeslagen. Routekoppelingen konden niet worden bijgewerkt.');return}
  applyDriveConfig(data)
 }
 function applyDriveConfig(data){
@@ -147,10 +163,15 @@ function drivePairs(c,d=new Date()){
    agendaTags??=driveAgenda(day)
    if(!tags||!agendaTags.some(eventTags=>tags.every(tag=>eventTags.has(tag))))continue
   }else if(owner){
-   const profiles=people.flatMap(([name],i)=>name===owner&&!childProfiles[i]?[i]:[])
-   if(profiles.length!==1)continue
-   const plan=work[profiles[0]]
+   const binding=parseRouteRoster(owner)
+   const profile=people.findIndex(([name])=>name===(binding?.name||owner))
+   if(profile<0||rosterTypes[profile]!==(binding?.type||'work'))continue
+   const plan=activePlan(profile)
    if(plan?.sick?.[day]===true||plan?.changes?.[day]?.length===0)continue
+   if(binding){
+    const blocks=partsFor(plan,day)
+    if(binding.type==='work'?!blocks.some(part=>part[2]==='office'):!blocks.length)continue
+   }
   }
   if(!c['from'+n]||!c['to'+n])continue
   const choice=c.schedule[n-1]?.[d.getDay()-1]

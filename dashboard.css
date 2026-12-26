@@ -1087,3 +1087,11 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 
 .recipePhoto[hidden],.recipePhotoError[hidden]{display:none}
 .recipePhotoError{display:block;color:var(--ui-deep);background:var(--ui-pale);padding:10px;margin-bottom:8px;border-radius:12px;font-size:13px}
+
+#namesForm .childFlag input[type=checkbox]{width:20px;height:20px;margin:0;padding:0;accent-color:var(--ui-main)}
+#namesForm>label.childFlag{display:flex;align-items:center;gap:8px;margin:12px 0}
+.columnEntry .rosterType{display:block;width:100%;margin:5px 0 12px}
+.careTravel{display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0}
+.careTravel input[type=number]{width:75px}
+
+#namesForm:not(:has(#showChildOptions:checked)) .childrenProfileOption{display:none}

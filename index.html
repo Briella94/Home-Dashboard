@@ -1,15 +1,15 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2026.12.26.3"><link rel="manifest" href="./manifest.webmanifest">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2026.12.26.4"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#365e7d">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
-<link id="thuisStyle" rel="stylesheet" href="./dashboard.css?v=16">
+<link id="thuisStyle" rel="stylesheet" href="./dashboard.css?v=17">
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=3" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="addressTab" onclick="leaveSettings(()=>openExtra('address'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3 7h5M3 12h5M3 17h5"/><circle cx="14" cy="10" r="2.5"/><path d="M10 17q4-5 8 0"/></svg>Adresboek</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="kidsTab" hidden onclick="leaveSettings(()=>openExtra('kids'))"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 11v1m6-1v1m-6 3q3 3 6 0M12 3q5 5 0 4"/></svg>Kinderen</button><button id="recipesTab" onclick="leaveSettings(()=>openExtra('recipes'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>Recepten</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><img width="40" height="40" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDAuNUMzMC43Njk2IDAuNSAzOS41IDkuMjMwNDUgMzkuNSAyMEMzOS41IDMwLjc2OTYgMzAuNzY5NiAzOS41IDIwIDM5LjVDOS4yMzA0NSAzOS41IDAuNSAzMC43Njk2IDAuNSAyMEMwLjUgOS4yMzA0NSA5LjIzMDQ1IDAuNSAyMCAwLjVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgMC41QzMwLjc2OTYgMC41IDM5LjUgOS4yMzA0NSAzOS41IDIwQzM5LjUgMzAuNzY5NiAzMC43Njk2IDM5LjUgMjAgMzkuNUM5LjIzMDQ1IDM5LjUgMC41IDMwLjc2OTYgMC41IDIwQzAuNSA5LjIzMDQ1IDkuMjMwNDUgMC41IDIwIDAuNVoiIHN0cm9rZT0iIzc0Nzc3NSIvPgo8bWFzayBpZD0ibWFzazBfMTI5OF8xMjUwNyIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiPgo8cGF0aCBkPSJNMjkuMzk4NyAxOC4xODE0SDE5Ljk4NDlWMjIuMDQ0NUgyNS4zNTk4QzI1LjEyODYgMjMuMjk0IDI0LjQyOTQgMjQuMzU5NiAyMy4zNjc2IDI1LjA3MTJDMjIuNDc0NiAyNS42NzE2IDIxLjMyNjYgMjYuMDIxMSAxOS45ODQ5IDI2LjAyMTFDMTcuMzg2NCAyNi4wMjExIDE1LjE4MjMgMjQuMjY2NiAxNC4zOTQ3IDIxLjkwMDRDMTQuMTk1MiAyMS4yOTg5IDE0LjA4NTMgMjAuNjU5OSAxNC4wODUzIDE5Ljk5ODNDMTQuMDg1MyAxOS4zMzY3IDE0LjE5NTIgMTguNjk2NiAxNC4zOTQ3IDE4LjA5NjJDMTUuMTgyMyAxNS43MzExIDE3LjM4NjQgMTMuOTc1NSAxOS45ODQ5IDEzLjk3NTVDMjEuNDUyNCAxMy45NzU1IDIyLjc2NyAxNC40ODE2IDIzLjgwMzkgMTUuNDcxM0wyNi42NjUzIDEyLjYwNTdDMjQuOTM2IDEwLjk5MDggMjIuNjc4NiAxMCAxOS45ODQ5IDEwQzE2LjA4MzIgMTAgMTIuNzA1IDEyLjI0MTQgMTEuMDYxOCAxNS41MDc2QzEwLjM4MyAxNi44NTkyIDEwIDE4LjM4MzQgMTAgMTkuOTk5NEMxMCAyMS42MTU1IDEwLjM4MyAyMy4xMzk2IDExLjA2MTggMjQuNDkxM0MxMi43MDUgMjcuNzU5NyAxNi4wODMyIDMwIDE5Ljk4NDkgMzBDMjIuNjc5NyAzMCAyNC45NDg1IDI5LjExMzcgMjYuNjAxOCAyNy41ODYxQzI4LjQ4ODcgMjUuODQ1MiAyOS41NzMyIDIzLjI3MDIgMjkuNTczMiAyMC4yMjc1QzI5LjU3MzIgMTkuNTE4MiAyOS41MTMxIDE4LjgzNSAyOS4zOTg3IDE4LjE4MjVWMTguMTgxNFoiIGZpbGw9IiNFOTRGRkYiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzEyOThfMTI1MDcpIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8xMjk4XzEyNTA3KSI+CjxnIGNsaXAtcGF0aD0idXJsKCNwYWludDBfYW5ndWxhcl8xMjk4XzEyNTA3X2NsaXBfcGF0aCkiIGRhdGEtZmlnbWEtc2tpcC1wYXJzZT0idHJ1ZSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMC4wMDgwNDEyOSAtMC4wMDgwNTE4NiAwLjAwODA0MTI4IDAuMDA4MDUxODYgMTkuNjgxOSAxOS43OTI3KSI+PGZvcmVpZ25PYmplY3QgeD0iLTIxMDUuNjQiIHk9Ii0yMTA1LjY0IiB3aWR0aD0iNDIxMS4yOSIgaGVpZ2h0PSI0MjExLjI5Ij48ZGl2IHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIiBzdHlsZT0iYmFja2dyb3VuZDpjb25pYy1ncmFkaWVudChmcm9tIDkwZGVnLHJnYmEoMjU1LCA3MCwgNjUsIDEpIDBkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgNC4xNDU1NWRlZyxyZ2JhKDQ5LCAxMzQsIDI1NSwgMSkgMzkuMTU0ZGVnLHJnYmEoNDksIDEzNCwgMjU1LCAxKSA3Mi4wMDQ0ZGVnLHJnYmEoMCwgMTY1LCAxODMsIDEpIDk2Ljc0NjNkZWcscmdiYSgxNCwgMTg4LCA5NSwgMSkgMTIwLjg5N2RlZyxyZ2JhKDE0LCAxODgsIDk1LCAxKSAxNTQuNzIyZGVnLHJnYmEoMTA4LCAxOTYsIDAsIDEpIDE3OS4xMzZkZWcscmdiYSgyNTUsIDIwNCwgMCwgMSkgMjAzLjU4OGRlZyxyZ2JhKDI1NSwgMjExLCAyMCwgMSkgMjI2LjkxNWRlZyxyZ2JhKDI1NSwgMjA0LCAwLCAxKSAyNTEuNjg4ZGVnLHJnYmEoMjU1LCAxMDYsIDQzLCAxKSAyNzMuMTI5ZGVnLHJnYmEoMjUzLCA3MCwgNjUsIDEpIDI4OS4zMDVkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgMzU5LjU5M2RlZyxyZ2JhKDI1NSwgNzAsIDY1LCAxKSAzNjBkZWcpO2hlaWdodDoxMDAlO3dpZHRoOjEwMCU7b3BhY2l0eToxIj48L2Rpdj48L2ZvcmVpZ25PYmplY3Q+PC9nPjwvZz48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIgZGF0YS1maWdtYS1ncmFkaWVudC1maWxsPSJ7JiMzNDt0eXBlJiMzNDs6JiMzNDtHUkFESUVOVF9BTkdVTEFSJiMzNDssJiMzNDtzdG9wcyYjMzQ7Olt7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMDExNTE1NDE3MTM2MjUxOTI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMTA4NzYxMjIxMTcwNDI1NDJ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMTkyMTU2ODY2MTkyODE3NjksJiMzNDtnJiMzNDs6MC41MjU0OTAyMjQzNjE0MTk2OCwmIzM0O2ImIzM0OzoxLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yMDAwMTIyOTY0MzgyMTcxNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wLCYjMzQ7ZyYjMzQ7OjAuNjQ3MDU4ODQ0NTY2MzQ1MjEsJiMzNDtiJiMzNDs6MC43MTc2NDcwNzU2NTMwNzYxNywmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjI2ODczOTYxMDkxMDQxNTY1fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjA1NDkwMTk2MTIzNzE5MjE1NCwmIzM0O2cmIzM0OzowLjczNzI1NDkxNzYyMTYxMjU1LCYjMzQ7YiYjMzQ7OjAuMzcyNTQ5MDI3MjA0NTEzNTUsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4zMzU4MjUwODU2Mzk5NTM2MX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDI5NzgzMzQ0MjY4Nzk4ODN9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuNDI1Mjg3ODEyOTQ4MjI2OTMsJiMzNDtnJiMzNDs6MC43NzIzMTQ0MjkyODMxNDIwOSwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC40OTc2MDEzMzAyODAzMDM5Nn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuODAwMDAwMDExOTIwOTI4OTYsJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNTY1NTIzMzI2Mzk2OTQyMTR9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgyNzQ1MDk5MDY3Njg3OTg4LCYjMzQ7YiYjMzQ7OjAuMDc4NDMxMzc1MzI0NzI2MTA1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNjMwMzE5NTk1MzM2OTE0MDZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjY5OTEzMjA4NDg0NjQ5NjU4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC40MTg0MjEyMzg2NjA4MTIzOCwmIzM0O2ImIzM0OzowLjE2OTE3MzE4MTA1Njk3NjMyLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNzU4NjkwMjk3NjAzNjA3MTh9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuOTkyMTU2ODYzMjEyNTg1NDUsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuODAzNjI0MDkzNTMyNTYyMjZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjI3NDUwOTgxNzM2MTgzMTY3LCYjMzQ7YiYjMzQ7OjAuMjU0OTAxOTc1MzkzMjk1MjksJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC45OTg4NzAzMTMxNjc1NzIwMn1dLCYjMzQ7c3RvcHNWYXImIzM0OzpbeyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjAxMTUxNTQxNzEzNjI1MTkyNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4xOTIxNTY4NjYxOTI4MTc2OSwmIzM0O2cmIzM0OzowLjUyNTQ5MDIyNDM2MTQxOTY4LCYjMzQ7YiYjMzQ7OjEuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjEwODc2MTIyMTE3MDQyNTQyfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMjAwMDEyMjk2NDM4MjE3MTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMCwmIzM0O2cmIzM0OzowLjY0NzA1ODg0NDU2NjM0NTIxLCYjMzQ7YiYjMzQ7OjAuNzE3NjQ3MDc1NjUzMDc2MTcsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yNjg3Mzk2MTA5MTA0MTU2NX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMzM1ODI1MDg1NjM5OTUzNjF9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMDU0OTAxOTYxMjM3MTkyMTU0LCYjMzQ7ZyYjMzQ7OjAuNzM3MjU0OTE3NjIxNjEyNTUsJiMzNDtiJiMzNDs6MC4zNzI1NDkwMjcyMDQ1MTM1NSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjQyOTc4MzM0NDI2ODc5ODgzfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjQyNTI4NzgxMjk0ODIyNjkzLCYjMzQ7ZyYjMzQ7OjAuNzcyMzE0NDI5MjgzMTQyMDksJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDk3NjAxMzMwMjgwMzAzOTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjU2NTUyMzMyNjM5Njk0MjE0fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44Mjc0NTA5OTA2NzY4Nzk4OCwmIzM0O2ImIzM0OzowLjA3ODQzMTM3NTMyNDcyNjEwNSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjYzMDMxOTU5NTMzNjkxNDA2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44MDAwMDAwMTE5MjA5Mjg5NiwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC42OTkxMzIwODQ4NDY0OTY1OH0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuNDE4NDIxMjM4NjYwODEyMzgsJiMzNDtiJiMzNDs6MC4xNjkxNzMxODEwNTY5NzYzMiwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjc1ODY5MDI5NzYwMzYwNzE4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjk5MjE1Njg2MzIxMjU4NTQ1LCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjgwMzYyNDA5MzUzMjU2MjI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuOTk4ODcwMzEzMTY3NTcyMDJ9XSwmIzM0O3RyYW5zZm9ybSYjMzQ7OnsmIzM0O20wMCYjMzQ7OjE2LjA4MjU3MTAyOTY2MzA4NiwmIzM0O20wMSYjMzQ7OjE2LjA4MjU2OTEyMjMxNDQ1MywmIzM0O20wMiYjMzQ7OjMuNTk5MzM0NzE2Nzk2ODc1MCwmIzM0O20xMCYjMzQ7Oi0xNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTEmIzM0OzoxNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTImIzM0OzoxOS43OTI2NjU0ODE1NjczODN9LCYjMzQ7b3BhY2l0eSYjMzQ7OjEuMCwmIzM0O2JsZW5kTW9kZSYjMzQ7OiYjMzQ7Tk9STUFMJiMzNDssJiMzNDt2aXNpYmxlJiMzNDs6dHJ1ZX0iLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyMV9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjIwLjA0OTYiIGN5PSIyMC4yNDEzIiByeD0iNS4zOTYzNCIgcnk9IjIuODM1MzciIHRyYW5zZm9ybT0icm90YXRlKDI0LjQ0NzMgMjAuMDQ5NiAyMC4yNDEzKSIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIyX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMzMuMzUzOCIgY3k9IjE4LjIxNTUiIHJ4PSI3LjQzOTE4IiByeT0iMy4wOTM1NyIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjUuMjc0NCIgY3k9IjE2LjIxOTUiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNDY0MSIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI0X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjkuNTQyNyIgY3k9IjEyLjkyNjgiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNUI4QiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI1X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjQuNDgxNyIgY3k9IjE5Ljg3OCIgcng9IjguNTA2MSIgcnk9IjMuMTA5NzYiIGZpbGw9IiMzMTg2RkYiLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyNl9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjI1LjE4NDIiIGN5PSIxNC4wMTk3IiByeD0iNC41Mzg4MiIgcnk9IjIuMzc4MDUiIHRyYW5zZm9ybT0icm90YXRlKC0yOC42NTk5IDI1LjE4NDIgMTQuMDE5NykiIGZpbGw9IiNGRjQ2NDEiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMTI5OF8xMjUwNyIgeD0iNS4yNTkyMiIgeT0iNC45MDY2OCIgd2lkdGg9IjI5LjczODEiIGhlaWdodD0iMjkuNzcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9InBhaW50MF9hbmd1bGFyXzEyOThfMTI1MDdfY2xpcF9wYXRoIj48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIvPjwvY2xpcFBhdGg+PGZpbHRlciBpZD0iZmlsdGVyMV9mXzEyOThfMTI1MDciIHg9IjEyLjk5NzciIHk9IjE0LjgyOCIgd2lkdGg9IjE0LjEwMzgiIGhlaWdodD0iMTAuODI2NSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMTI5OF8xMjUwNyIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyMl9mXzEyOThfMTI1MDciIHg9IjIzLjkxNDYiIHk9IjEzLjEyMTkiIHdpZHRoPSIxOC44Nzg0IiBoZWlnaHQ9IjEwLjE4NzEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjNfZl8xMjk4XzEyNTA3IiB4PSIxNS44NjU5IiB5PSIxMS44NDE1IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjRfZl8xMjk4XzEyNTA3IiB4PSIyMC4xMzQxIiB5PSI4LjU0ODc4IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjVfZl8xMjk4XzEyNTA3IiB4PSIxMy45NzU2IiB5PSIxNC43NjgzIiB3aWR0aD0iMjEuMDEyMiIgaGVpZ2h0PSIxMC4yMTk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXI2X2ZfMTI5OF8xMjUwNyIgeD0iMTkuMDQwNCIgeT0iOS4wMDQyIiB3aWR0aD0iMTIuMjg3OCIgaGVpZ2h0PSIxMC4wMzA5IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo="></button><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div></main>
-<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.26.3</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.26.4</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <input id="clientField" type="hidden" value="47271546366-g6foi3v2brej4rpe9o4kmicighvr1hlj.apps.googleusercontent.com">
 <details id="googleIds"><summary>Agenda-ID</summary>
@@ -52,8 +52,9 @@
 <small>0% is de originele Google-kleur, 100% is wit. Eigen kleuren blijven gelijk. Je keuze wordt direct opgeslagen.</small><p id="categoryStatus"></p><div id="categoryRows"></div></details>
 <form id="namesForm">
 <h2 id="namesTitle">Profielen</h2>
-<p>Elk profiel heeft een eigen kolom in de agenda. De profielkleur bepaalt de kleur van de kolomkop, de achtergrond en afspraken zonder categorie. Het profielpatroon geldt alleen voor die afspraken. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
+<p>Met ‘Toon in agenda’ krijgt een profiel een eigen kolom. Roosters kunnen ook op het dashboard verschijnen zonder eigen agendakolom. De profielkleur bepaalt de kleur van de kolomkop, de achtergrond en afspraken zonder categorie. Het profielpatroon geldt alleen voor die afspraken. De naam telt altijd mee als tag. Voeg extra tags toe met een spatie of komma ertussen. Gebruik dezelfde tag bij meerdere profielen voor gedeelde afspraken.</p>
 <div class="commonTravel"><label><input id="sameRide" type="checkbox"> Eén kleur en patroon voor alle ritten</label><label id="commonLabel">Onderweg<input type="color" id="commonRide" value="#d6eafc"></label><select id="commonPattern" aria-label="Patroon voor alle ritten"><option value="plain">Effen</option><option value="stripe">Strepen</option><option value="dot">Stippen</option><option value="grid">Ruitjes</option></select></div>
+<label class="childFlag"><input id="showChildOptions" type="checkbox"> Kindopties tonen (Kinderen en Oppas)</label>
 <div id="columnRows"></div><button type="button" class="border" onclick="addColumn()">＋ Profiel toevoegen</button>
 <div class="settingsSave"><p role="alert" id="namesError"></p>
 <div class="row"><button type="button" onclick="cancelNames()">Annuleren</button><button class="add">Opslaan</button></div></div></form>
@@ -72,10 +73,10 @@
 <dialog id="driveEditor" aria-labelledby="driveTitle">
 <form id="driveForm">
 <h2 id="driveTitle">Autoroutes</h2>
-<fieldset class="driveLocations"><legend>Vaste locaties</legend><label>Thuis (voor iedereen)<input id="driveHome" maxlength="250" autocomplete="street-address" oninput="updateDriveLocationOptions()"></label><div class="driveLocationGrid" id="driveProfileLocations"></div><small>Een volwassen profiel krijgt een werklocatie; een kinderprofiel een opvanglocatie.</small></fieldset>
+<fieldset class="driveLocations"><legend>Vaste locaties</legend><label>Thuis (voor iedereen)<input id="driveHome" maxlength="250" autocomplete="street-address" oninput="updateDriveLocationOptions()"></label><div class="driveLocationGrid" id="driveProfileLocations"></div><small>Geef per profiel eventueel een vaste werk-, opvang- of schoollocatie op.</small></fieldset>
 <datalist id="driveLocationOptions"></datalist>
 <div id="driveRoutes"></div><div id="driveRouteActions"><button type="button" class="border" id="addDriveRoute" onclick="changeDriveCount(1)">＋ Route toevoegen</button><button type="button" id="removeDriveRoute" onclick="changeDriveCount(-1)">Laatste route verwijderen</button></div>
-<p>Kies bij Van en Naar een vaste locatie of vul een ander adres in. Een tagroute verschijnt als één actieve afspraak alle opgegeven tags heeft. Een route gekoppeld aan een werkprofiel vervalt bij ziekte of een vrije dag. Een oppasroute verschijnt alleen op dagen met een afspraak met zowel #oppas als #route die niet is afgezegd.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
+<p>Kies bij Van en Naar een vaste locatie of vul een ander adres in. Een tagroute verschijnt als één actieve afspraak alle opgegeven tags heeft. Een nieuwe koppeling aan Werk, Opvang of School volgt het rooster en de wijzigingen voor die dag. Bij Werk telt een kantoorblok mee. Een oppasroute verschijnt alleen op dagen met een afspraak met zowel #oppas als #route die niet is afgezegd.</p><p>Vul per route de heenrit in. Bij ‘Beide’ zie je vóór 12.00 uur de heenrit en vanaf 12.00 uur de terugrit. Bij ‘Heen’ of ‘Terug’ zie je de route alleen in dat dagdeel.</p>
 <fieldset class="driveDays"><legend>Richtingen per werkdag</legend><div class="driveGrid" id="driveGrid"></div></fieldset>
 <details class="settingsBox" open><summary>Extra verversen rond vertrek</summary>
 <p>Elke minuut binnen het tijdvak, anders elk kwartier. Laat beide tijden leeg om extra verversen uit te zetten. Heen geldt vóór 12.00 uur, terug vanaf 12.00 uur.</p>
@@ -169,7 +170,7 @@ new MutationObserver(changes=>{
 }).observe(document.body,{childList:true,subtree:true})
 </script>
 <script id="weatherScript" src="./weather-alerts.js?v=5"></script>
-<script src="./drive-routes.js?v=1"></script>
+<script src="./drive-routes.js?v=2"></script>
 <script id="thuisCode">
 // Keep the visible dashboard awake, including after app switches.
 ;(()=>{
@@ -277,12 +278,28 @@ function activityPaletteValues(pair){
 let activityColors=people.map(()=>activityPaletteValues())
 let profileColors=people.map(()=>null)
 let childProfiles=people.map(()=>false)
+let agendaProfiles=people.map(()=>true),rosterTypes=people.map(()=>'none'),childOptions=false
+const rosterLabels={none:'Geen werk- of opvangrooster',work:'Werk',daycare:'Opvang',school:'School'}
+const isCareRoster=type=>type==='daycare'||type==='school'
+const agendaColumns=()=>people.flatMap((_,i)=>agendaProfiles[i]===false?[]:[i])
 let extras=people.map(()=>[])
 const hasChildProfiles=()=>childProfiles.some(Boolean)
-function updateChildNavigation(){document.getElementById('kidsTab').hidden=!hasChildProfiles()}
+function updateChildNavigation(){document.getElementById('kidsTab').hidden=!childOptions}
+function loadProfileOptions(saved){
+ agendaProfiles=people.map((_,i)=>saved?.agendaProfiles?.[i]!==false)
+ rosterTypes=people.map((_,i)=>{
+  const type=saved?.rosterTypes?.[i]
+  if(typeof type==='string'&&Object.hasOwn(rosterLabels,type))return type
+  return childProfiles[i]?saved?.daycare?.[i]?.label==='School'?'school':'daycare':'work'
+ })
+ childOptions=typeof saved?.childOptions==='boolean'?saved.childOptions:hasChildProfiles()
+ daycare=people.map((_,i)=>readCarePlan(saved?.daycare?.[i]?.label==='School'&&!saved?.school?null:saved?.daycare?.[i],'Opvang'))
+ school=people.map((_,i)=>readCarePlan(saved?.school?.[i]??(saved?.daycare?.[i]?.label==='School'?saved.daycare[i]:null),'School'))
+}
+function profileOptions(){return {agendaProfiles,rosterTypes,childOptions,school}}
 const workDays=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag' ]
 const blankWork=()=>({days:Array(7).fill(null),changes:{},sick:{}})
-let daycare=people.map(()=>readCarePlan()),careDraft=[]
+let daycare=people.map(()=>readCarePlan()),school=people.map(()=>readCarePlan(null,'School')),careDraft=[],schoolDraft=[]
 let work=people.map(blankWork),workDraft=[],selectedShift
 const defaults=templates.map(p=>p[0])
 const tagFor=name=>'#'+name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'')
@@ -317,7 +334,7 @@ try{
   activityColors=names.map((_,i)=>activityPaletteValues(saved?.activityColors?.[i]))
   profileColors=names.map((_,i)=>/^#[0-9a-f]{6}$/i.test(saved?.colors?.[i])?saved.colors[i]:null)
   childProfiles=names.map((_,i)=>saved?.childProfiles?.[i]===true)
-  daycare=names.map((_,i)=>readCarePlan(saved?.daycare?.[i]))
+  loadProfileOptions(saved)
   work=names.map((_,i)=>readWork(saved?.work?.[i]))
   extras=names.map((_,i)=>Array.isArray(saved?.extras?.[i])?saved.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  }
@@ -356,6 +373,17 @@ function routeInfo(parts){
  }
  return {rides}
 }
+function careRouteInfo(parts){
+ if(!parts?.length)return {rides:[]}
+ const route=routeOptions(parts)
+ const visits=parts.map(([a,b])=>[a,b,'office'])
+ visits[0].push({...route,gap:'off'})
+ return routeInfo(visits)
+}
+function careTravelFields(parts){
+ const {before,after}=routeOptions(parts)
+ return '<div class="careTravel"><label>Heen (min)<input type="number" min="0" step="1" inputmode="numeric" class="before" value="'+before+'"></label><label>Terug (min)<input type="number" min="0" step="1" inputmode="numeric" class="after" value="'+after+'"></label></div>'
+}
 function travelFields(parts){
  const {before,after,gap}=routeOptions(parts)
  return '<div class="travel"><b>'+workIcon('car')+' Onderweg</b><div class="rideOptions"><label>Heen (min)<input type="number" inputmode="numeric" min="0" step="1" class="before" value="'+before+'"></label><label>Tussen de blokken<select class="gapMode"><option value="auto" '+(gap==='auto'?'selected':'')+'>Hele tussenruimte</option><option value="custom" '+(typeof gap==='number'?'selected':'')+'>Aantal minuten</option><option value="off" '+(gap==='off'?'selected':'')+'>Geen rit</option></select></label><label>Rit (min)<input type="number" class="gapLength" inputmode="numeric" min="0" step="1" value="'+(typeof gap==='number'?gap:30)+'"></label><label>Terug (min)<input type="number" class="after" inputmode="numeric" min="0" step="1" value="'+after+'"></label></div><small class="rideHint"></small></div>'
@@ -376,7 +404,7 @@ function refreshRides(box){
  const error=shiftErrorText(parts)
  panel.querySelector('.rideHint').textContent=error||routeInfo(parts).rides.map(([a,b])=>a+' – '+b).join('  ·  ')||(between&&first[1]===last[0]?'Laat ruimte tussen de werkblokken voor reistijd.':'Geen reistijd ingepland.')
 }
-function shiftErrorText(parts){
+function shiftErrorText(parts,care=false){
  if(parts?.length){
   const data=parts[0][3]
   if(data&&[data.before,data.after,data.gap].some(v=>typeof v==='number'&&(!Number.isInteger(v)||v<0)))return 'Vul hele, positieve minuten of 0 in.'
@@ -387,7 +415,7 @@ function shiftErrorText(parts){
   if(minutes(a)<last)return 'Laat het tweede blok beginnen na afloop van het eerste blok.'
   last=b==='00:00'?1440:minutes(b)
  }
- const result=routeInfo(parts)
+ const result=care?careRouteInfo(parts):routeInfo(parts)
  if(result.error)return result.error
  return ''
 }
@@ -419,22 +447,18 @@ function isoWeek(d){
  return 1+Math.floor((thursday-Date.UTC(thursday.getUTCFullYear(),0,1))/604800000)
 }
 function careName(plan){return plan?.label==='School'?'School':'Opvang'}
-function changeCareName(el,i){
- const entry=el.closest('.columnEntry')
- careDraft[i].label=careName({label:el.value})
- const label=careName(careDraft[i])
- entry.querySelector('.careSwatch label').firstChild.textContent=label
- switchProfile(entry.querySelector('.isChild'),i)
- namesForm.oninput()
-}
-function readCarePlan(data){
+function readCarePlan(data,label='Opvang'){
  const plan=readWork(data)
- for(const parts of [...plan.days,...Object.values(plan.changes)])for(const part of parts||[])part.splice(2,part.length-2,"home")
- plan.label=careName(data)
+ for(const parts of [...plan.days,...Object.values(plan.changes)])for(const part of parts||[])part[2]='home'
+ plan.label=label
  plan.frequency=workDays.map((_,j)=>['odd','even'].includes(data?.frequency?.[j])?data.frequency[j]:'all')
  return plan
 }
-function activePlan(i){return childProfiles[i]?daycare[i]:work[i]}
+function activePlan(i){
+ const type=rosterTypes[i]
+ return type==='work'?work[i]:type==='daycare'?daycare[i]:type==='school'?school[i]:null
+}
+function draftPlan(i,type){return type==='school'?schoolDraft[i]:type==='daycare'?careDraft[i]:workDraft[i]}
 function scheduled(plan,d){
  const j=workIndex(d)
  if(j>=5||!plan?.days[j])return []
@@ -446,30 +470,34 @@ function daycareSegments(parts,name){
  return parts.map(([a,b],k)=>{
   const label=name+' blok '+(k+1)
   return '<div class="segment"><div class="times">'+[a,b].map((t,j)=>'<label>'+(j?'Tot':'Van')+'<input type="time" aria-label="'+label+(j?' tot':' van')+'" value="'+t+'"></label>').join('')+'</div>'+(parts.length===2?'<button type="button" class="cut" aria-label="Verwijder '+label+'" onclick="alterParts(this,'+k+')">×</button>':'')+'</div>'
- }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Eerste blok')+'</button>':'')
+ }).join('')+(parts.length<2?'<button type="button" class="plusPart" onclick="alterParts(this,-1)">＋ '+(parts.length?'Tweede blok':'Eerste blok')+'</button>':'')+careTravelFields(parts)
 }
-function dayFrequency(i,j,name){
- const value=careDraft[i].frequency[j]
+function dayFrequency(i,j,name,type){
+ const value=draftPlan(i,type).frequency[j]
  return '<div class="repeatCare"><label><input type="checkbox" aria-label="'+name+' om de week" '+(value==='all'?'':'checked')+' onchange="setFrequency(this,'+i+','+j+')">Om de week</label><select aria-label="Weekkeuze '+name+'" '+(value==='all'?'hidden':'')+' onchange="setFrequency(this,'+i+','+j+')"><option value="even">Even weken</option><option value="odd" '+(value==='odd'?'selected':'')+'>Oneven weken</option></select></div>'
 }
 function setFrequency(el,i,j){
  const row=el.closest('.repeatCare'),select=row.querySelector('select')
  select.hidden=!row.querySelector('input').checked
- careDraft[i].frequency[j]=select.hidden?'all':select.value
+ draftPlan(i,row.closest('.shiftLine').querySelector('.parts').dataset.roster).frequency[j]=select.hidden?'all':select.value
 }
 function switchProfile(el,i){
  const entry=el.closest('.columnEntry')
- const old=entry.querySelector('details')
- const expanded=old.open
- old.outerHTML=workFields(i,el.checked)
- entry.querySelector('details').open=expanded
+ const old=entry.querySelector('.rosterSlot'),expanded=old.querySelector('details')?.open
+ old.innerHTML=workFields(i,el.value)
+ const roster=old.querySelector('details')
+ if(roster)roster.open=expanded??true
  entry.querySelectorAll('.parts').forEach(refreshRides)
 }
 function renderParts(box,parts){
  return box.dataset?.care==='yes'?daycareSegments(parts,box.dataset.name):segments(parts,box.dataset?.name||'Werk')
 }
 function getParts(box){
- if(box.dataset?.care==='yes')return Array.from(box.querySelectorAll('.segment'),el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),'home'])
+ if(box.dataset?.care==='yes'){
+  const parts=Array.from(box.querySelectorAll('.segment'),el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),'home'])
+  if(parts.length)parts[0].push({before:Number(box.querySelector('.careTravel .before')?.value||0),after:Number(box.querySelector('.careTravel .after')?.value||0),gap:'off'})
+  return parts
+ }
  const parts=[...box.querySelectorAll('.segment')].map(el=>[...Array.from(el.querySelectorAll('input'),input=>input.value),el.querySelector('.places button').getAttribute('aria-pressed')==='true'?'home':'office'])
  const panel=box.querySelector?.('.travel')
  if(panel&&parts.length){
@@ -505,7 +533,7 @@ function syncParts(box){
  if(box===dateParts){shiftError.textContent='';return}
  const {col,day}=box.dataset
  const isChild=box.dataset.care==='yes'
- const plan=(isChild?careDraft:workDraft)[col]
+ const plan=draftPlan(col,box.dataset.roster)
  if(isChild)box.closest('.shiftLine').querySelector('.frequency').hidden=box.hidden
  plan.days[day]=box.hidden?null:getParts(box)
  const count=plan.days.slice(0,5).filter(Boolean).length
@@ -518,12 +546,14 @@ function toggleDay(el){
  if(!box.hidden&&!box.innerHTML)box.innerHTML=renderParts(box,[['09:00','17:00','home']])
  syncParts(box)
 }
-function workFields(i,isChild=false){
- const title=isChild?careName(careDraft[i]):'Werk'
- const plan=(isChild?careDraft:workDraft)[i],count=plan.days.slice(0,5).filter(Boolean).length
+function workFields(i,type){
+ if(type==='none')return ''
+ const isChild=isCareRoster(type)
+ const title=rosterLabels[type]
+ const plan=draftPlan(i,type),count=plan.days.slice(0,5).filter(Boolean).length
  const lines=workDays.map((name,j)=>{
   const parts=plan.days[j]
-  return '<div class="shiftLine"><label><input type="checkbox" '+(parts?'checked':'')+' onchange="toggleDay(this)">'+name+'</label>'+(isChild?'<div class="frequency" '+(parts?'':'hidden')+'>'+dayFrequency(i,j,name)+'</div>':'')+'<div class="parts" data-care="'+(isChild?'yes':'no')+'" data-col="'+i+'" data-day="'+j+'" data-name="'+name+'" oninput="syncParts(this)" '+(parts?'':'hidden')+'>'+(parts?(isChild?daycareSegments:segments)(parts,name):'')+'</div></div>'
+  return '<div class="shiftLine"><label><input type="checkbox" '+(parts?'checked':'')+' onchange="toggleDay(this)">'+name+'</label>'+(isChild?'<div class="frequency" '+(parts?'':'hidden')+'>'+dayFrequency(i,j,name,type)+'</div>':'')+'<div class="parts" data-care="'+(isChild?'yes':'no')+'" data-col="'+i+'" data-day="'+j+'" data-roster="'+type+'" data-name="'+name+'" oninput="syncParts(this)" '+(parts?'':'hidden')+'>'+(parts?(isChild?daycareSegments:segments)(parts,name):'')+'</div></div>'
  }).join('')
  return '<details class="roster"><summary>'+title+' · '+(count?count+(count===1?' dag':' dagen'):'uit')+'</summary><small>Maximaal twee blokken per dag tussen 06.00 en middernacht. Tik in de dagweergave op '+title+' om alleen die datum te wijzigen.'+(isChild?' Het is nu week '+isoWeek(key(0))+' ('+(isoWeek(key(0))%2?'oneven':'even')+').':'')+'</small>'+lines+'</details>'
 }
@@ -538,16 +568,17 @@ function draftActivities(i){
 function draft(){
  const flags=columnRows.querySelectorAll('.isChild')
  const fields=extraInputs()
- return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1],draftActivities(i),cleanPatterns(patternKeys.map(k=>columnRows.querySelectorAll('.'+k+'Pattern')[i]?.value))])
+ return inputs().map((el,i)=>[el.value,fields[i].value,workDraft[i]||blankWork(),flags[i]?.checked===true,careDraft[i]||readCarePlan(),columnRows.querySelectorAll(".profileColor")[i]?.type==="color"?columnRows.querySelectorAll(".profileColor")[i].value:profileColors[i]||templates[i%templates.length][1],draftActivities(i),cleanPatterns(patternKeys.map(k=>columnRows.querySelectorAll('.'+k+'Pattern')[i]?.value)),columnRows.querySelectorAll('.inAgenda')[i].checked,columnRows.querySelectorAll('.rosterType')[i].value,schoolDraft[i],el.dataset.originalName||''])
 }
-function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1],activityPaletteValues(activityColors[i]),cleanPatterns(profilePatterns[i])])}
-function dirty(){return sharedDraft()!==sharedRide||patternDraft()!==sharedPattern||JSON.stringify(draft())!==JSON.stringify(currentRows())}
+function currentRows(){return people.map((p,i)=>[p[0],(extras[i]||[]).join(' '),work[i]||blankWork(),childProfiles[i]===true,daycare[i]||readCarePlan(),profileColors[i]||templates[i%templates.length][1],activityPaletteValues(activityColors[i]),cleanPatterns(profilePatterns[i]),agendaProfiles[i]!==false,rosterTypes[i],school[i],p[0]])}
+function dirty(){return document.getElementById('showChildOptions').checked!==childOptions||sharedDraft()!==sharedRide||patternDraft()!==sharedPattern||JSON.stringify(draft())!==JSON.stringify(currentRows())}
 function fillRows(rows){
  careDraft=rows.map(r=>readCarePlan(r[4]))
+ schoolDraft=rows.map(r=>readCarePlan(r[10],'School'))
  workDraft=rows.map(r=>readWork(r[2]))
- columnRows.innerHTML=rows.map((_,i)=>'<details class="profileBox"><summary><span class="profileCaption"></span><small class="profileType"></small></summary><div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag"><input type="checkbox" class="isChild" onchange="switchProfile(this,'+i+')" aria-label="Profiel '+(i+1)+' markeren als kind" '+(rows[i][3]?'checked':'')+'>Kind</label><label class="careName">Benaming<select onchange="changeCareName(this,'+i+')"><option>Opvang</option><option '+(careName(careDraft[i])==='School'?'selected':'')+'>School</option></select></label><div class="activityPalette">'+appearance(rows,i)+'</div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output>'+workFields(i,!!rows[i][3])+'</div></details>').join('')
+ columnRows.innerHTML=rows.map((_,i)=>'<details class="profileBox"><summary><span class="profileCaption"></span><small class="profileType"></small></summary><div class="columnEntry"><div class="row"><label>Profiel '+(i+1)+'<input class="colName" maxlength="32" required autocomplete="off"></label><button type="button" aria-label="Verwijder profiel '+(i+1)+'" onclick="removeColumn('+i+')" '+(rows.length===1?'disabled':'')+'>Verwijder</button></div><label class="childFlag childrenProfileOption"><input type="checkbox" class="isChild" aria-label="Profiel '+(i+1)+' tonen in Kinderen" '+(rows[i][3]?'checked':'')+'>Toon in Kinderen</label><label class="childFlag"><input type="checkbox" class="inAgenda" '+(rows[i][8]!==false?'checked':'')+'>Toon in agenda</label><label>Rooster<select class="rosterType" onchange="switchProfile(this,'+i+')">'+Object.entries(rosterLabels).map(([v,label])=>'<option value="'+v+'" '+(v===(rows[i][9]||'none')?'selected':'')+'>'+label+'</option>').join('')+'</select></label><div class="activityPalette">'+appearance(rows,i)+'</div><label>Extra tags<input class="extraTags" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="#werk, #ouders"></label><output></output><div class="rosterSlot">'+workFields(i,rows[i][9]||'none')+'</div></div></details>').join('')
  const fields=extraInputs()
- inputs().forEach((el,i)=>{el.value=rows[i][0];fields[i].value=rows[i][1]})
+ inputs().forEach((el,i)=>{el.value=rows[i][0];el.dataset.originalName=rows[i][11]||'';fields[i].value=rows[i][1]})
  columnRows.querySelectorAll(".parts").forEach(refreshRides)
  columnRows.querySelectorAll('.activityPalette select').forEach(setupTexture)
  namesForm.oninput()
@@ -575,6 +606,7 @@ function editNames(i=0){
  commonRide.value=sharedRide||activityPaletteValues(activityColors[0])[1]
  setupTexture(commonPattern)
  commonPattern.updateTexture?.()
+ document.getElementById('showChildOptions').checked=childOptions
  fillRows(currentRows())
  document.getElementById('defaultRecipePortions').value=readDefaultRecipePortions()||''
  document.getElementById("connection").open=!token
@@ -585,7 +617,7 @@ namesForm.oninput=()=>{
  const outputs=columnRows.querySelectorAll('output')
  columnRows.querySelectorAll('.profileBox').forEach((box,i)=>{
   box.querySelector('.profileCaption').textContent=box.querySelector('.colName').value.trim()||'Profiel '+(i+1)
-  box.querySelector('.profileType').textContent=box.querySelector('.isChild').checked?'Kind · '+careName(careDraft[i]):'Volwassene · Werk'
+  box.querySelector('.profileType').textContent=rosterLabels[box.querySelector('.rosterType').value]
  })
  draft().forEach(([name,text],i)=>outputs[i].textContent=[...new Set([tagFor(name),...parseExtras(text)])].join(' · '))
 }
@@ -602,19 +634,22 @@ namesForm.onsubmit=e=>{
  const profiles=draft()
  const plans=profiles.map(r=>r[2])
  const flags=profiles.map(r=>r[3])
- const carePlans=profiles.map(r=>r[4])
- for(const [i,plan] of plans.map((p,j)=>flags[j]?carePlans[j]:p).entries()){
-  const bad=plan.days.slice(0,5).findIndex(p=>shiftErrorText(p))
+ const carePlans=profiles.map(r=>r[4]),schoolPlans=profiles.map(r=>r[10])
+ const nextTypes=profiles.map(r=>r[9]),nextAgenda=profiles.map(r=>r[8]),nextChildOptions=document.getElementById('showChildOptions').checked
+ for(const [i,type] of nextTypes.entries()){
+  if(type==='none')continue
+  const plan=draftPlan(i,type),care=isCareRoster(type)
+  const bad=plan.days.slice(0,5).findIndex(p=>shiftErrorText(p,care))
   if(bad!==-1){
-   namesError.textContent=names[i]+' · '+workDays[bad]+' · '+shiftErrorText(plan.days[bad])
+   namesError.textContent=names[i]+' · '+workDays[bad]+' · '+shiftErrorText(plan.days[bad],care)
    columnRows.querySelectorAll('.profileBox')[i].open=true
-   columnRows.querySelectorAll('.roster')[i].open=true
+   columnRows.querySelectorAll('.profileBox')[i].querySelector('.roster').open=true
    return
   }
  }
- try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),sharedRide:sharedDraft(),sharedPattern:patternDraft(),profilePatterns:profiles.map(r=>r[7]),activityColors:profiles.map(r=>r[6]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names,colors:profiles.map(r=>r[5]),sharedRide:sharedDraft(),sharedPattern:patternDraft(),profilePatterns:profiles.map(r=>r[7]),activityColors:profiles.map(r=>r[6]),extras:tags,work:plans,daycare:carePlans,childProfiles:flags,school:schoolPlans,rosterTypes:nextTypes,agendaProfiles:nextAgenda,childOptions:nextChildOptions}))}
  catch{namesError.textContent='Opslaan is niet gelukt. Controleer de lokale opslag van je browser.';return}
- renameDriveOwners(people.map(([name])=>name),names)
+ renameDriveOwners(people.map(([name])=>name),names,profiles.map(r=>r[11]))
  useNames(names)
 sharedRide=sharedDraft()
  sharedPattern=patternDraft()
@@ -623,6 +658,10 @@ sharedRide=sharedDraft()
  scheduleCloud(); profileColors=profiles.map(r=>r[5])
  extras=tags
  daycare=carePlans
+ school=schoolPlans
+ rosterTypes=nextTypes
+ agendaProfiles=nextAgenda
+ childOptions=nextChildOptions
  childProfiles=flags
  updateChildNavigation()
  work=plans
@@ -697,10 +736,10 @@ function dashboardHolidayIcon(title){
  }else return ''
  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+shape+'</svg>'
 }
-function highlights(n,compact=false,holidays=false,staticBadge=false){
+function highlights(n,compact=false,holidays=false,staticBadge=false,agendaOnly=false){
  const day=key(n)
- const rows=items.filter(x=>x.date===day&&!!x.holiday===holidays&&featured(x)&&!hiddenEvent(x.notes))
- const tomorrow=holidays?[]:items.filter(x=>x.date===key(n+1)&&isWaste(x)&&!hiddenEvent(x.notes)&&!rows.some(row=>row.id===x.id))
+ const rows=items.filter(x=>x.date===day&&!!x.holiday===holidays&&featured(x)&&!hiddenEvent(x.notes)&&(!agendaOnly||holidays||group(x).some(i=>agendaProfiles[i]!==false)))
+ const tomorrow=holidays?[]:items.filter(x=>x.date===key(n+1)&&isWaste(x)&&!hiddenEvent(x.notes)&&(!agendaOnly||group(x).some(i=>agendaProfiles[i]!==false))&&!rows.some(row=>row.id===x.id))
  const entries=rows.map(x=>({x,tomorrow:false})).concat(tomorrow.map(x=>({x,tomorrow:true})))
  if(!entries.length)return ''
  return '<div class="'+(holidays?'holidayBadges':'highlights')+'">'+entries.map(({x,tomorrow})=>{
@@ -1365,7 +1404,11 @@ function workItems(n,i){
  return people.flatMap(([name],col)=>{
   if(i!=null&&i!==col)return []
   const parts=partsFor(activePlan(col),d)
-  if(childProfiles[col])return parts.map(([a,b])=>({date:d,a,b,place:'daycare',t:careName(daycare[col])+(i==null?' · '+name:''),col}))
+  if(isCareRoster(rosterTypes[col])){
+   const visits=parts.map(([a,b])=>({date:d,a,b,place:'daycare',t:rosterLabels[rosterTypes[col]]+(i==null?' · '+name:''),col}))
+   const rides=(careRouteInfo(parts).rides||[]).map(([a,b,place])=>({date:d,a,b,place,t:'Onderweg'+(i==null?' · '+name:''),col}))
+   return [...visits,...rides]
+  }
   const sick=!!work[col]?.sick?.[d]
   const rides=sick?[]:routeInfo(parts).rides||[]
   return [...parts,...rides].sort((a,b)=>a[0].localeCompare(b[0])).map(([a,b,place])=>({date:d,a,b,place,sick,t:(place==='car'?'Onderweg':'Werk')+(i==null?' · '+name:''),col}))
@@ -1376,7 +1419,7 @@ function openShift(n,col){
  if(workIndex(d)>=5||!partsFor(activePlan(col),d).length)return
  selectedShift={date:d,col}
  const plan=activePlan(col)
- const care=childProfiles[col]
+ const care=isCareRoster(rosterTypes[col])
  shiftTitle.textContent=care?careName(plan)+' aanpassen':'Werk aanpassen'
  document.getElementById('sickDay').hidden=!!care
  skipDay.textContent=care?'Geen '+careName(plan).toLowerCase()+' deze dag':'Hele dag vrij'
@@ -1396,11 +1439,11 @@ function openShift(n,col){
 }
 function saveShift(mode){
  const {date:d,col}=selectedShift
- const care=childProfiles[col]
- const plans=care?daycare.map(readCarePlan):work.map(readWork)
+ const type=rosterTypes[col],care=isCareRoster(type)
+ const plans=type==='school'?school.map(p=>readCarePlan(p,'School')):care?daycare.map(p=>readCarePlan(p)):work.map(readWork)
  if(care&&mode==='sick')return
  const parts=mode==='sick'?partsFor(plans[col],d):mode==='save'?getParts(dateParts):[]
- const error=shiftErrorText(parts)
+ const error=shiftErrorText(parts,care)
  if(error){shiftError.textContent=error;return}
  if(!care){
   if(mode==='sick')plans[col].sick[d]=true
@@ -1408,9 +1451,11 @@ function saveShift(mode){
  }
  if(mode==='reset')delete plans[col].changes[d]
  else plans[col].changes[d]=parts
- try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work:care?work:plans,daycare:care?plans:daycare,childProfiles}))}
+ try{localStorage.setItem(namesKey,JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work:care?work:plans,daycare:type==='daycare'?plans:daycare,childProfiles,...profileOptions(),school:type==='school'?plans:school}))}
  catch{shiftError.textContent='Opslaan is niet gelukt.';return}
- if(care)daycare=plans;else work=plans
+ if(type==='school')school=plans
+ else if(care)daycare=plans
+ else work=plans
 scheduleCloud(); workDialog.close();redraw();notice(mode==='reset'?'Weekschema hersteld':mode==='sick'?'Ziek gemeld voor deze dag':care?careName(plans[col])+' aangepast':'Werkdag aangepast')
 }
 function list(n,i){const day=key(n);return items.filter(x=>x.date===day&&!isBand(x)&&group(x).length&&(i==null||group(x).includes(i))).concat(workItems(n,i)).sort((a,b)=>a.a.localeCompare(b.a))}
@@ -1582,17 +1627,18 @@ function weekBadgeStyle(x){
 }
 function bands(n,compact=false,overviewMode=false){
  const day=key(n)
- const all=items.filter(x=>x.date===day&&isBand(x)&&!featured(x)&&(!compact||!taggedRide(x))&&group(x).length)
- all.sort((a,b)=>group(b).length-group(a).length)
+ const columns=agendaColumns(),visibleGroup=x=>group(x).filter(i=>agendaProfiles[i]!==false)
+ const all=items.filter(x=>x.date===day&&isBand(x)&&!featured(x)&&(!compact||!taggedRide(x))&&visibleGroup(x).length)
+ all.sort((a,b)=>visibleGroup(b).length-visibleGroup(a).length)
  const rows=[]
  return all.map(x=>{
-  const ids=group(x), names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
-  const split=ids.at(-1)-ids[0]+1!==ids.length
-  const label=ids.length===people.length?'Iedereen':names
+  const ids=visibleGroup(x),positions=ids.map(i=>columns.indexOf(i)),names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
+  const split=positions.at(-1)-positions[0]+1!==positions.length
+  const label=ids.length===columns.length?'Iedereen':names
   const title=caption(x)+(split&&!overviewMode?' · '+names:'')+bandTime(x)
   const solo=ids.length===1
   const badge=overviewMode?label:compact||!x.allDay?'':'Hele dag'
-  const start=split?1:ids[0]+1, width=split?people.length:ids.length
+  const start=split?1:positions[0]+1, width=split?columns.length:positions.length
   const mask=((1n<<BigInt(width))-1n)<<BigInt(start-1)
   let row=0
   while((rows[row]||0n)&mask)row++
@@ -1603,9 +1649,9 @@ function bands(n,compact=false,overviewMode=false){
 function trio(n,compact){
  const ribbons=bands(n,compact)
  const top=ribbons?'<div class="day-bands">'+ribbons+'</div>':''
- const featuredRow=highlights(n,compact)
- const backgrounds='<div class="dayBackground" aria-hidden="true">'+people.map((_,i)=>'<span class="profileBackdrop" style="--bg:'+columnTint(i)+'"></span>').join('')+'</div>'
- return '<div class="trio">'+backgrounds+featuredRow+top+people.map((_,i)=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
+ const featuredRow=highlights(n,compact,false,false,true)
+ const backgrounds='<div class="dayBackground" aria-hidden="true">'+agendaColumns().map(i=>'<span class="profileBackdrop" style="--bg:'+columnTint(i)+'"></span>').join('')+'</div>'
+ return '<div class="trio">'+backgrounds+featuredRow+top+agendaColumns().map(i=>'<section class="events" '+style(i)+'>'+cards(n,i,compact)+'</section>').join('')+'</div>'
 }
 const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
 function track(n,i){
@@ -1679,11 +1725,12 @@ function timeline(n,headers){
  const heading=zone?'<div class="zoneHeading"><strong title="'+zone+'">'+zoneCity(zone)+'</strong></div>':''
  const extra=zone?'<div class="hours awayHours">'+hourLabels(n,zone)+'</div>':'<div></div>'
  const d=key(n),j=workIndex(d)
- const free=j>=5?'':people.map((_,i)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(i+1)+'" onclick="restoreWork('+n+','+i+')">'+(childProfiles[i]?careName(daycare[i])+' herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
+ const columns=agendaColumns()
+ const free=j>=5?'':columns.map((i,position)=>scheduled(activePlan(i),d).length&&activePlan(i).changes[d]?.length===0?'<button class="restoreWork" style="grid-column:'+(position+1)+'" onclick="restoreWork('+n+','+i+')">'+(isCareRoster(rosterTypes[i])?rosterLabels[rosterTypes[i]]+' herstellen':'Vrij · Werk herstellen')+'</button>':'').join('')
  const top=bands(n)+(free?'<div class="freeWork">'+free+'</div>':'')
  const axes='<div class="axisHeader">'+heading+'</div>'
- const lanes=people.map((_,i)=>'<div class="lane"><div class="hours"'+(i?' aria-hidden="true"':'')+'>'+hours+'</div>'+track(n,i)+'</div>').join('')
- return highlights(n)+axes+headers+(top?'<div class="day-bands">'+top+'</div>':'')+extra+lanes
+ const lanes=columns.map((i,position)=>'<div class="lane"><div class="hours"'+(position?' aria-hidden="true"':'')+'>'+hours+'</div>'+track(n,i)+'</div>').join('')
+ return highlights(n,false,false,false,true)+axes+headers+(top?'<div class="day-bands">'+top+'</div>':'')+extra+lanes
 }
 function markTime(){
  const now=new Date(),m=now.getHours()*60+now.getMinutes()
@@ -1716,7 +1763,7 @@ function toggleCareEvent(){
 }
 function cancelledLabel(x){return '<s>'+esc(x.t)+'</s> · Afgezegd'}
 function careButton(n){
- return hasCare(key(n),hasChildProfiles())?'<button class="careOpen" aria-label="Oppasplanning aanpassen" title="Oppasplanning aanpassen" onclick="editCare('+n+')">'+uiIcon('users-round')+'</button>':''
+ return childOptions&&hasCare(key(n),hasChildProfiles())?'<button class="careOpen" aria-label="Oppasplanning aanpassen" title="Oppasplanning aanpassen" onclick="editCare('+n+')">'+uiIcon('users-round')+'</button>':''
 }
 const partnerKey='thuis.oppas.partnerName'
 function partnerName(){
@@ -1811,7 +1858,7 @@ careForm.onsubmit=e=>{
  if(activate)document.getElementById('careToggle')?.focus({preventScroll:true})
  notice('Oppasplanning voor deze dag opgeslagen')
 }
-function careOn(){return careModeDay===key(0)}
+function careOn(){return childOptions&&careModeDay===key(0)}
 function toggleCare(enabled){
  if(enabled){
   editCare(0,true)
@@ -1822,7 +1869,7 @@ function toggleCare(enabled){
  document.getElementById('agendaToggle')?.focus({preventScroll:true})
 }
 function careSwitch(){
- if(!hasChildProfiles()&&!hasCare(key(0),false)&&!savedCare()&&!careOn())return ''
+ if(!childOptions)return ''
  const view=(care,label)=>'<button type="button" id="'+(care?'careToggle':'agendaToggle')+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(careOn()===care)+'" onclick="if(careOn()!=='+care+')toggleCare('+care+')">'+uiIcon(care?'baby':'calendar-days')+'</button>'
  return '<div class="careViews" role="group" aria-label="Weergave">'+view(false,'Agenda')+view(true,'Oppas')+'</div>'
 }
@@ -2502,7 +2549,7 @@ function setExtra(tab){
  addressTab.className=tab==='address'?'on':''
 }
 function openExtra(tab){
- if(tab==='kids'&&!hasChildProfiles())return showDay(0)
+ if(tab==='kids'&&!childOptions)return showDay(0)
  isHome=false
  setExtra(tab)
  overview.className=agenda.className=''
@@ -2520,7 +2567,7 @@ function openExtra(tab){
    const top=all.map(x=>'<button class="card" onclick="editEvent('+items.indexOf(x)+')"><strong>'+caption(x)+'</strong><time>'+(x.allDay?'Hele dag':x.a+'–'+x.b)+'</time></button>').join('')
    return '<section style="background:'+columnTint(i)+'"><h2>'+esc(name)+'</h2>'+top+(rows.length?cards(0,i):top?'':'<p>Geen afspraken vandaag</p>')+'</section>'
   }).join('')
-  board.innerHTML='<div class="childHeading"><strong>Vandaag · '+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</strong><button class="border" onclick="showDay(0)">Open agenda →</button></div><div class="extraGrid">'+(panels||'<section><p>Vink bij een profiel in de instellingen ‘Kind’ aan om hier de planning te zien.</p><button class="primary" onclick="editNames()">Profielen bekijken</button></section>')+'</div>'
+  board.innerHTML='<div class="childHeading"><strong>Vandaag · '+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</strong><button class="border" onclick="showDay(0)">Open agenda →</button></div><div class="extraGrid">'+(panels||'<section><p>Vink bij een profiel ‘Toon in Kinderen’ aan om hier de planning te zien.</p><button class="primary" onclick="editNames()">Profielen bekijken</button></section>')+'</div>'
  }else renderBook()
 }
 function ahBookmark(name,raw){
@@ -2915,9 +2962,15 @@ else markTime()
 }
 function fillCalendar(target,n,w){
 const mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-target.style.setProperty('--count',people.length)
+const columns=agendaColumns()
+target.style.setProperty('--count',columns.length||1)
+if(!columns.length){
+ target.className=''
+ target.innerHTML='<p>Er staan geen profielen in de agenda.</p><button class="border" onclick="editNames()">Profielen instellen</button>'
+ return
+}
 target.className=w?'grid week':'grid timeline'
-const headers=people.map(([name],i)=>'<section class="person" style="'+paint(profileColor(i),'plain')+'"><h2><span>'+esc(name)+'</span></h2></section>').join('')
+const headers=columns.map(i=>'<section class="person" style="'+paint(profileColor(i),'plain')+'"><h2><span>'+esc(people[i][0])+'</span></h2></section>').join('')
 if(!w){target.innerHTML=timeline(n,headers);return}
 const meals=mon>=currentMonday()||(mon===firstMealDay()&&Array.from({length:7},(_,i)=>mon+i).some(d=>readMeal(d)))
 if(!meals)target.className+=' noMeals'
@@ -3447,7 +3500,7 @@ function localData(){
   const k=localStorage.key(i)
   if(k!==addressKey&&sharedKey(k))data[k]=k===driveStorage?sharedDrives(localStorage.getItem(k)):localStorage.getItem(k)
  }
- if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work,daycare,childProfiles})
+ if(!data[namesKey])data[namesKey]=JSON.stringify({names:people.map(p=>p[0]),colors:profileColors,activityColors,sharedRide,sharedPattern,profilePatterns,extras,work,daycare,childProfiles,...profileOptions()})
  return retainedData(data)
 }
 function checkData(d){
@@ -3489,10 +3542,10 @@ function installData(d){
  activityColors=p.names.map((_,i)=>activityPaletteValues(p.activityColors?.[i]))
  profileColors=p.names.map((_,i)=>hexColor(p.colors?.[i])?p.colors[i]:null)
  childProfiles=p.names.map((_,i)=>p.childProfiles?.[i]===true)
+ loadProfileOptions(p)
  updateChildNavigation()
  extras=p.names.map((_,i)=>Array.isArray(p.extras?.[i])?p.extras[i].filter(t=>typeof t==='string'&&validExtra(t)):[])
  work=p.names.map((_,i)=>readWork(p.work?.[i]))
- daycare=p.names.map((_,i)=>readCarePlan(p.daycare?.[i]))
  labels.clear();labelAccess=config.categories&&canReadLabels
  if(labelAccess)loadLabels()
  else if(config.categories)labelStatus='Vink Google-categorieën aan en verbind opnieuw voor leestoegang.'
