@@ -1314,3 +1314,36 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#firstSetupDialog fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+}
+#firstSetupDialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+#firstSetupDialog input[type=radio] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--ui-deep);
+}
+#firstSetupDialog #firstSetupLayout[hidden] { display: none }
+#firstSetupDialog select {
+  display: block;
+  width: 100%;
+  margin: 5px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ui-ink);
+  font: inherit;
+}
+#firstSetupStatus:empty { display: none }
