@@ -1,21 +1,38 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2026.12.27.6"><link rel="manifest" href="./manifest.webmanifest">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2026.12.27.7"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#365e7d">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
 <link id="thuisStyle" rel="stylesheet" href="./dashboard.css?v=17">
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=3" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
+<style>
+.calendarSourceColumns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;align-items:start}
+.calendarSourceColumns section{min-width:0}
+.calendarSourceColumns .card{width:100%;margin-block:4px;padding:8px;display:flex;gap:8px;align-items:baseline}
+.calendarSourceColumns .card time{flex:none}
+.calendarSourceColumns h3{margin:12px 0 4px}
+#calendarChoiceRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+#appointmentProfiles{display:flex;flex-wrap:wrap;gap:4px 12px}
+#appointmentProfiles input{width:auto;margin:0}
+</style>
 <nav><b><svg viewBox="0 0 24 24"><path d="M3 19V10L12 3 21 10V19Q21 21 19 21H5Q3 21 3 19M8 13Q12 19 16 13"/></svg>Thuis</b>
 <button id="overview" onclick="leaveSettings(home)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overzicht</button>
 <button id="addressTab" onclick="leaveSettings(()=>openExtra('address'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3 7h5M3 12h5M3 17h5"/><circle cx="14" cy="10" r="2.5"/><path d="M10 17q4-5 8 0"/></svg>Adresboek</button>
 <button id="agenda" onclick="leaveSettings(()=>showDay(offset))"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/></svg>Agenda</button><button id="kidsTab" hidden onclick="leaveSettings(()=>openExtra('kids'))"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 11v1m6-1v1m-6 3q3 3 6 0M12 3q5 5 0 4"/></svg>Kinderen</button><button id="recipesTab" onclick="leaveSettings(()=>openExtra('recipes'))"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9h4m-4 4h4m6-4h4m-4 4h4"/></svg>Recepten</button><button id="settingsTab" onclick="editNames()"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Instellingen</button><button id="connectAgain" hidden type="button" onclick="connectGoogle(true)" aria-label="Opnieuw verbinden met Google" title="Opnieuw verbinden met Google"><img width="40" height="40" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDAuNUMzMC43Njk2IDAuNSAzOS41IDkuMjMwNDUgMzkuNSAyMEMzOS41IDMwLjc2OTYgMzAuNzY5NiAzOS41IDIwIDM5LjVDOS4yMzA0NSAzOS41IDAuNSAzMC43Njk2IDAuNSAyMEMwLjUgOS4yMzA0NSA5LjIzMDQ1IDAuNSAyMCAwLjVaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAgMC41QzMwLjc2OTYgMC41IDM5LjUgOS4yMzA0NSAzOS41IDIwQzM5LjUgMzAuNzY5NiAzMC43Njk2IDM5LjUgMjAgMzkuNUM5LjIzMDQ1IDM5LjUgMC41IDMwLjc2OTYgMC41IDIwQzAuNSA5LjIzMDQ1IDkuMjMwNDUgMC41IDIwIDAuNVoiIHN0cm9rZT0iIzc0Nzc3NSIvPgo8bWFzayBpZD0ibWFzazBfMTI5OF8xMjUwNyIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiPgo8cGF0aCBkPSJNMjkuMzk4NyAxOC4xODE0SDE5Ljk4NDlWMjIuMDQ0NUgyNS4zNTk4QzI1LjEyODYgMjMuMjk0IDI0LjQyOTQgMjQuMzU5NiAyMy4zNjc2IDI1LjA3MTJDMjIuNDc0NiAyNS42NzE2IDIxLjMyNjYgMjYuMDIxMSAxOS45ODQ5IDI2LjAyMTFDMTcuMzg2NCAyNi4wMjExIDE1LjE4MjMgMjQuMjY2NiAxNC4zOTQ3IDIxLjkwMDRDMTQuMTk1MiAyMS4yOTg5IDE0LjA4NTMgMjAuNjU5OSAxNC4wODUzIDE5Ljk5ODNDMTQuMDg1MyAxOS4zMzY3IDE0LjE5NTIgMTguNjk2NiAxNC4zOTQ3IDE4LjA5NjJDMTUuMTgyMyAxNS43MzExIDE3LjM4NjQgMTMuOTc1NSAxOS45ODQ5IDEzLjk3NTVDMjEuNDUyNCAxMy45NzU1IDIyLjc2NyAxNC40ODE2IDIzLjgwMzkgMTUuNDcxM0wyNi42NjUzIDEyLjYwNTdDMjQuOTM2IDEwLjk5MDggMjIuNjc4NiAxMCAxOS45ODQ5IDEwQzE2LjA4MzIgMTAgMTIuNzA1IDEyLjI0MTQgMTEuMDYxOCAxNS41MDc2QzEwLjM4MyAxNi44NTkyIDEwIDE4LjM4MzQgMTAgMTkuOTk5NEMxMCAyMS42MTU1IDEwLjM4MyAyMy4xMzk2IDExLjA2MTggMjQuNDkxM0MxMi43MDUgMjcuNzU5NyAxNi4wODMyIDMwIDE5Ljk4NDkgMzBDMjIuNjc5NyAzMCAyNC45NDg1IDI5LjExMzcgMjYuNjAxOCAyNy41ODYxQzI4LjQ4ODcgMjUuODQ1MiAyOS41NzMyIDIzLjI3MDIgMjkuNTczMiAyMC4yMjc1QzI5LjU3MzIgMTkuNTE4MiAyOS41MTMxIDE4LjgzNSAyOS4zOTg3IDE4LjE4MjVWMTguMTgxNFoiIGZpbGw9IiNFOTRGRkYiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzEyOThfMTI1MDcpIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZl8xMjk4XzEyNTA3KSI+CjxnIGNsaXAtcGF0aD0idXJsKCNwYWludDBfYW5ndWxhcl8xMjk4XzEyNTA3X2NsaXBfcGF0aCkiIGRhdGEtZmlnbWEtc2tpcC1wYXJzZT0idHJ1ZSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMC4wMDgwNDEyOSAtMC4wMDgwNTE4NiAwLjAwODA0MTI4IDAuMDA4MDUxODYgMTkuNjgxOSAxOS43OTI3KSI+PGZvcmVpZ25PYmplY3QgeD0iLTIxMDUuNjQiIHk9Ii0yMTA1LjY0IiB3aWR0aD0iNDIxMS4yOSIgaGVpZ2h0PSI0MjExLjI5Ij48ZGl2IHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIiBzdHlsZT0iYmFja2dyb3VuZDpjb25pYy1ncmFkaWVudChmcm9tIDkwZGVnLHJnYmEoMjU1LCA3MCwgNjUsIDEpIDBkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgNC4xNDU1NWRlZyxyZ2JhKDQ5LCAxMzQsIDI1NSwgMSkgMzkuMTU0ZGVnLHJnYmEoNDksIDEzNCwgMjU1LCAxKSA3Mi4wMDQ0ZGVnLHJnYmEoMCwgMTY1LCAxODMsIDEpIDk2Ljc0NjNkZWcscmdiYSgxNCwgMTg4LCA5NSwgMSkgMTIwLjg5N2RlZyxyZ2JhKDE0LCAxODgsIDk1LCAxKSAxNTQuNzIyZGVnLHJnYmEoMTA4LCAxOTYsIDAsIDEpIDE3OS4xMzZkZWcscmdiYSgyNTUsIDIwNCwgMCwgMSkgMjAzLjU4OGRlZyxyZ2JhKDI1NSwgMjExLCAyMCwgMSkgMjI2LjkxNWRlZyxyZ2JhKDI1NSwgMjA0LCAwLCAxKSAyNTEuNjg4ZGVnLHJnYmEoMjU1LCAxMDYsIDQzLCAxKSAyNzMuMTI5ZGVnLHJnYmEoMjUzLCA3MCwgNjUsIDEpIDI4OS4zMDVkZWcscmdiYSgyNTUsIDcwLCA2NSwgMSkgMzU5LjU5M2RlZyxyZ2JhKDI1NSwgNzAsIDY1LCAxKSAzNjBkZWcpO2hlaWdodDoxMDAlO3dpZHRoOjEwMCU7b3BhY2l0eToxIj48L2Rpdj48L2ZvcmVpZ25PYmplY3Q+PC9nPjwvZz48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIgZGF0YS1maWdtYS1ncmFkaWVudC1maWxsPSJ7JiMzNDt0eXBlJiMzNDs6JiMzNDtHUkFESUVOVF9BTkdVTEFSJiMzNDssJiMzNDtzdG9wcyYjMzQ7Olt7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMDExNTE1NDE3MTM2MjUxOTI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMTA4NzYxMjIxMTcwNDI1NDJ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMTkyMTU2ODY2MTkyODE3NjksJiMzNDtnJiMzNDs6MC41MjU0OTAyMjQzNjE0MTk2OCwmIzM0O2ImIzM0OzoxLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yMDAwMTIyOTY0MzgyMTcxNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wLCYjMzQ7ZyYjMzQ7OjAuNjQ3MDU4ODQ0NTY2MzQ1MjEsJiMzNDtiJiMzNDs6MC43MTc2NDcwNzU2NTMwNzYxNywmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjI2ODczOTYxMDkxMDQxNTY1fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjA1NDkwMTk2MTIzNzE5MjE1NCwmIzM0O2cmIzM0OzowLjczNzI1NDkxNzYyMTYxMjU1LCYjMzQ7YiYjMzQ7OjAuMzcyNTQ5MDI3MjA0NTEzNTUsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4zMzU4MjUwODU2Mzk5NTM2MX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDI5NzgzMzQ0MjY4Nzk4ODN9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuNDI1Mjg3ODEyOTQ4MjI2OTMsJiMzNDtnJiMzNDs6MC43NzIzMTQ0MjkyODMxNDIwOSwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC40OTc2MDEzMzAyODAzMDM5Nn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuODAwMDAwMDExOTIwOTI4OTYsJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNTY1NTIzMzI2Mzk2OTQyMTR9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgyNzQ1MDk5MDY3Njg3OTg4LCYjMzQ7YiYjMzQ7OjAuMDc4NDMxMzc1MzI0NzI2MTA1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNjMwMzE5NTk1MzM2OTE0MDZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjY5OTEzMjA4NDg0NjQ5NjU4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC40MTg0MjEyMzg2NjA4MTIzOCwmIzM0O2ImIzM0OzowLjE2OTE3MzE4MTA1Njk3NjMyLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNzU4NjkwMjk3NjAzNjA3MTh9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuOTkyMTU2ODYzMjEyNTg1NDUsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuODAzNjI0MDkzNTMyNTYyMjZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjI3NDUwOTgxNzM2MTgzMTY3LCYjMzQ7YiYjMzQ7OjAuMjU0OTAxOTc1MzkzMjk1MjksJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC45OTg4NzAzMTMxNjc1NzIwMn1dLCYjMzQ7c3RvcHNWYXImIzM0OzpbeyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjAxMTUxNTQxNzEzNjI1MTkyNn0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4xOTIxNTY4NjYxOTI4MTc2OSwmIzM0O2cmIzM0OzowLjUyNTQ5MDIyNDM2MTQxOTY4LCYjMzQ7YiYjMzQ7OjEuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjEwODc2MTIyMTE3MDQyNTQyfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjE5MjE1Njg2NjE5MjgxNzY5LCYjMzQ7ZyYjMzQ7OjAuNTI1NDkwMjI0MzYxNDE5NjgsJiMzNDtiJiMzNDs6MS4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMjAwMDEyMjk2NDM4MjE3MTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMCwmIzM0O2cmIzM0OzowLjY0NzA1ODg0NDU2NjM0NTIxLCYjMzQ7YiYjMzQ7OjAuNzE3NjQ3MDc1NjUzMDc2MTcsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC4yNjg3Mzk2MTA5MTA0MTU2NX0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MC4wNTQ5MDE5NjEyMzcxOTIxNTQsJiMzNDtnJiMzNDs6MC43MzcyNTQ5MTc2MjE2MTI1NSwmIzM0O2ImIzM0OzowLjM3MjU0OTAyNzIwNDUxMzU1LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuMzM1ODI1MDg1NjM5OTUzNjF9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjAuMDU0OTAxOTYxMjM3MTkyMTU0LCYjMzQ7ZyYjMzQ7OjAuNzM3MjU0OTE3NjIxNjEyNTUsJiMzNDtiJiMzNDs6MC4zNzI1NDkwMjcyMDQ1MTM1NSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjQyOTc4MzM0NDI2ODc5ODgzfSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjQyNTI4NzgxMjk0ODIyNjkzLCYjMzQ7ZyYjMzQ7OjAuNzcyMzE0NDI5MjgzMTQyMDksJiMzNDtiJiMzNDs6MC4wLCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuNDk3NjAxMzMwMjgwMzAzOTZ9LHsmIzM0O2NvbG9yJiMzNDs6eyYjMzQ7ciYjMzQ7OjEuMCwmIzM0O2cmIzM0OzowLjgwMDAwMDAxMTkyMDkyODk2LCYjMzQ7YiYjMzQ7OjAuMCwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjU2NTUyMzMyNjM5Njk0MjE0fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44Mjc0NTA5OTA2NzY4Nzk4OCwmIzM0O2ImIzM0OzowLjA3ODQzMTM3NTMyNDcyNjEwNSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjYzMDMxOTU5NTMzNjkxNDA2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC44MDAwMDAwMTE5MjA5Mjg5NiwmIzM0O2ImIzM0OzowLjAsJiMzNDthJiMzNDs6MS4wfSwmIzM0O3Bvc2l0aW9uJiMzNDs6MC42OTkxMzIwODQ4NDY0OTY1OH0seyYjMzQ7Y29sb3ImIzM0Ozp7JiMzNDtyJiMzNDs6MS4wLCYjMzQ7ZyYjMzQ7OjAuNDE4NDIxMjM4NjYwODEyMzgsJiMzNDtiJiMzNDs6MC4xNjkxNzMxODEwNTY5NzYzMiwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjc1ODY5MDI5NzYwMzYwNzE4fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzowLjk5MjE1Njg2MzIxMjU4NTQ1LCYjMzQ7ZyYjMzQ7OjAuMjc0NTA5ODE3MzYxODMxNjcsJiMzNDtiJiMzNDs6MC4yNTQ5MDE5NzUzOTMyOTUyOSwmIzM0O2EmIzM0OzoxLjB9LCYjMzQ7cG9zaXRpb24mIzM0OzowLjgwMzYyNDA5MzUzMjU2MjI2fSx7JiMzNDtjb2xvciYjMzQ7OnsmIzM0O3ImIzM0OzoxLjAsJiMzNDtnJiMzNDs6MC4yNzQ1MDk4MTczNjE4MzE2NywmIzM0O2ImIzM0OzowLjI1NDkwMTk3NTM5MzI5NTI5LCYjMzQ7YSYjMzQ7OjEuMH0sJiMzNDtwb3NpdGlvbiYjMzQ7OjAuOTk4ODcwMzEzMTY3NTcyMDJ9XSwmIzM0O3RyYW5zZm9ybSYjMzQ7OnsmIzM0O20wMCYjMzQ7OjE2LjA4MjU3MTAyOTY2MzA4NiwmIzM0O20wMSYjMzQ7OjE2LjA4MjU2OTEyMjMxNDQ1MywmIzM0O20wMiYjMzQ7OjMuNTk5MzM0NzE2Nzk2ODc1MCwmIzM0O20xMCYjMzQ7Oi0xNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTEmIzM0OzoxNi4xMDM3MjE2MTg2NTIzNDQsJiMzNDttMTImIzM0OzoxOS43OTI2NjU0ODE1NjczODN9LCYjMzQ7b3BhY2l0eSYjMzQ7OjEuMCwmIzM0O2JsZW5kTW9kZSYjMzQ7OiYjMzQ7Tk9STUFMJiMzNDssJiMzNDt2aXNpYmxlJiMzNDs6dHJ1ZX0iLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyMV9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjIwLjA0OTYiIGN5PSIyMC4yNDEzIiByeD0iNS4zOTYzNCIgcnk9IjIuODM1MzciIHRyYW5zZm9ybT0icm90YXRlKDI0LjQ0NzMgMjAuMDQ5NiAyMC4yNDEzKSIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIyX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMzMuMzUzOCIgY3k9IjE4LjIxNTUiIHJ4PSI3LjQzOTE4IiByeT0iMy4wOTM1NyIgZmlsbD0iIzMxODZGRiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjUuMjc0NCIgY3k9IjE2LjIxOTUiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNDY0MSIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI0X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjkuNTQyNyIgY3k9IjEyLjkyNjgiIHJ4PSI3LjQwODU0IiByeT0iMi4zNzgwNSIgZmlsbD0iI0ZGNUI4QiIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXI1X2ZfMTI5OF8xMjUwNykiPgo8ZWxsaXBzZSBjeD0iMjQuNDgxNyIgY3k9IjE5Ljg3OCIgcng9IjguNTA2MSIgcnk9IjMuMTA5NzYiIGZpbGw9IiMzMTg2RkYiLz4KPC9nPgo8ZyBmaWx0ZXI9InVybCgjZmlsdGVyNl9mXzEyOThfMTI1MDcpIj4KPGVsbGlwc2UgY3g9IjI1LjE4NDIiIGN5PSIxNC4wMTk3IiByeD0iNC41Mzg4MiIgcnk9IjIuMzc4MDUiIHRyYW5zZm9ybT0icm90YXRlKC0yOC42NTk5IDI1LjE4NDIgMTQuMDE5NykiIGZpbGw9IiNGRjQ2NDEiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMTI5OF8xMjUwNyIgeD0iNS4yNTkyMiIgeT0iNC45MDY2OCIgd2lkdGg9IjI5LjczODEiIGhlaWdodD0iMjkuNzcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8Y2xpcFBhdGggaWQ9InBhaW50MF9hbmd1bGFyXzEyOThfMTI1MDdfY2xpcF9wYXRoIj48cGF0aCBkPSJNNy4yNTkyMiAxOS43OTI3QzcuMjU5MjIgMTIuNjc1OSAxMy4wMjA5IDYuOTA2NjggMjAuMTI4MyA2LjkwNjY4QzI3LjIzNTcgNi45MDY2OCAzMi45OTczIDEyLjY3NTkgMzIuOTk3MyAxOS43OTI3QzMyLjk5NzMgMjYuOTA5NCAyNy4yMzU3IDMyLjY3ODYgMjAuMTI4MyAzMi42Nzg2QzEzLjAyMDkgMzIuNjc4NiA3LjI1OTIxIDI2LjkwOTQgNy4yNTkyMiAxOS43OTI3WiIvPjwvY2xpcFBhdGg+PGZpbHRlciBpZD0iZmlsdGVyMV9mXzEyOThfMTI1MDciIHg9IjEyLjk5NzciIHk9IjE0LjgyOCIgd2lkdGg9IjE0LjEwMzgiIGhlaWdodD0iMTAuODI2NSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMTI5OF8xMjUwNyIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyMl9mXzEyOThfMTI1MDciIHg9IjIzLjkxNDYiIHk9IjEzLjEyMTkiIHdpZHRoPSIxOC44Nzg0IiBoZWlnaHQ9IjEwLjE4NzEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjNfZl8xMjk4XzEyNTA3IiB4PSIxNS44NjU5IiB5PSIxMS44NDE1IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjRfZl8xMjk4XzEyNTA3IiB4PSIyMC4xMzQxIiB5PSI4LjU0ODc4IiB3aWR0aD0iMTguODE3MSIgaGVpZ2h0PSI4Ljc1NjEiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzEyOThfMTI1MDciLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjVfZl8xMjk4XzEyNTA3IiB4PSIxMy45NzU2IiB5PSIxNC43NjgzIiB3aWR0aD0iMjEuMDEyMiIgaGVpZ2h0PSIxMC4yMTk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXI2X2ZfMTI5OF8xMjUwNyIgeD0iMTkuMDQwNCIgeT0iOS4wMDQyIiB3aWR0aD0iMTIuMjg3OCIgaGVpZ2h0PSIxMC4wMzA5IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8xMjk4XzEyNTA3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo="></button><button id="ahImport" type="button" aria-label="AH-menu plakken" title="AH-menu plakken" onclick="leaveSettings(importAH)"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M22 30H5a2 2 0 0 1-2-2V15L17 2l14 13v5"/><g stroke-width="2.6"><circle cx="12" cy="21" r="4"/><path d="M16 17v8m4-13v13m0-4a4 4 0 0 1 8 0v2"/></g><path stroke-width="2.6" d="M26 29h11m-5.5-5.5v11"/></svg></button></nav>
 <div id="message" role="status"></div><main id="dashboard"><div id="syncStrip" hidden><span hidden id="cloudHint" role="status"></span> <span id="syncText" role="status"></span></div><header id="head"></header><div id="dinner"></div><div class="scroll"><div id="board"></div></div></main>
-<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.27.6</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
+<main id="namesDialog" hidden><div class="refreshTitle"><h1>Instellingen</h1><button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div><small>Versie 2026.12.27.7</small><details class="settingsBox" id="connection"><summary>Google Agenda en synchronisatie</summary><div id="googlePanel">
 <p id="googleInfo" role="status"></p>
 <input id="clientField" type="hidden" value="47271546366-g6foi3v2brej4rpe9o4kmicighvr1hlj.apps.googleusercontent.com">
-<details id="googleIds"><summary>Agenda-ID</summary>
-<label>Agenda-ID (optioneel)<input id="calendarField" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Leeg laten voor je primaire agenda"></label>
-<small>Gebruik alleen voor een aparte gedeelde agenda de agenda-ID. De Client ID van dit dashboard is al ingesteld. Google geeft tijdelijk leestoegang tot afspraken op je agenda’s.</small>
-</details>
+<label>Agenda-indeling<select id="agendaMode" onchange="changeAgendaMode()"><option value="tags">Eén agenda met tags en profielen</option><option value="calendars">Meerdere agenda’s in kolommen</option></select></label>
+<div id="googleIds">
+<input id="calendarField" type="hidden">
+<label>Google-agenda<select id="singleGoogleCalendar" onchange="saveSingleCalendar(this.value)"></select></label>
+</div>
+<small id="calendarListStatus" role="status"></small>
+<div id="multiCalendarSettings" hidden>
+<div id="calendarChoiceRows" onchange="updateDefaultCalendarChoices()"></div>
+<label>Standaardagenda voor nieuwe afspraken<select id="defaultAppointmentCalendar"></select></label>
+<button type="button" class="border" onclick="saveCalendarChoices()">Agenda-indeling opslaan</button>
+</div>
 <details id="holidayPanel"><summary>Feestdagenkalender</summary>
 <fieldset id="holidayChoices"><legend>Kies een of meer feestdagenkalenders</legend></fieldset>
 <details id="holidayCustom"><summary>Eigen Google-agenda toevoegen</summary>
@@ -28,6 +45,8 @@
 <p><label><input id="useDrive" type="checkbox"> Automatisch synchroniseren via Google Drive</label><small>Profielen, planning, adresboek, agenda-ID, categorieën, recepten, aangepaste titels, oppasnotities, autoroutes en TomTom-sleutel worden gesynchroniseerd en blijven ook lokaal bewaard. Gebruik op elk apparaat hetzelfde Google-account. Verbind opnieuw na wijziging.</small></p><p id="cloudStatus" role="status"></p>
 <div class="settingsBox"><strong>Volledige herstelkopieën</strong><p><small>Bewaar alle dashboardgegevens en het adresboek als aparte momentopname in de afgeschermde Drive-opslag. Aanmeldtokens worden nooit opgenomen.</small></p><div class="row"><button class="border" type="button" onclick="createFullBackup()">Herstelkopie maken</button><button class="border" type="button" onclick="showFullBackups()">Herstelkopie terugzetten</button></div><p id="fullBackupStatus" role="status"></p><details><summary>Alleen het adresboek uit synchronisatiegeschiedenis herstellen</summary><p><small>Zoekt alleen in recente versies van het synchronisatiebestand.</small></p><button class="border" type="button" onclick="recoverAddressBook()">Zoek adresboek</button><p id="addressRecoveryStatus" role="status"></p></details></div>
 <p><label><input id="useAgendaWrite" type="checkbox" onchange="disableAgendaWrite()"> Afspraken toevoegen vanuit Thuis</label><small>Verbind opnieuw om schrijven in te schakelen. Uitzetten verbergt de knop direct.</small></p><div class="row"><button id="connectBtn" class="add" onclick="connectGoogle()">Verbinden met Google</button><button id="persistentGoogleBtn" type="button" class="border" hidden onclick="connectPersistentGoogle()">Verbinden met automatisch vernieuwen</button><button id="disconnectBtn" onclick="disconnectGoogle()" hidden>Lokaal loskoppelen</button></div></div>
+</details><details class="settingsBox"><summary>Agendaweergave</summary>
+<label><input id="anniversaryAge" type="checkbox" onchange="setAnniversaryAge(this)"> Jaartal in verjaardagen en trouwdagen tonen als leeftijd of aantal jaren</label>
 </details><details class="settingsBox" id="outlookPanel"><summary>Outlook Agenda</summary>
 <p id="outlookStatusText" role="status"></p>
 <p><label><input id="outlookWrite" type="checkbox" onchange="disableOutlookWrite()"> Afspraken toevoegen vanuit Thuis</label><small>Verbind opnieuw om schrijven in te schakelen.</small></p>
@@ -135,11 +154,14 @@
 <div id="resultAH"></div><p id="problemAH" role="alert"></p><div class="row"><button onclick="ahDialog.close()">Annuleren</button><button class="add" id="submitAH" onclick="applyAH()">Selectie opslaan</button></div></dialog>
 <dialog id="newEventDialog" aria-labelledby="newEventTitle"><form onsubmit="createGoogleEvent(event)">
 <h2 id="newEventTitle">Afspraak toevoegen</h2><label>Agenda<select name="provider" id="newEventCalendar"></select></label>
+<label id="appointmentTypeLabel">Type afspraak<select name="eventType"><option value="normal">Standaard</option><option value="birthday">Verjaardag</option><option value="waste">Afvalophaaldag</option></select></label>
+<fieldset name="eventProfiles" onchange="updateAppointmentAudience()"><legend>Voor wie?</legend><output id="appointmentAudience">Algemeen</output><div id="appointmentProfiles"></div></fieldset>
 <label>Titel<input name="title" maxlength="160" required autofocus></label>
 <label>Datum<input name="day" type="date" required></label>
 <label class="row"><input name="allDay" type="checkbox" style="width:auto;margin:0" onchange="toggleEventTimes(this.form)"> Hele dag</label>
 <div class="row" id="newEventTimes"><label>Begintijd<input name="startTime" type="time" required></label><label>Eindtijd<input name="endTime" type="time" required></label></div>
-<label>Beschrijving en profieltags<textarea name="notes" rows="4" maxlength="4000" placeholder="Bijvoorbeeld #sam"></textarea></label>
+<div class="row"><label>Reistijd heen (min)<input name="travelOut" type="number" min="0" max="1440" step="1"></label><label>Reistijd terug (min)<input name="travelBack" type="number" min="0" max="1440" step="1"></label></div>
+<label>Beschrijving<textarea name="notes" rows="4" maxlength="4000"></textarea></label>
 <p id="newEventStatus" role="status"></p><div class="row"><button type="button" onclick="if(!eventSaving)newEventDialog.close()">Annuleren</button><button class="primary" type="submit">Opslaan</button></div>
 </form></dialog>
 <script src="./lucide-icons.js?v=1"></script>
@@ -187,6 +209,7 @@ new MutationObserver(changes=>{
 <script id="weatherScript" src="./weather-alerts.js?v=5"></script>
 <script src="./drive-routes.js?v=2"></script>
 <script src="./outlook-calendar.js?v=2"></script>
+<script src="./agenda-layout.js?v=1"></script>
 <script id="thuisCode">
 // Keep the visible dashboard awake, including after app switches.
 ;(()=>{
@@ -297,7 +320,11 @@ let childProfiles=people.map(()=>false)
 let agendaProfiles=people.map(()=>true),rosterTypes=people.map(()=>'none'),childOptions=false
 const rosterLabels={none:'Geen werk- of opvangrooster',work:'Werk',daycare:'Opvang',school:'School'}
 const isCareRoster=type=>type==='daycare'||type==='school'
-const agendaColumns=()=>people.flatMap((_,i)=>agendaProfiles[i]===false?[]:[i])
+const agendaProfileName=i=>i===-1?'Algemeen':people[i]?.[0]||''
+const agendaColumns=()=>{
+ const profiles=people.flatMap((_,i)=>agendaProfiles[i]===false?[]:[i])
+ return agendaItems().some(event=>group(event).includes(-1))?[-1,...profiles]:profiles
+}
 let extras=people.map(()=>[])
 const hasChildProfiles=()=>childProfiles.some(Boolean)
 function updateChildNavigation(){document.getElementById('kidsTab').hidden=!childOptions}
@@ -626,7 +653,7 @@ function editNames(i=0){
  fillRows(currentRows())
  document.getElementById('defaultRecipePortions').value=readDefaultRecipePortions()||''
  document.getElementById("connection").open=!token
- zoneFilter.value='';zoneOptions();weatherSettings();prepareGoogle();prepareOutlook();updateCalendarProviderOptions();prepareSpotify();window.scrollTo(0,0)
+ zoneFilter.value='';zoneOptions();weatherSettings();prepareGoogle();prepareOutlook();prepareAgendaLayout();updateCalendarProviderOptions();prepareSpotify();window.scrollTo(0,0)
 }
 namesForm.oninput=()=>{
  namesError.textContent=''
@@ -684,6 +711,7 @@ sharedRide=sharedDraft()
  cancelNames()
 }
 function profileColor(i){
+ if(i===-1)return "#a6bac9"
  return hexColor(profileColors[i])?profileColors[i]:templates[i%templates.length][1]
 }
 function columnTint(i){
@@ -710,7 +738,7 @@ const isWedding=x=>/(?:^|[^#\p{L}\p{N}_])#trouwdag(?![\p{L}\p{N}_-])/iu.test(x.n
 const rings=uiIcon('gem')
 function anniversaryTitle(x){
  const title=x.t
- if(!isBirthday(x)&&!isWedding(x))return title
+ if(!agendaLayout.age||(!isBirthday(x)&&!isWedding(x)))return title
  const years=s=>String(s||'').match(/\b(?:19|20)\d{2}\b/g)||[]
  const found=years(title)
  const candidates=found.length?found:years(x.original)
@@ -775,7 +803,6 @@ const hiddenEvent=notes=>/#verberg(?![\p{L}\p{N}_-])/iu.test(notes||'')
 function group(x){
  if(x.trip&&isCancelledCare(x))return []
  if(hiddenEvent(x.notes))return []
- if(isWaste(x))return people.length===1?[0]:[0,1]
  // Demo events keep their original column when a user renames it.
  const all=people.map((_,i)=>i)
  if(x.demoNotes!==undefined){
@@ -785,7 +812,7 @@ function group(x){
  }
  const tags=new Set((x.notes||'').normalize('NFC').toLowerCase().match(/#[\p{L}\p{N}_-]+/gu)||[])
  const ids=all.filter(i=>tags.has(tag(i))||(extras[i]||[]).some(t=>tags.has(t)))
- return ids.length?ids:all
+ return ids.length?ids:[-1]
 }
 for(let n=-14;n<=14;n++){
 if(!hasChildProfiles()){
@@ -1094,7 +1121,6 @@ function prepareGoogle(){
  holidayField.value=ids.filter(id=>!holidayCalendars.some(([,preset])=>preset===id)).join('\n')
  holidayCustom.open=!!holidayField.value
  holidayColor.value=readHolidayColor()
- googleIds.open=!config?.id
  useDrive.checked=!!config?.cloud
  useLabels.checked=!!config?.categories;renderLabels()
  useAgendaWrite.checked=!!config?.write
@@ -1123,7 +1149,7 @@ function stageUpdateAccess(update){
  if(!config||!token||until<=Date.now())return true
  try{
   sessionStorage.setItem(updateAccessKey,JSON.stringify({
-   update,created:Date.now(),config,token,until,canReadLabels,driveOn,canWriteAgenda
+   update,created:Date.now(),config,token,until,canReadLabels,driveOn,canWriteAgenda,calendarListAccess
   }))
   setTimeout(discardUpdateAccess,60000)
   return true
@@ -1145,6 +1171,8 @@ function restoreUpdateAccess(update){
  token=data.token
  canWriteAgenda=config.write===true&&data.canWriteAgenda===true
  until=data.until
+ calendarListAccess=data.calendarListAccess===true
+ if(calendarListAccess)loadGoogleCalendars()
  canReadLabels=config.categories===true&&data.canReadLabels===true
  labelAccess=canReadLabels
  driveOn=config.cloud===true&&data.driveOn===true
@@ -1156,6 +1184,7 @@ function restoreUpdateAccess(update){
  return true
 }
 function clearAccess(keepAppointments=false){
+ calendarListAccess=false;googleCalendars=[];calendarListRequest++
  discardUpdateAccess()
  driveOn=false;canReadLabels=false;cloudMessage('');clearTimeout(cloudTimer);clearTimeout(addressSyncTimer)
  labels.clear();labelStatus='';labelAccess=false;categoryRows.innerHTML='';categoryStatus.textContent=''
@@ -1185,11 +1214,13 @@ function toggleEventTimes(form){
  times.hidden=allDay
  times.style.display=allDay?'none':''
  for(const field of times.querySelectorAll('input'))field.disabled=allDay
+ form.elements.travelOut.disabled=form.elements.travelBack.disabled=allDay
 }
 function openNewEvent(n){
  const googleAvailable=config?.write&&canWriteAgenda&&token&&until>Date.now()
  const outlookAvailable=outlookConnection?.write
  if(!googleAvailable&&!outlookAvailable){
+  if(outlookConnection){editNames();outlookPanel.open=true;return}
   editNames()
   document.getElementById('connection').open=true
   googleStatus('Vink Afspraken toevoegen vanuit Thuis aan en verbind opnieuw met Google.')
@@ -1197,6 +1228,7 @@ function openNewEvent(n){
  }
  const form=newEventDialog.querySelector('form')
  form.reset()
+ prepareAppointmentFields(form)
  form.elements.day.value=key(n)
  form.elements.startTime.value='09:00'
  form.elements.endTime.value='10:00'
@@ -1204,8 +1236,19 @@ function openNewEvent(n){
  eventDraft=null
  newEventStatus.textContent=''
  newEventCalendar.replaceChildren()
- if(googleAvailable)newEventCalendar.add(new Option(config.calendar||'Google Agenda','google'))
+ if(googleAvailable&&multiCalendarMode()){
+  for(const entry of agendaLayout.calendars){
+   const calendar=googleCalendars.find(item=>item.id===entry.id)
+   if(writableGoogleCalendar(calendar))newEventCalendar.add(new Option(googleCalendarLabel(calendar),calendar.id))
+  }
+  if([...newEventCalendar.options].some(option=>option.value===agendaLayout.defaultCalendar))newEventCalendar.value=agendaLayout.defaultCalendar
+ }else if(googleAvailable)newEventCalendar.add(new Option(config.calendar||'Primaire Google-agenda','google'))
  if(outlookAvailable)newEventCalendar.add(new Option('Outlook Agenda','outlook'))
+ if(!newEventCalendar.options.length){
+  openGoogleAgendaSettings()
+  calendarListStatus.textContent='Selecteer ten minste één agenda waarin je afspraken mag opslaan.'
+  return
+ }
  newEventDialog.showModal()
 }
 function googleEventTimes(day,start,end,allDay){
@@ -1229,8 +1272,9 @@ async function createGoogleEvent(event){
  const summary=fields.title.value.trim()
  const times=googleEventTimes(fields.day.value,fields.startTime.value,fields.endTime.value,fields.allDay.checked)
  if(!summary||!times){newEventStatus.textContent='Vul een titel en geldige tijden op dezelfde dag in.';return}
- if(fields.provider.value==='outlook'){
-  await createOutlookEvent(form,summary,fields.notes.value.trim(),times)
+ const description=agendaEventDescription(fields)
+ if(!multiCalendarMode()&&fields.provider.value==='outlook'){
+  await createOutlookEvent(form,summary,description,times)
   return
  }
  if(!config?.write||!canWriteAgenda||!token||until<=Date.now()){
@@ -1241,8 +1285,12 @@ async function createGoogleEvent(event){
    return
   }
  }
- const calendar=config.calendar||'primary'
- const draft={summary,description:fields.notes.value.trim(),...times}
+ const calendar=multiCalendarMode()?fields.provider.value:(config.calendar||'primary')
+ if(multiCalendarMode()&&(!configuredCalendar(calendar)||!writableGoogleCalendar(googleCalendars.find(entry=>entry.id===calendar)))){
+  newEventStatus.textContent='Kies een agenda waarin je afspraken mag opslaan.'
+  return
+ }
+ const draft={summary,description,...times}
  const signature=JSON.stringify({calendar,draft})
  if(eventDraft?.signature!==signature)eventDraft={signature,id:crypto.randomUUID().replaceAll('-','')}
  const id=eventDraft.id
@@ -1293,7 +1341,7 @@ function disconnectGoogle(){
  forgetPersistentSession()
  if(session)persistentGoogleRequest('logout',{session}).catch(()=>{})
  clearAccess()
- config=null;items=demoItems;googleIds.open=true
+ config=null;items=demoItems
  clientField.value=googleClientId;calendarField.value=''
  googleStatus('Lokaal losgekoppeld. De demo is weer actief.')
  repaint()
@@ -1303,12 +1351,11 @@ function googleConnectionDraft(direct){
  const calendar=direct?config.calendar:calendarField.value.trim()
  if(calendar&&!/^[^\s/:@]+@[^\s/:@]+$/.test(calendar)){
   if(direct)editNames()
-  googleIds.open=true
   googleStatus('Gebruik een agenda-ID met @, geen link. Laat leeg voor je primaire agenda.')
   return null
  }
  return {id:googleClientId,calendar,categories:direct?!!config.categories:useLabels.checked,
-  cloud:direct?!!config.cloud:useDrive.checked,write:direct?!!config.write:useAgendaWrite.checked}
+  cloud:direct?!!config.cloud:useDrive.checked,write:direct?!!config.write:useAgendaWrite.checked,calendarList:true}
 }
 function connectGoogle(direct=false){
  if(outlookConnection)return
@@ -1340,7 +1387,7 @@ function connectGoogle(direct=false){
  }catch{failed()}
 }
 function googleScopesFor(draft){
- return [draft.write?writeScope:scope,...(draft.categories?[categoryScope]:[]),...(draft.cloud?[driveScope]:[])]
+ return [draft.write?writeScope:scope,...(draft.calendarList?[calendarListScope]:[]),...(draft.categories?[categoryScope]:[]),...(draft.cloud?[driveScope]:[])]
 }
 function hasCalendarScope(value){
  const scopes=String(value||'').split(/\s+/)
@@ -1349,6 +1396,9 @@ function hasCalendarScope(value){
 function installGoogleAccess(response){
  const scopes=String(response.scope||'').split(/\s+/)
  token=response.access_token
+ calendarListAccess=scopes.includes(calendarListScope)
+ if(calendarListAccess)loadGoogleCalendars()
+ else if(!namesDialog.hidden)renderCalendarChoices()
  canWriteAgenda=config.write===true&&scopes.includes(writeScope)
  canReadLabels=config.categories===true&&scopes.includes(categoryScope)
  labelAccess=canReadLabels
@@ -1584,8 +1634,8 @@ function calendarRows(events,first){
   const start=new Date(event.start.dateTime),end=new Date(event.end.dateTime)
   const {notes:description,taggedTitle,hidden}=dashboardDescription(event.description)
   if(hidden)continue
-  const {notes,heen,terug}=travelMinutes(description)
-  const meta={taggedTitle,category:event.eventLabelId,id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
+  const {notes,heen,terug}=travelMinutes(description+' '+(calendarKindTags[event.calendarKind]||''))
+  const meta={taggedTitle,calendarId:event.calendarId,category:event.eventLabelId,id:event.id,series:event.recurringEventId,original:event.summary||'Zonder titel'}
   meta.sick=eventIsSick(meta,sickEvents)
   const t=displayTitle(meta,titles)
   for(let n=first;n<first+8;n++){
@@ -1598,7 +1648,7 @@ function calendarRows(events,first){
     function addTravel(from,to){
      if(!(from<hi&&to>lo))return
      const a=from<lo?'00:00':hhmm(from),b=to>=hi?'00:00':hhmm(to)
-     rows.push({date:day,a,b,early:b!=='00:00'&&b<='06:00',t:'Onderweg',trip:true,source:event.id,notes})
+     rows.push({date:day,a,b,early:b!=='00:00'&&b<='06:00',t:'Onderweg',trip:true,source:event.id,calendarId:event.calendarId,notes})
     }
     if(!meta.sick&&!featured({notes})){
      if(heen)addTravel(new Date(+start-heen*60000),start)
@@ -1654,10 +1704,20 @@ function syncCalendar(force=false){
   return events
  }
  async function retrieve(){
-  const events=await fetchEvents(config.calendar||'primary')
-  if(!events||serial!==requestNo)return
+  const multi=multiCalendarMode()
+  const calendars=multi?agendaLayout.calendars:[{id:config.calendar||'primary'}]
+  const results=await Promise.allSettled(calendars.map(async entry=>{
+   const events=await fetchEvents(entry.id)
+   if(!events)return []
+   return multi?events.map(event=>({...event,calendarId:entry.id,calendarKind:entry.kind,
+    id:entry.id+':'+event.id,recurringEventId:event.recurringEventId?entry.id+':'+event.recurringEventId:undefined})):events
+  }))
+  if(serial!==requestNo)return
+  const failures=results.filter(result=>result.status==='rejected')
+  if(failures.length&&failures.length===results.length)throw failures[0].reason
+  const events=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
   items=calendarRows(events,first);loaded=stamp;pending=''
-  const ids=holidayIds().filter(id=>id!==config.calendar)
+  const ids=holidayIds().filter(id=>!calendars.some(calendar=>calendar.id===id))
   if(ids.length){
    repaint()
    const results=await Promise.allSettled(ids.map(id=>fetchEvents(id,true)))
@@ -1679,7 +1739,7 @@ function syncCalendar(force=false){
     ?failed+' van '+ids.length+' feestdagenkalenders niet geladen. Controleer de Agenda-ID’s en toegang.'
     :ids.length===1?'Feestdagenkalender gekoppeld.':ids.length+' feestdagenkalenders gekoppeld.'
   }
-  googleStatus('Google Agenda · bijgewerkt om '+hhmm(new Date()))
+  googleStatus(failures.length?'Een deel van je Google-agenda’s kon niet worden geladen.':'Google Agenda · bijgewerkt om '+hhmm(new Date()))
   repaint()
  }
  retrieve().catch(code=>{
@@ -1929,7 +1989,7 @@ function bands(n,compact=false,overviewMode=false){
  all.sort((a,b)=>visibleGroup(b).length-visibleGroup(a).length)
  const rows=[]
  return all.map(x=>{
-  const ids=visibleGroup(x),positions=ids.map(i=>columns.indexOf(i)),names=ids.map(i=>esc(people[i][0]).replaceAll('"','&quot;')).join(' &amp; ')
+  const ids=visibleGroup(x),positions=ids.map(i=>columns.indexOf(i)),names=ids.map(i=>esc(agendaProfileName(i)).replaceAll('"','&quot;')).join(' &amp; ')
   const split=positions.at(-1)-positions[0]+1!==positions.length
   const label=ids.length===columns.length?'Iedereen':names
   const title=caption(x)+(split&&!overviewMode?' · '+names:'')+bandTime(x)
@@ -2043,7 +2103,7 @@ function cancelledCare(){
 }
 function careRef(x){return x.source||x.id||[x.a,x.b,x.t].join('|')}
 function isCancelledCare(x){return isCareEvent(x)&&cancelledCare()[x.date]?.includes(careRef(x))}
-function hasCare(d,includeDemo=true){return agendaItems().some(x=>(includeDemo||x.demoNotes===undefined)&&!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&isCareEvent(x)&&!isCancelledCare(x))}
+function hasCare(d,includeDemo=true){return agendaItems().some(x=>(!isHome||onDashboard(x))&&(includeDemo||x.demoNotes===undefined)&&!x.trip&&x.date===d&&!hiddenEvent(x.notes)&&isCareEvent(x)&&!isCancelledCare(x))}
 function careDayCancelled(d){return !!cancelledCare()[d]?.length&&!hasCare(d)}
 function toggleCareEvent(){
  const x=editingEvent
@@ -2859,7 +2919,7 @@ function openExtra(tab){
   syncCalendar()
   const panels=people.map(([name],i)=>{
    if(!childProfiles[i])return ''
-   const all=agendaItems().filter(x=>x.date===key(0)&&isBand(x)&&!x.holiday&&group(x).includes(i))
+   const all=agendaItems().filter(x=>onDashboard(x)&&x.date===key(0)&&isBand(x)&&!x.holiday&&group(x).includes(i))
    const rows=list(0,i)
    const top=all.map(x=>'<button class="card" onclick="editEvent('+agendaItems().indexOf(x)+')"><strong>'+caption(x)+'</strong><time>'+(x.allDay?'Hele dag':x.a+'–'+x.b)+'</time></button>').join('')
    return '<section style="background:'+columnTint(i)+'"><h2>'+esc(name)+'</h2>'+top+(rows.length?cards(0,i):top?'':'<p>Geen afspraken vandaag</p>')+'</section>'
@@ -3258,6 +3318,11 @@ if(w)fitWeek()
 else markTime()
 }
 function fillCalendar(target,n,w){
+ if(multiCalendarMode()){
+  target.className=''
+  target.innerHTML=multiAgendaMarkup(n,w)
+  return
+ }
 const mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
 const columns=agendaColumns()
 target.style.setProperty('--count',columns.length||1)
@@ -3267,7 +3332,7 @@ if(!columns.length){
  return
 }
 target.className=w?'grid week':'grid timeline'
-const headers=columns.map(i=>'<section class="person" style="'+paint(profileColor(i),'plain')+'"><h2><span>'+esc(people[i][0])+'</span></h2></section>').join('')
+const headers=columns.map(i=>'<section class="person" style="'+paint(profileColor(i),'plain')+'"><h2><span>'+esc(agendaProfileName(i))+'</span></h2></section>').join('')
 if(!w){target.innerHTML=timeline(n,headers);return}
 const meals=mon>=currentMonday()||(mon===firstMealDay()&&Array.from({length:7},(_,i)=>mon+i).some(d=>readMeal(d)))
 if(!meals)target.className+=' noMeals'
@@ -3275,7 +3340,8 @@ let html='<div aria-hidden="true"></div>'+headers+(meals?'<h2 class="meal" aria-
 for(let d=mon;d<mon+7;d++)html+='<div class="weekRow'+(d===0?' isToday':'')+'"><div class="weekDay"><button class="date '+(d===n?'selected':'')+'" onclick="showDay('+d+')">'+'<span>'+fmt(d,{weekday:'short'})+'</span><span>'+fmt(d,{day:'numeric',month:'short'})+'</span></button>'+highlights(d,true,true)+'</div>'+trio(d,true)+(meals?meal(d,true):'')+'</div>'
 target.innerHTML=html
 }
-const dashboardEvent=x=>x.place!=='car'&&!taggedRide(x)
+const onDashboard=x=>!x.calendarId||configuredCalendar(x.calendarId)?.dashboard!==false
+const dashboardEvent=x=>onDashboard(x)&&x.place!=='car'&&!taggedRide(x)
 function dashboardWorkIcon(x){
  if(x.col==null||!['office','home'].includes(x.place))return ''
  const label=x.place==='office'?'Op kantoor':'Thuiswerken'
@@ -3288,7 +3354,7 @@ function tomorrowPanel(){
  const empty=rows.length||supper?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken of avondeten gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
  const cards=rows.map(x=>{
   const ids=x.col==null?group(x):[x.col]
-  const who=ids.length===people.length&&ids.length>1?'Iedereen':ids.map(i=>people[i][0]).join(', ')
+  const who=ids.length===people.length&&ids.length>1&&ids.every(i=>i>=0)?'Iedereen':ids.map(agendaProfileName).join(', ')
   const title=x.col==null?x.t:x.t.split(' · ')[0]
   return '<button onclick="showDay(1)"><time>'+x.a+' – '+x.b+'</time><strong>'+(x.sick?sickLabel(title):esc(title)+dashboardWorkIcon(x))+'</strong><small>'+esc(who)+'</small></button>'
  }).join('')
@@ -3312,7 +3378,7 @@ function renderHomeSchedule(now){
  const lines=selected.map(x=>{
   const active=minutes(x.a)<=m
   const ids=x.col==null?group(x):[x.col]
-  const who=ids.length===people.length&&ids.length>1?'Iedereen':ids.map(i=>people[i][0]).join(', ')
+  const who=ids.length===people.length&&ids.length>1&&ids.every(i=>i>=0)?'Iedereen':ids.map(agendaProfileName).join(', ')
   const title=x.col==null?x.t:x.t.split(' · ')[0]
   const dots=ids.slice(0,4).map(i=>'<i style="background:'+profileColor(i)+'"></i>').join('')
   const when=active&&!isCancelledCare(x)?'<b>Nu</b>':x.a
