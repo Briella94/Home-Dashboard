@@ -57,13 +57,14 @@ test('restore makes a safety copy first and rolls back if applying the backup fa
   const context = vm.createContext({
     confirm: () => true, fullBackupDialogStatus: {}, fullBackupSnapshot: async () => current,
     uploadFullBackup: async snapshot => { assert.equal(snapshot, current); events.push('safety copy') },
-    fullBackupRequest: async () => { events.push('download'); return backup },
+    activeCloudStorage: async () => ({name:'OneDrive',read:async () => { events.push('download'); return backup }}),
+    cloudRunning:false,addressSyncRunning:false,restoringBackup:false,
     validFullBackup: () => true, driveOn: true, clearTimeout() {}, cloudTimer: 0,
     applyFullBackup: async snapshot => { events.push(snapshot.name); if (snapshot === backup) throw Error() },
     fullBackupDialog: { close: () => events.push('closed') }, alert() {}, location: { reload() {} }
   })
   vm.runInContext(functions('async function restoreFullBackup(', 'async function recoverAddressBook('), context)
-  await vm.runInContext("restoreFullBackup('test','gisteren')", context)
+  await vm.runInContext("restoreFullBackup('test','gisteren','OneDrive')", context)
   assert.deepEqual(events, ['safety copy', 'download', 'backup', 'current'])
 })
 
@@ -112,4 +113,50 @@ test('setup skips existing users and routes both providers to the right settings
   vm.runInContext("continueFirstSetup({preventDefault(){},currentTarget:{elements:{provider:{value:'outlook'}}}})", context)
   assert.deepEqual(calls.splice(0), ['remember setup', 'settings', 'Outlook'])
   assert.equal(context.outlookPanel.open, true)
+})
+
+test('OneDrive keeps app files in its app folder and omits the OAuth token from file downloads', async () => {
+  const calls = []
+  const identity = { session: 'session', token: 'test-token' }
+  const context = vm.createContext({
+    URL, AbortSignal, localStorage: { getItem: () => identity.session },
+    fetch: async (target, options) => {
+      const url = new URL(target)
+      calls.push({ url, options })
+      let data
+      if (url.pathname.endsWith('/special/approot')) data = { id: 'root' }
+      else if (url.hostname === 'example.test') data = { names: ['Sam'] }
+      else if (url.pathname.endsWith('/items/file')) data = { parentReference: { id: 'root' }, '@microsoft.graph.downloadUrl': 'https://example.test/download' }
+      else data = { id: 'file', eTag: 'v1' }
+      return { ok: true, json: async () => data }
+    },
+    identity
+  })
+  vm.runInContext(readFileSync(join(root, 'onedrive-storage.js'), 'utf8'), context)
+  const store = vm.runInContext('oneDriveFiles(identity)', context)
+  const meta = await store.find('settings.json')
+  assert.equal(meta.version, 'v1')
+  assert.deepEqual(await store.read(meta.id), { names: ['Sam'] })
+  await store.write('settings.json', { names: ['Sam'] }, meta)
+  assert.equal(calls.find(x => x.url.hostname === 'example.test').options.headers, undefined)
+  assert.equal(calls.at(-1).options.headers['If-Match'], 'v1')
+  assert.match(calls[1].url.pathname, /items\/root:\/settings.json$/)
+})
+
+test('Worker requests app-folder permission separately from Outlook calendars', async () => {
+  const code = readFileSync(join(root, 'cloudflare-auth/worker.js'), 'utf8')
+  const {default: worker} = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
+  const env = {
+    APP_URL: 'https://app.example/', SESSION_KEY: Buffer.alloc(32, 9).toString('base64url'),
+    MICROSOFT_CLIENT_ID: 'fixture-client', MICROSOFT_CLIENT_SECRET: 'fixture-secret'
+  }
+  for(const [provider,scope] of [['onedrive','Files.ReadWrite.AppFolder'],['microsoft','Calendars.Read']]){
+    const response = await worker.fetch(new Request('https://worker.example/auth/start', {
+      method: 'POST', headers: { Origin:'https://app.example', 'Content-Type':'application/json' },
+      body: JSON.stringify({provider})
+    }), env)
+    assert.equal(response.status, 200)
+    const redirect = new URL((await response.json()).url)
+    assert.equal(redirect.searchParams.get('scope'), 'offline_access https://graph.microsoft.com/' + scope)
+  }
 })
