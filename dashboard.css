@@ -1081,10 +1081,10 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 .weekWeather[open] summary::after{transform:rotate(225deg);margin:3px 2px 0}
 #weekWeatherDays{position:absolute;z-index:5;right:0;top:calc(100% + 6px);width:min(360px,100%);max-height:min(65vh,360px);overflow:auto;padding:8px 12px;border:1px solid var(--ui-line);border-radius:12px;background:white;color:var(--ui-ink);box-shadow:0 8px 24px #273b4a30}
 #weekWeatherDays ul{list-style:none;padding:0;margin:6px 0 0}
-#weekWeatherDays li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:6px 0;border-top:1px solid var(--ui-line);font-size:13px}
-.weekWeatherReading,.weekWeatherReading :is(.rangeTemps,.rain){display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.weekWeatherReading{gap:12px}
-.weekWeatherReading svg{width:15px;height:15px}
+#weekWeatherDays li{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ui-line);font-size:13px}
+.weekWeatherReading{display:grid;grid-template-columns:12ch 6.5ch;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.weekWeatherReading :is(.rangeTemps,.rain){display:flex;align-items:center;gap:4px;white-space:nowrap}
+.weekWeatherReading svg{width:15px;height:15px;flex:none}
 
 .recipePhoto[hidden],.recipePhotoError[hidden]{display:none}
 .recipePhotoError{display:block;color:var(--ui-deep);background:var(--ui-pale);padding:10px;margin-bottom:8px;border-radius:12px;font-size:13px}
