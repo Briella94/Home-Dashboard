@@ -6,13 +6,14 @@ let agendaLayout=readAgendaLayout()
 let googleCalendars=[],calendarListAccess=false,calendarListRequest=0
 
 function readAgendaLayout(){
- const fallback={mode:'tags',age:true,calendars:[],defaultCalendar:''}
+ const fallback={mode:'tags',age:true,ageDisplay:'replace',calendars:[],defaultCalendar:''}
  try{
   const data=JSON.parse(localStorage.getItem(agendaLayoutKey))
   if(!data)return fallback
   return {
    mode:data.mode==='calendars'?'calendars':'tags',
    age:data.age!==false,
+   ageDisplay:data.ageDisplay==='append'?'append':'replace',
    calendars:Array.isArray(data.calendars)?data.calendars.filter(entry=>
     typeof entry?.id==='string'&&typeof entry.column==='string'&&Object.hasOwn(calendarKinds,entry.kind)):[],
    defaultCalendar:typeof data.defaultCalendar==='string'?data.defaultCalendar:''
@@ -28,6 +29,8 @@ const configuredCalendar=id=>agendaLayout.calendars.find(entry=>entry.id===id)
 function prepareAgendaLayout(){
  agendaMode.value=agendaLayout.mode
  anniversaryAge.checked=agendaLayout.age
+ anniversaryAgeDisplay.value=agendaLayout.ageDisplay
+ anniversaryAgeDisplay.disabled=!agendaLayout.age
  googleIds.hidden=multiCalendarMode()
  multiCalendarSettings.hidden=!multiCalendarMode()
  renderCalendarChoices()
@@ -58,6 +61,11 @@ function reloadAgendaLayout(){
 
 function setAnniversaryAge(checkbox){
  if(!updateAgendaLayout({age:checkbox.checked}))checkbox.checked=agendaLayout.age
+ anniversaryAgeDisplay.disabled=!agendaLayout.age
+}
+
+function setAnniversaryAgeDisplay(select){
+ if(!updateAgendaLayout({ageDisplay:select.value}))select.value=agendaLayout.ageDisplay
 }
 
 function calendarChoiceState(){
@@ -227,4 +235,45 @@ function openGoogleAgendaSettings(){
  editNames()
  document.getElementById('connection').open=true
  agendaMode.focus()
+}
+
+const anniversaryMonths=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december']
+
+function anniversaryReference(value){
+ const title=String(value||'')
+ const years=[...title.matchAll(/\b(?:19|20)\d{2}\b/g)]
+ if(years.length!==1)return null
+ const [yearText]=years[0]
+ const year=Number(yearText)
+ const iso=title.match(/\b((?:19|20)\d{2})-(\d{1,2})-(\d{1,2})\b/)
+ const numeric=title.match(/\b(\d{1,2})([./-])(\d{1,2})\2((?:19|20)\d{2})\b/)
+ const named=title.match(new RegExp('\\b(\\d{1,2})\\s+('+anniversaryMonths.join('|')+')\\s+((?:19|20)\\d{2})\\b','i'))
+ const full=iso||numeric||named
+ if(!full)return {year,start:years[0].index,end:years[0].index+yearText.length}
+ const month=iso?Number(iso[2]):numeric?Number(numeric[3]):anniversaryMonths.indexOf(named[2].toLowerCase())+1
+ const day=Number(iso?iso[3]:full[1])
+ const date=new Date(Date.UTC(year,month-1,day))
+ if(date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null
+ return {year,month,day,start:full.index,end:full.index+full[0].length}
+}
+
+function anniversaryTitle(event){
+ const title=event.t
+ if(!agendaLayout.age||(!isBirthday(event)&&!isAnniversary(event)))return title
+ const fromTitle=anniversaryReference(title)
+ const reference=fromTitle||(!/\b(?:19|20)\d{2}\b/.test(title)?anniversaryReference(event.original):null)
+ if(!reference)return title
+ const [year,month,day]=event.date.split('-').map(Number)
+ const beforeAnniversary=reference.month!=null&&(month<reference.month||(month===reference.month&&day<reference.day))
+ const age=year-reference.year-Number(beforeAnniversary)
+ if(!(age>=1&&age<=125))return title
+ if(agendaLayout.ageDisplay==='append'||!fromTitle){
+  return /\b\d{1,3}\s*(?:jaar|jr)\b/i.test(title)?title:title+' ('+age+' jaar)'
+ }
+ const before=title.slice(0,reference.start),after=title.slice(reference.end)
+ const enclosed=before.match(/\(\s*$/)&&after.match(/^\s*(?:,\s*\d{1,3}\s*(?:jaar|jr))?\s*\)/i)
+ const name=(enclosed?before.replace(/\(\s*$/,'')+' '+after.slice(enclosed[0].length):before+' '+after)
+  .replace(/\s+/g,' ').replace(/^[\s,–—-]+|[\s,–—-]+$/g,'')
+ if(/\b\d{1,3}\s*(?:jaar|jr)\b/i.test(name))return name
+ return name?name+' ('+age+' jaar)':age+' jaar'
 }
