@@ -1095,3 +1095,154 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 .careTravel input[type=number]{width:75px}
 
 #namesForm:not(:has(#showChildOptions:checked)) .childrenProfileOption{display:none}
+
+/* Settings use the same surfaces and colors as the dashboard. */
+#namesDialog {
+  --settings-width: 1160px;
+}
+#namesDialog .settingsHeader,
+#namesDialog .settingsOverview,
+#namesDialog #namesForm {
+  width: 100%;
+  max-width: var(--settings-width);
+  margin-inline: auto;
+}
+#namesDialog .settingsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-block: 4px 16px;
+  border-bottom: 1px solid var(--ui-line);
+  margin-bottom: 20px;
+}
+#namesDialog .settingsHeader h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+}
+#namesDialog .settingsHeader .refreshTitle { gap: 8px }
+#namesDialog .settingsHeader .refreshIcon {
+  color: var(--ui-deep);
+  border: 1px solid var(--ui-line);
+  width: 36px;
+  height: 36px;
+}
+#namesDialog .settingsOverview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+#namesDialog .settingsGroup { min-width: 0 }
+#namesDialog .settingsGroup > h2 {
+  margin: 0 0 10px;
+  color: var(--ui-deep);
+  font-size: 16px;
+  font-weight: 650;
+}
+#namesDialog .settingsGroup > .settingsBox,
+#namesDialog #namesForm {
+  border-color: var(--ui-line);
+  border-radius: 12px;
+}
+#namesDialog .settingsGroup > .settingsBox {
+  max-width: none;
+  margin: 0 0 8px;
+  padding-inline: clamp(12px, 2vw, 18px);
+}
+#namesDialog .settingsGroup > .settingsBox[open] { padding-bottom: 14px }
+#namesDialog .settingsGroup > .settingsBox > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  list-style: none;
+  padding-block: 10px;
+}
+#namesDialog .settingsGroup > .settingsBox > summary::-webkit-details-marker { display: none }
+#namesDialog .settingsGroup > .settingsBox > summary::after {
+  content: '';
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 3px;
+  color: var(--ui-deep);
+  transform: rotate(45deg);
+}
+#namesDialog .settingsGroup > .settingsBox[open] > summary {
+  color: var(--ui-deep);
+  border-bottom: 1px solid var(--ui-line);
+  margin-bottom: 12px;
+}
+#namesDialog .settingsGroup > .settingsBox[open] > summary::after { transform: rotate(225deg) }
+#namesDialog .settingsGroup :is(summary, button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--ui-deep);
+  outline-offset: 3px;
+}
+#namesDialog .settingsGroup :is(p, dl) { margin-block: 8px 12px }
+#namesDialog .settingsGroup :is(p, small, dd) { line-height: 1.5 }
+#namesDialog .settingsGroup :is(p, small)[role=status]:empty { display: none }
+#namesDialog .settingsGroup label:has(> input[type=checkbox]) {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+#namesDialog .settingsGroup label > input[type=checkbox] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ui-deep);
+}
+#namesDialog .settingsGroup label:has(> :is(select, textarea, input:not([type=checkbox],[type=radio],[type=color]))) {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+#namesDialog .settingsGroup :is(select, textarea, input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=hidden])) {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--ui-line);
+}
+#namesDialog #googlePanel {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+#namesDialog #googlePanel > :is(details, div.settingsBox) {
+  padding: 10px 12px;
+  margin-block: 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  background: var(--ui-pale);
+}
+#namesDialog :is(#holidayChoices, #calendarChoiceRows fieldset) {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+}
+#namesDialog #holidayChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+#namesDialog #calendarChoiceRows { grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)) }
+#namesDialog #namesForm { margin-top: 20px }
+#namesDialog #namesTitle {
+  margin: 0 0 6px;
+  color: var(--ui-deep);
+  font-size: 19px;
+}
+@media (max-width: 960px) {
+  #namesDialog .settingsOverview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
