@@ -4,6 +4,7 @@ const googleScope = 'https://www.googleapis.com/auth/calendar.events'
 function googleScopes(options) {
   return [
     googleScope + (options.write === true ? '' : '.readonly'),
+    ...(options.calendarList === true ? ['https://www.googleapis.com/auth/calendar.calendarlist.readonly'] : []),
     ...(options.categories === true ? ['https://www.googleapis.com/auth/calendar.calendars.readonly'] : []),
     ...(options.cloud === true ? ['https://www.googleapis.com/auth/drive.appdata'] : [])
   ].join(' ')
