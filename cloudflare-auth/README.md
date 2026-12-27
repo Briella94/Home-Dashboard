@@ -1,17 +1,24 @@
-# Home Dashboard Google authentication Worker
+# Home Dashboard OAuth Worker
 
-This Worker keeps Google and Microsoft OAuth client secrets out of the browser and encrypts refresh tokens with AES-GCM. It stores no user data and needs no database.
+The dashboard enables the persistent Google connection when `GET /health`
+reports `version: 2` and `googleReady: true`.
 
-Required encrypted Worker secrets:
+1. Deploy this Worker with the dashboard URL as `APP_URL`.
+2. In Google Auth Platform, add the Worker’s exact HTTPS URL ending in
+   `/auth/callback` to the authorized redirect URIs of the Google OAuth web client.
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `SESSION_KEY` in
+   Cloudflare. The session key is 32 random bytes, encoded as base64url.
+4. In the dashboard, open the Google settings and choose **Verbinden met
+   automatisch vernieuwen**. The requested permissions follow the checkboxes
+   for writing appointments, Google categories, and Drive sync.
 
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `MICROSOFT_CLIENT_ID`
-- `MICROSOFT_CLIENT_SECRET`
-- `SESSION_KEY`: exactly 32 random bytes encoded as base64url
+Use Cloudflare Secrets for the client secret and session key. Keep them out of
+source control, and disable invocation logging of OAuth callback URLs. The
+dashboard keeps an encrypted session credential on this device. That credential
+is excluded from the app’s Drive sync and backups. Clear the browser storage
+or use the dashboard’s disconnect button to remove it locally.
 
-Both the Google OAuth web client and Microsoft Entra app must allow this exact redirect URI:
-
-`https://<worker-name>.<account-subdomain>.workers.dev/auth/callback`
-
-The dashboard origin is restricted by `APP_URL` in `wrangler.toml`.
+External Google apps with publishing status Testing receive refresh tokens
+that expire after seven days for Calendar and Drive access. Check the consent
+screen and Google's publishing requirements before relying on long-lived access.
+Microsoft credentials are optional and are only needed if Outlook is configured.
