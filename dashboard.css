@@ -848,11 +848,7 @@ nav #clock{margin-bottom:0}
 #liveRadio[data-state=error] small{color:#ffcdab;text-transform:none;letter-spacing:0}
 .radioBar button.radioCast{margin-left:auto;color:white;background:transparent;box-shadow:none;width:40px;height:40px;border-radius:10px}
 #liveRadio[data-cast=connected] button.radioCast{color:#83ffbd;background:#ffffff14}
-.spotifyControls{display:none;gap:3px;flex:none}
-#liveRadio[data-source=spotify] .spotifyControls{display:flex}
 #liveRadio[data-source=spotify] .radioCast{display:none}
-.radioBar .spotifyControls button{width:38px;height:38px;background:transparent;color:white;box-shadow:none;border-radius:9px}
-.radioBar .spotifyControls button:hover{background:#ffffff14}
 .sickLabel{white-space:nowrap;color:#953d34}
 .sickLabel svg{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;margin-right:2px}
 #sickDay{color:#963f37;background:#ffebe7;border-radius:10px;padding:10px 14px}
@@ -1228,11 +1224,33 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
   gap: 4px;
   margin-block: 8px;
 }
-#namesDialog .settingsGroup :is(select, textarea, input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=hidden])) {
+#namesDialog .settingsGroup :is(select, textarea, input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=hidden])),
+#newEventDialog :is(select, textarea, input:not([type=checkbox],[type=radio])) {
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  border-color: var(--ui-line);
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ui-ink);
+  font: inherit;
 }
+#namesDialog .settingsGroup label > :is(select, textarea, input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=hidden])),
+#newEventDialog :is(select, textarea) { width: 100% }
+#namesDialog .settingsGroup textarea,
+#newEventDialog textarea { resize: vertical }
+#newEventDialog select,
+#newEventDialog textarea {
+  display: block;
+  margin: 5px 0 14px;
+}
+#newEventDialog :is(select,textarea,input):focus-visible {
+  outline: 2px solid var(--ui-deep);
+  outline-offset: 2px;
+}
+#newEventDialog .row > label { min-width: 0 }
 #namesDialog #googlePanel {
   margin: 0;
   padding: 0;
