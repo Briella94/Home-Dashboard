@@ -729,6 +729,16 @@ nav #clock{margin-bottom:0}
 :root .supper>svg{opacity:.17}
 :root .supperLabel{font-size:16px}
 :root .tomorrowPanel{min-height:0;margin:0;padding:16px clamp(16px,2vw,26px)}
+.briefTime .allDayBadge {
+  padding:0 6px;
+  background:var(--ui-soft);
+  color:var(--ui-deep);
+  font-size:11px;
+  white-space:nowrap;
+}
+.briefRow.wasteToday .allDayBadge{background:#ffe0dc;color:#891f25}
+.briefRow.birthday .allDayBadge{background:#f8e4ee;color:#692d56}
+.briefRow.wedding .allDayBadge{background:#ffefc9;color:#795013}
 .scheduleKind{display:inline-flex;vertical-align:middle;margin-inline-end:6px;color:var(--ui-deep)}
 .scheduleKind svg{width:1em;height:1em}
 .briefRow.wasteToday .scheduleKind{color:#891f25}
