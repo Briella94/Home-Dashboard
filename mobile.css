@@ -150,7 +150,6 @@ body nav { padding-inline: max(3px,env(safe-area-inset-left,0px)) max(3px,env(sa
 body nav button { font-size: clamp(9px,2.6vw,11px); padding-inline: 0 }
 body nav #connectAgain, body nav #ahImport { flex-basis: 36px }
 #board .todayTop .todayForecast { width: 100% }
-#board .todayTop #dayWeather { gap: 12px; justify-content: space-between }
 #board .todayHome>.meal { padding: 12px; gap: 8px }
 #board .todayHome>.meal>svg { width: 26px }
 #head #agendaTime { font-size: 17px; margin-left: 3px }
