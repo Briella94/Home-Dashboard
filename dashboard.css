@@ -954,7 +954,6 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
  outline:2px solid var(--ui-accent);
  outline-offset:1px;
 }
-.addressResultCount{flex:none}
 @media(max-width:600px){
  .addressTools input[type=search]{flex-basis:100%}
  .addressTools .addressViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
