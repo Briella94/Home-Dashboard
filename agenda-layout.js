@@ -174,7 +174,7 @@ function saveCalendarChoices(){
 }
 
 function agendaEventDescription(fields){
- const profileIds=fields.eventProfiles.disabled?[]:[...fields.eventProfiles.querySelectorAll('input:checked')].map(input=>Number(input.value))
+ const profileIds=fields.eventProfiles.disabled||document.getElementById('appointmentGeneral').checked?[]:[...fields.eventProfiles.querySelectorAll('#appointmentProfileChoices input:checked')].map(input=>Number(input.value))
  const tags=profileIds.length?profileIds.filter(i=>people[i]).map(tag):[]
  const kind=fields.eventType.disabled?'':calendarKindTags[fields.eventType.value]
  if(kind)tags.push(kind)
@@ -191,7 +191,7 @@ function prepareAppointmentFields(form){
  document.getElementById('appointmentTypeLabel').hidden=multi
  fields.eventProfiles.disabled=multi
  fields.eventProfiles.hidden=multi
- const options=document.getElementById('appointmentProfiles')
+ const options=document.getElementById('appointmentProfileChoices')
  options.replaceChildren()
  for(const [i,[name]] of people.entries()){
   const label=document.createElement('label')
@@ -204,9 +204,13 @@ function prepareAppointmentFields(form){
  updateAppointmentAudience()
 }
 
-function updateAppointmentAudience(){
- const selected=document.querySelector('#appointmentProfiles input:checked')
- document.getElementById('appointmentAudience').textContent=selected?'Geselecteerde profielen':'Algemeen'
+function updateAppointmentAudience(changed){
+ const general=document.getElementById('appointmentGeneral')
+ const profiles=[...document.querySelectorAll('#appointmentProfileChoices input')]
+ if(changed===general&&general.checked){
+  for(const profile of profiles)profile.checked=false
+ }
+ general.checked=!profiles.some(profile=>profile.checked)
 }
 
 function multiAgendaMarkup(n,week){
