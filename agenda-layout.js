@@ -1,7 +1,7 @@
 const agendaLayoutKey='thuis.agenda.layout.v1'
 const calendarListScope='https://www.googleapis.com/auth/calendar.calendarlist.readonly'
-const calendarKinds={normal:'Standaard',birthday:'Verjaardagen',waste:'Afvalophaaldagen'}
-const calendarKindTags={birthday:'#verjaardag',waste:'#afval'}
+const calendarKinds={normal:'Standaard',birthday:'Verjaardagen',anniversary:'Jubilea',waste:'Afvalophaaldagen'}
+const calendarKindTags={birthday:'#verjaardag',anniversary:'#jubileum',waste:'#afval'}
 let agendaLayout=readAgendaLayout()
 let googleCalendars=[],calendarListAccess=false,calendarListRequest=0
 
