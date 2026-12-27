@@ -994,7 +994,7 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 #fullBackupList{display:grid;gap:8px;margin:16px 0}
 #fullBackupList button{display:flex;justify-content:space-between;gap:16px;text-align:left}
 #contactDialog .contactNameRow{display:grid;grid-template-columns:minmax(135px,.85fr) minmax(0,1.15fr) minmax(95px,.75fr) minmax(0,1.15fr);gap:10px;align-items:start}
-#contactDialog .contactNameRow:has(#contactFamily:checked){grid-template-columns:minmax(135px,.85fr) minmax(95px,.75fr) minmax(0,1.15fr)}
+#contactDialog[data-contact-type=contact] .contactNameRow:has(#contactFamily:checked){grid-template-columns:minmax(135px,.85fr) minmax(95px,.75fr) minmax(0,1.15fr)}
 #contactDialog .contactNameRow label{min-width:0}
 #contactDialog .familyFlag{display:flex;align-self:end;align-items:center;gap:9px;min-height:44px;margin:0 0 14px;font-weight:650}
 #contactDialog .familyFlag input{width:20px;height:20px;margin:0;accent-color:var(--ui-main)}
@@ -1025,8 +1025,6 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 .parcelBadge[data-service="PostNL"]{background:#f36c21;color:white}.parcelBadge[data-service="DHL"]{background:#ffdf00;color:#b50000}.parcelBadge[data-service="DPD"]{background:#dc0032;color:white}.parcelBadge[data-service="UPS"]{background:#351c15;color:#ffcc45}.parcelBadge[data-service="Budbee"]{background:#4b2382;color:white}.parcelBadge[data-service="Homerr"]{background:#087f72;color:white}.parcelBadge[data-service="GLS"]{background:#0b4d86;color:#ffd100}.parcelBadge[data-service="InPost"]{background:#ffda00;color:#171717}.parcelBadge[data-service="Mondial Relay"]{background:#ef4135;color:white}.parcelBadge[data-service="Vinted Go"]{background:#007782;color:white}.parcelBadge[data-service="De Buren"]{background:#ef5b2a;color:white}.parcelBadge[data-service="Amazon Hub"]{background:#232f3e;color:#ffb000}.parcelBadge[data-service="FedEx"]{background:#4d148c;color:#ff6600}
 #contactDialog .emergencyFlag{display:flex;align-items:center;gap:9px;width:max-content;margin:-2px 0 14px;padding:7px 10px;border-radius:10px;background:#fff0f1;color:#8f1e29;font-weight:700}
 #contactDialog .emergencyFlag input{width:20px;height:20px;margin:0;accent-color:#b42331}
-#contactDialog .locationFlag{display:flex;align-items:center;gap:9px;width:max-content;margin:0 0 14px;padding:7px 10px;border-radius:10px;background:#e9f2f8;color:#315a78;font-weight:700}
-#contactDialog .locationFlag input{width:20px;height:20px;margin:0;accent-color:#315a78}
 #contactDialog .locationFields{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
 #contactDialog .locationBadgeEditor{grid-column:1/-1;margin:0 0 14px;padding:11px;border:1px solid var(--ui-line);border-radius:12px}
 #contactDialog .locationBadgeEditor legend{padding:0 5px;font-weight:700}
@@ -1065,7 +1063,7 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
 .lucide{stroke-width:2}
 #contactError,#addressError{color:#8a2530;min-height:1.3em}
 @media(max-width:900px){.addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){#dashboard:has(.addressDirectory){height:calc(100dvh - 64px)}.addressDirectory{grid-template-columns:minmax(0,1fr) 29px;gap:6px}.addressGroupCards,.addressBookCompanies .addressGroupCards{grid-template-columns:1fr}.addressAlphabet{top:4px}.addressAlphabet button{width:24px;min-height:21px;font-size:10px}.contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}.contactCard.companyCard .openingHours{margin-top:0;padding:10px 0 0;border-left:0;border-top:1px solid var(--ui-line)}#contactDialog .contactNameRow,#contactDialog .contactNameRow:has(#contactFamily:checked),#contactDialog .familyPets,#contactDialog .locationFields,#contactDialog .adultContactRow,#contactDialog .childContactRow,#contactDialog .openingHoursGrid,#driveEditor .driveLocationGrid{grid-template-columns:1fr}#contactDialog .adultContactRow button,#contactDialog .childContactRow button{justify-self:start}}
+@media(max-width:600px){#dashboard:has(.addressDirectory){height:calc(100dvh - 64px)}.addressDirectory{grid-template-columns:minmax(0,1fr) 29px;gap:6px}.addressGroupCards,.addressBookCompanies .addressGroupCards{grid-template-columns:1fr}.addressAlphabet{top:4px}.addressAlphabet button{width:24px;min-height:21px;font-size:10px}.contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}.contactCard.companyCard .openingHours{margin-top:0;padding:10px 0 0;border-left:0;border-top:1px solid var(--ui-line)}#contactDialog .contactNameRow,#contactDialog[data-contact-type=contact] .contactNameRow:has(#contactFamily:checked),#contactDialog .familyPets,#contactDialog .locationFields,#contactDialog .adultContactRow,#contactDialog .childContactRow,#contactDialog .openingHoursGrid,#driveEditor .driveLocationGrid{grid-template-columns:1fr}#contactDialog .adultContactRow button,#contactDialog .childContactRow button{justify-self:start}}
 
 /* Keep the date and its holiday badges together in both agenda views. */
 :is(#board,.swipePreview).week:has(.weekDay>.holidayBadges){--week-date:156px;--week-date-extra:104px}
@@ -1244,5 +1242,31 @@ nav #emergencyButton svg{display:block;width:22px;height:22px;margin:0 auto 6px;
   #namesDialog .settingsOverview {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+}
+
+#contactDialog .familyFlag[hidden] { display: none }
+#contactDialog #contactType {
+  display: block;
+  width: 100%;
+  margin: 5px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+}
+#contactDialog[data-contact-type=company] .contactNameRow {
+  grid-template-columns: minmax(0, 1fr) minmax(85px, .75fr) minmax(0, 1fr);
+}
+#contactDialog #contactPersonHeading {
+  margin: 14px 0 6px;
+  color: var(--ui-deep);
+  font-size: 15px;
+}
+#contactDialog #contactPersonHeading small { font-weight: normal }
+@media (max-width: 600px) {
+  #contactDialog[data-contact-type=company] .contactNameRow {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
