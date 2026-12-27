@@ -11,7 +11,13 @@ function googleScopes(options) {
 function googleReady(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && /^[A-Za-z0-9_-]{43}$/.test(env.SESSION_KEY || ''))
 }
-const microsoftScopes = ['offline_access', 'https://graph.microsoft.com/Calendars.Read']
+function microsoftReady(env) {
+  return Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET && /^[A-Za-z0-9_-]{43}$/.test(env.SESSION_KEY || ''))
+}
+
+function microsoftScopes(write) {
+  return 'offline_access https://graph.microsoft.com/Calendars.' + (write === true ? 'ReadWrite' : 'Read')
+}
 
 function bytesToBase64url(bytes) {
   let binary = ''
@@ -101,12 +107,12 @@ async function start(request, env) {
   const body = await readJSON(request)
   const provider = body.provider === 'microsoft' ? 'microsoft' : body.provider === 'google' ? 'google' : ''
   if (!provider) return json(request, env, { error: 'provider' }, 400)
-  if (provider === 'google' && !googleReady(env)) return json(request, env, { error: 'not_configured' }, 503)
+  if (!(provider === 'google' ? googleReady(env) : microsoftReady(env))) return json(request, env, { error: 'not_configured' }, 503)
   const returnUrl = allowedReturn(body.returnUrl, env)
   const csrf = bytesToBase64url(crypto.getRandomValues(new Uint8Array(24)))
   const verifier = bytesToBase64url(crypto.getRandomValues(new Uint8Array(32)))
   const challenge = bytesToBase64url(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(verifier))))
-  const scopes = provider === 'google' ? googleScopes(body) : microsoftScopes.join(' ')
+  const scopes = provider === 'google' ? googleScopes(body) : microsoftScopes(body.write)
   const state = await seal({ kind: 'state', csrf, verifier, scopes, returnUrl, provider, created: Date.now() }, env)
   const redirectUri = new URL('/auth/callback', request.url).href
   const google = provider === 'google'
@@ -127,7 +133,7 @@ async function start(request, env) {
   return json(request, env, { url: url.href, csrf })
 }
 
-async function exchangeCode(request, env, code, {provider, verifier}) {
+async function exchangeCode(request, env, code, {provider, verifier, scopes}) {
   const google = provider === 'google'
   const response = await fetch(google ? 'https://oauth2.googleapis.com/token' : 'https://login.microsoftonline.com/common/oauth2/v2.0/token', {
     method: 'POST',
@@ -139,7 +145,7 @@ async function exchangeCode(request, env, code, {provider, verifier}) {
       client_secret: google ? env.GOOGLE_CLIENT_SECRET : env.MICROSOFT_CLIENT_SECRET,
       redirect_uri: new URL('/auth/callback', request.url).href,
       grant_type: 'authorization_code',
-      ...(google ? {} : { scope: microsoftScopes.join(' ') })
+      ...(google ? {} : { scope: scopes })
     })
   })
   const data = await response.json()
@@ -161,6 +167,7 @@ async function callback(request, env) {
       provider: state.provider,
       refreshToken: tokens.refresh_token,
       scope: tokens.scope || state.scopes,
+      requestedScope: state.scopes,
       created: Date.now()
     }, env)
     const target = new URL(allowedReturn(state.returnUrl, env))
@@ -183,7 +190,7 @@ async function refresh(request, env) {
   } catch {
     return json(request, env, { error: 'login' }, 401)
   }
-  if (stored.provider === 'google' && !googleReady(env)) return json(request, env, { error: 'not_configured' }, 503)
+  if (!(stored.provider === 'google' ? googleReady(env) : microsoftReady(env))) return json(request, env, { error: 'not_configured' }, 503)
   try {
     const google = stored.provider === 'google'
     const response = await fetch(google ? 'https://oauth2.googleapis.com/token' : 'https://login.microsoftonline.com/common/oauth2/v2.0/token', {
@@ -194,7 +201,7 @@ async function refresh(request, env) {
         client_secret: google ? env.GOOGLE_CLIENT_SECRET : env.MICROSOFT_CLIENT_SECRET,
         refresh_token: stored.refreshToken,
         grant_type: 'refresh_token',
-        ...(google ? {} : { scope: microsoftScopes.join(' ') })
+        ...(google ? {} : { scope: stored.requestedScope || microsoftScopes(false) })
       })
     })
     const data = await response.json()
@@ -237,7 +244,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request, env) })
     const path = new URL(request.url).pathname
     try {
-      if (request.method === 'GET' && path === '/health') return json(request, env, { ok: true, version: 2, googleReady: googleReady(env) })
+      if (request.method === 'GET' && path === '/health') return json(request, env, { ok: true, version: 2, googleReady: googleReady(env), microsoftReady: microsoftReady(env) })
       if (request.method === 'POST' && path === '/auth/start') return await start(request, env)
       if (request.method === 'GET' && path === '/auth/callback') return await callback(request, env)
       if (request.method === 'POST' && path === '/auth/token') return await refresh(request, env)
