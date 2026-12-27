@@ -935,7 +935,31 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 .addressGate form{display:grid;gap:12px;max-width:320px;margin:18px auto 0}
 .addressGate input{font-size:22px;letter-spacing:.24em;text-align:center}
 .addressTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.addressTools input{flex:1;min-width:180px}
+.addressTools input[type=search]{
+ flex:1 1 220px;
+ min-width:min(100%,220px);
+ max-width:100%;
+ height:46px;
+ margin:0;
+ padding:0 12px;
+ border:1px solid var(--ui-line);
+ border-radius:12px;
+ background:#fff;
+ color:var(--ui-ink);
+ font:inherit;
+}
+.addressTools input[type=search]::placeholder{color:#576c7b}
+.addressTools input[type=search]:focus-visible{
+ border-color:var(--ui-deep);
+ outline:2px solid var(--ui-accent);
+ outline-offset:1px;
+}
+.addressResultCount{flex:none}
+@media(max-width:600px){
+ .addressTools input[type=search]{flex-basis:100%}
+ .addressTools .addressViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .addressTools .addressViews button{padding-inline:6px}
+}
 .addressViews{display:flex;gap:6px;padding:4px;background:#e8eef2;border-radius:12px}
 .addressViews button{min-height:38px;padding:7px 12px;border-radius:9px}
 .addressViews button.on{background:#fff;color:var(--ui-deep);box-shadow:0 1px 5px #273b4a1a}
