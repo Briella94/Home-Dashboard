@@ -16,6 +16,8 @@ function microsoftReady(env) {
   return Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET && /^[A-Za-z0-9_-]{43}$/.test(env.SESSION_KEY || ''))
 }
 
+const oneDriveScopes = 'offline_access https://graph.microsoft.com/Files.ReadWrite.AppFolder'
+
 function microsoftScopes(write) {
   return 'offline_access https://graph.microsoft.com/Calendars.' + (write === true ? 'ReadWrite' : 'Read')
 }
@@ -106,14 +108,14 @@ async function readJSON(request) {
 async function start(request, env) {
   if (!validOrigin(request, env)) return json(request, env, { error: 'origin' }, 403)
   const body = await readJSON(request)
-  const provider = body.provider === 'microsoft' ? 'microsoft' : body.provider === 'google' ? 'google' : ''
+  const provider = ['google', 'microsoft', 'onedrive'].includes(body.provider) ? body.provider : ''
   if (!provider) return json(request, env, { error: 'provider' }, 400)
   if (!(provider === 'google' ? googleReady(env) : microsoftReady(env))) return json(request, env, { error: 'not_configured' }, 503)
   const returnUrl = allowedReturn(body.returnUrl, env)
   const csrf = bytesToBase64url(crypto.getRandomValues(new Uint8Array(24)))
   const verifier = bytesToBase64url(crypto.getRandomValues(new Uint8Array(32)))
   const challenge = bytesToBase64url(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(verifier))))
-  const scopes = provider === 'google' ? googleScopes(body) : microsoftScopes(body.write)
+  const scopes = provider === 'google' ? googleScopes(body) : provider === 'onedrive' ? oneDriveScopes : microsoftScopes(body.write)
   const state = await seal({ kind: 'state', csrf, verifier, scopes, returnUrl, provider, created: Date.now() }, env)
   const redirectUri = new URL('/auth/callback', request.url).href
   const google = provider === 'google'
@@ -159,7 +161,7 @@ async function callback(request, env) {
   try {
     const url = new URL(request.url)
     state = await open(url.searchParams.get('state'), env)
-    if (state?.kind !== 'state' || !state.csrf || !state.verifier || !state?.returnUrl || !['google', 'microsoft'].includes(state.provider) || Date.now() - state.created > 10 * 60 * 1000) throw new Error('Expired state')
+    if (state?.kind !== 'state' || !state.csrf || !state.verifier || !state?.returnUrl || !['google', 'microsoft', 'onedrive'].includes(state.provider) || Date.now() - state.created > 10 * 60 * 1000) throw new Error('Expired state')
     const code = url.searchParams.get('code')
     if (!code) throw new Error(url.searchParams.get('error') || 'No authorization code')
     const tokens = await exchangeCode(request, env, code, state)
@@ -187,7 +189,7 @@ async function refresh(request, env) {
   try {
     const { session } = await readJSON(request)
     stored = await open(session, env)
-    if (stored?.kind !== 'session' || !stored.refreshToken || !['google', 'microsoft'].includes(stored.provider)) throw new Error('Invalid session')
+    if (stored?.kind !== 'session' || !stored.refreshToken || !['google', 'microsoft', 'onedrive'].includes(stored.provider)) throw new Error('Invalid session')
   } catch {
     return json(request, env, { error: 'login' }, 401)
   }
@@ -202,7 +204,7 @@ async function refresh(request, env) {
         client_secret: google ? env.GOOGLE_CLIENT_SECRET : env.MICROSOFT_CLIENT_SECRET,
         refresh_token: stored.refreshToken,
         grant_type: 'refresh_token',
-        ...(google ? {} : { scope: stored.requestedScope || microsoftScopes(false) })
+        ...(google ? {} : { scope: stored.requestedScope || (stored.provider === 'onedrive' ? oneDriveScopes : microsoftScopes(false)) })
       })
     })
     const data = await response.json()
