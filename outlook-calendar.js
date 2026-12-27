@@ -22,6 +22,7 @@ function prepareOutlook(){
 }
 
 async function connectOutlook(){
+ if(config)return
  if(dirty()){outlookStatus('Sla de gewijzigde profielen en tags eerst op.');return}
  outlookConnect.disabled=true
  try{
@@ -46,6 +47,7 @@ function receiveOutlook(){
  url.hash=''
  history.replaceState(history.state,'',url)
  sessionStorage.removeItem(outlookAttemptKey)
+ if(config)return true
  const session=params.get('oauth_session')
  if(params.get('oauth_provider')!=='microsoft'||!session||session.length>16000||Date.now()-draft.created>600000){
   outlookStatus('Outlook-verbinding niet voltooid. Probeer opnieuw in Instellingen.')
@@ -60,6 +62,7 @@ function receiveOutlook(){
   outlookLoaded=outlookPending=''
   outlookRequest++
   prepareOutlook()
+  updateCalendarProviderOptions()
   syncOutlook(true)
  }catch{outlookStatus('De Outlook-verbinding kon niet worden opgeslagen.')}
  return true
@@ -72,6 +75,7 @@ function disconnectOutlook(){
  outlookLoaded=outlookPending=''
  outlookRequest++
  prepareOutlook()
+ updateCalendarProviderOptions()
  outlookStatus('Outlook is losgekoppeld van dit apparaat.')
  repaint()
 }
