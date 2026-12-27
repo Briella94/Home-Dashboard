@@ -71,7 +71,7 @@ function setAnniversaryAgeDisplay(select){
 function calendarChoiceState(){
  const selected=[]
  for(const row of calendarChoiceRows.querySelectorAll('fieldset')){
-  if(!row.querySelector('input[type=checkbox]').checked)continue
+  if(!row.querySelector('[data-use]').checked)continue
   const id=row.dataset.id
   selected.push({
    id,column:row.querySelector('input[type=text]').value.trim()||row.dataset.name,
@@ -82,7 +82,19 @@ function calendarChoiceState(){
  return selected
 }
 
-function renderCalendarChoices(){
+function renderCalendarChoices(preserveDraft=false){
+ const draft=new Map()
+ const preferred=preserveDraft?defaultAppointmentCalendar.value:agendaLayout.defaultCalendar
+ if(preserveDraft){
+  for(const row of calendarChoiceRows.querySelectorAll('fieldset')){
+   draft.set(row.dataset.id,{
+    use:row.querySelector('[data-use]').checked,
+    column:row.querySelector('input[type=text]').value,
+    kind:row.querySelector('select').value,
+    dashboard:row.querySelector('[data-dashboard]').checked
+   })
+  }
+ }
  singleGoogleCalendar.replaceChildren(new Option('Primaire Google-agenda',''))
  const chosen=config?.calendar||''
  for(const calendar of googleCalendars){
@@ -96,25 +108,24 @@ function renderCalendarChoices(){
  if(!multiCalendarMode())return
  calendarChoiceRows.replaceChildren()
  for(const calendar of googleCalendars){
-  const saved=configuredCalendar(calendar.id)
+  const saved=configuredCalendar(calendar.id),pending=draft.get(calendar.id)
   const row=document.createElement('fieldset')
   row.dataset.id=calendar.id
   row.dataset.name=googleCalendarLabel(calendar)
   row.innerHTML='<legend></legend><label><input type="checkbox" data-use> Tonen</label><label>Kolomnaam<input type="text" maxlength="60" placeholder="Bijvoorbeeld Privé"></label><label>Type agenda<select></select></label><label><input type="checkbox" data-dashboard> Toon op dashboard</label>'
   row.querySelector('legend').textContent=row.dataset.name
-  row.querySelector('[data-use]').checked=!!saved
-  row.querySelector('input[type=text]').value=saved?.column||row.dataset.name
+  row.querySelector('[data-use]').checked=pending?.use??!!saved
+  row.querySelector('input[type=text]').value=pending?.column??(saved?.column||row.dataset.name)
   const type=row.querySelector('select')
   for(const [id,label] of Object.entries(calendarKinds))type.add(new Option(label,id))
-  type.value=saved?.kind||'normal'
-  row.querySelector('[data-dashboard]').checked=saved?.dashboard!==false
+  type.value=pending?.kind??(saved?.kind||'normal')
+  row.querySelector('[data-dashboard]').checked=pending?.dashboard??(saved?.dashboard!==false)
   calendarChoiceRows.append(row)
  }
- updateDefaultCalendarChoices()
+ updateDefaultCalendarChoices(preferred)
 }
 
-function updateDefaultCalendarChoices(){
- const preferred=defaultAppointmentCalendar.value||agendaLayout.defaultCalendar
+function updateDefaultCalendarChoices(preferred=defaultAppointmentCalendar.value){
  defaultAppointmentCalendar.replaceChildren(new Option('Eerste schrijfbare agenda',''))
  for(const {id} of calendarChoiceState()){
   const calendar=googleCalendars.find(entry=>entry.id===id)
@@ -139,8 +150,11 @@ async function loadGoogleCalendars(){
    if(!result.nextPageToken)break
    url.searchParams.set('pageToken',result.nextPageToken)
   }while(true)
-  googleCalendars=entries
-  renderCalendarChoices()
+  if(JSON.stringify(googleCalendars)!==JSON.stringify(entries)){
+   const preserveDraft=!namesDialog.hidden&&googleCalendars.length>0&&multiCalendarMode()
+   googleCalendars=entries
+   renderCalendarChoices(preserveDraft)
+  }
   calendarListStatus.textContent=!entries.length?'Google geeft geen beschikbare agenda’s terug.':multiCalendarMode()?'Geef agenda’s dezelfde kolomnaam om ze samen te tonen.':''
  }catch{
   if(serial===calendarListRequest)calendarListStatus.textContent='Agenda’s ophalen mislukt. Controleer je Google-toestemming.'
