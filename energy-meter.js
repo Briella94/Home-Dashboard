@@ -13,7 +13,7 @@ function prepareEnergyMeter(){
  energyMeterIp.value=energyMeterAddress()
  energyMeterStatus.textContent=energyMeterIp.value?'Meter ingesteld op dit apparaat.':''
 }
-async function readEnergyPower(ip){
+async function readEnergySample(ip){
  if(!validEnergyMeterAddress(ip))throw Error('IP')
  const address=ip.split('.').map(Number).join('.')
  const response=await fetch('http://'+address+'/api/v1/data',{
@@ -22,7 +22,8 @@ async function readEnergyPower(ip){
  if(!response.ok)throw Error('Meter')
  const data=await response.json()
  if(typeof data.active_power_w!=='number'||!Number.isFinite(data.active_power_w))throw Error('Meting')
- return data.active_power_w
+ const counters=Object.fromEntries(energyRegisters.map(([key])=>[key,Number.isFinite(data[key])?data[key]:null]))
+ return {at:Date.now(),watts:data.active_power_w,counters}
 }
 function energyPowerLabel(watts){
  const power=Math.round(watts)
@@ -43,8 +44,11 @@ async function saveEnergyMeter(event){
  if(!ip){energyMeterStatus.textContent='Energiekaart uitgezet.';return}
  energyMeterStatus.textContent='Meter testen…'
  try{
-  const watts=await readEnergyPower(ip)
-  if(energyMeterAddress()===ip)energyMeterStatus.textContent='Meter bereikbaar · '+energyPowerLabel(watts)
+  const sample=await readEnergySample(ip)
+  if(energyMeterAddress()===ip){
+   energyMeterStatus.textContent='Meter bereikbaar · '+energyPowerLabel(sample.watts)
+   showAndStoreEnergy(ip,sample)
+  }
  }catch{
   if(energyMeterAddress()===ip)energyMeterStatus.textContent='Thuis kan de meter niet uitlezen. Controleer thuiswifi en Chrome-toestemming voor lokaal netwerk.'
  }
@@ -52,16 +56,111 @@ async function saveEnergyMeter(event){
 async function refreshEnergyCard(){
  const target=document.getElementById('energyMeterReading')
  const ip=energyMeterAddress()
- if(!target||!ip||document.hidden||!namesDialog.hidden||energyPending)return
+ if(!ip||document.hidden||!namesDialog.hidden||energyPending)return
  energyPending=true
  try{
-  const watts=await readEnergyPower(ip)
-  if(target.isConnected&&energyMeterAddress()===ip)target.textContent=energyPowerLabel(watts)
+  const sample=await readEnergySample(ip)
+  if(target?.isConnected&&energyMeterAddress()===ip)target.textContent=energyPowerLabel(sample.watts)
+  if(energyMeterAddress()===ip)showAndStoreEnergy(ip,sample)
  }catch{
-  if(target.isConnected&&energyMeterAddress()===ip)target.textContent='Meter niet bereikbaar'
+  if(target?.isConnected&&energyMeterAddress()===ip)target.textContent='Meter niet bereikbaar'
  }finally{energyPending=false}
 }
 function energyCardMarkup(){
  return energyMeterAddress()?'<section class="energyMeterCard"><h2>Energie</h2><p id="energyMeterReading">Meter ophalen…</p></section>':''
 }
 setInterval(refreshEnergyCard,10000)
+
+const energyRegisters=[
+ ['total_power_import_t1_kwh','Afname T1','kWh'],
+ ['total_power_import_t2_kwh','Afname T2','kWh'],
+ ['total_power_export_t1_kwh','Teruglevering T1','kWh'],
+ ['total_power_export_t2_kwh','Teruglevering T2','kWh'],
+ ['total_power_import_kwh','Totale afname','kWh'],
+ ['total_power_export_kwh','Totale teruglevering','kWh'],
+ ['total_gas_m3','Gas','m³']
+]
+const energyDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'})
+const energyTime=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'})
+const energyNumber=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:3})
+let energyDatabase
+function openEnergyDatabase(){
+ if(!energyDatabase)energyDatabase=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('thuis-energy',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('days',{keyPath:['ip','day']})
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+ }).catch(error=>{energyDatabase=null;throw error})
+ return energyDatabase
+}
+async function recordEnergyDay(ip,sample){
+ const database=await openEnergyDatabase()
+ const day=energyDay.format(sample.at)
+ return new Promise((resolve,reject)=>{
+  const transaction=database.transaction('days','readwrite')
+  const days=transaction.objectStore('days')
+  const request=days.get([ip,day])
+  request.onsuccess=()=>{
+   const stored=request.result
+   if(!stored){days.put({ip,day,first:sample,last:sample});return}
+   if(sample.at<stored.first.at)days.put({...stored,first:sample})
+   else if(sample.at-stored.last.at>=60000)days.put({...stored,last:sample})
+  }
+  transaction.oncomplete=()=>resolve()
+  transaction.onabort=()=>reject(transaction.error)
+ })
+}
+async function readEnergyDays(ip){
+ const database=await openEnergyDatabase()
+ return new Promise((resolve,reject)=>{
+  const request=database.transaction('days').objectStore('days').getAll(IDBKeyRange.bound([ip,''],[ip,'9999-12-31']))
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+ })
+}
+function energyDifference(first,last,keys){
+ const differences=keys.map(key=>{
+  const a=first.counters[key],b=last.counters[key]
+  return a===null||b===null||b<a?null:b-a
+ })
+ return differences.every(value=>value!==null)?differences.reduce((sum,value)=>sum+value,0):null
+}
+async function showAndStoreEnergy(ip,sample){
+ const readings=document.getElementById('energyRegisterReadings')
+ if(readings){
+  readings.textContent=energyRegisters.filter(([key])=>sample.counters[key]!==null)
+   .map(([key,label,unit])=>label+': '+energyNumber.format(sample.counters[key])+' '+unit).join(' · ')||'Geen meterstanden beschikbaar.'
+ }
+ try{
+  await recordEnergyDay(ip,sample)
+  await showEnergyDays(ip)
+ }catch{
+  const history=document.getElementById('energyHistory')
+  if(history)history.textContent='Meterhistorie opslaan is mislukt.'
+ }
+}
+async function showEnergyDays(ip){
+ const history=document.getElementById('energyHistory')
+ if(!history||!ip)return
+ try{
+  const days=await readEnergyDays(ip)
+  if(!history.isConnected||energyMeterAddress()!==ip)return
+  if(!days.length){history.textContent="Nog geen meterstanden opgeslagen.";return}
+  const groups=[
+   [['total_power_import_kwh'],['total_power_import_t1_kwh','total_power_import_t2_kwh']],
+   [['total_power_export_kwh'],['total_power_export_t1_kwh','total_power_export_t2_kwh']],
+   [['total_gas_m3']]
+  ]
+  history.replaceChildren(...days.reverse().map(({day,first,last})=>{
+   const row=document.createElement('li')
+   const totals=groups.map(([primary,fallback],index)=>{
+    const difference=first.at===last.at?null:energyDifference(first,last,primary)??(fallback?energyDifference(first,last,fallback):null)
+    return ['Afname','Teruglevering','Gas'][index]+' '+(difference===null?'—':energyNumber.format(difference)+(index===2?' m³':' kWh'))
+   })
+   row.textContent=day+' · '+energyTime.format(first.at)+'–'+energyTime.format(last.at)+' · '+totals.join(' · ')
+   return row
+  }))
+ }catch{
+  if(history?.isConnected)history.textContent='Meterhistorie opslaan of lezen is mislukt.'
+ }
+}
