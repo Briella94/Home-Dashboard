@@ -763,11 +763,16 @@ nav #clock{margin-bottom:0}
  background-position:bottom;
  background-repeat:repeat-x;
 }
-.briefTags button.wedding{
- background-image:radial-gradient(circle,#d5a548 1px,transparent 1.5px);
- background-size:9px 4px;
- background-position:bottom;
- background-repeat:repeat-x;
+.briefTags button.wedding::after{
+ content:"";
+ display:inline-block;
+ width:19px;
+ height:12px;
+ margin-inline-start:8px;
+ vertical-align:-1px;
+ background:
+  radial-gradient(circle at 6px 6px,transparent 3px,#b17c24 3.2px 4.4px,transparent 4.6px),
+  radial-gradient(circle at 12px 6px,transparent 3px,#b17c24 3.2px 4.4px,transparent 4.6px);
 }
 :root .briefEmpty{padding:10px 0;margin:6px 0;color:#647788}
 :root .briefTime{border-right:2px solid var(--ui-line)}
