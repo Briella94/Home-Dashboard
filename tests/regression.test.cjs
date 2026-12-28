@@ -119,7 +119,7 @@ test('OneDrive keeps app files in its app folder and omits the OAuth token from 
   const calls = []
   const identity = { session: 'session', token: 'test-token' }
   const context = vm.createContext({
-    URL, AbortSignal, localStorage: { getItem: () => identity.session },
+    URL, AbortSignal, outlookConnection: {}, localStorage: { getItem: () => identity.session },
     fetch: async (target, options) => {
       const url = new URL(target)
       calls.push({ url, options })
@@ -159,4 +159,30 @@ test('Worker requests app-folder permission separately from Outlook calendars', 
     const redirect = new URL((await response.json()).url)
     assert.equal(redirect.searchParams.get('scope'), 'offline_access https://graph.microsoft.com/' + scope)
   }
+})
+
+test('storage follows the linked calendar while manual backups work with automatic sync off', async () => {
+  const values = new Map()
+  const context = vm.createContext({
+    config: {}, outlookConnection: null, driveOn: true, token: 'google', until: Infinity,
+    localStorage: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) },
+    oneDriveToken: async () => ({ token: 'microsoft' }),
+    oneDriveFiles: () => ({ name: 'OneDrive', active: () => true }),
+    googleDriveFiles: () => ({ name: 'Google Drive', active: () => true })
+  })
+  vm.runInContext(
+    functions('function automaticCloudSyncKey(', 'function prepareStorageOptions(') +
+    functions('async function activeCloudStorage(', 'const backupStorageKey='),
+    context
+  )
+  assert.equal((await vm.runInContext('activeCloudStorage()', context)).name, 'Google Drive')
+  values.set('dashboard.autosync.google', 'off')
+  assert.equal(await vm.runInContext('activeCloudStorage(true)', context), null)
+  assert.equal((await vm.runInContext('activeCloudStorage()', context)).name, 'Google Drive')
+  context.outlookConnection = {}
+  context.config = null
+  assert.equal((await vm.runInContext('activeCloudStorage(true)', context)).name, 'OneDrive')
+  values.set('dashboard.autosync.onedrive', 'off')
+  assert.equal(await vm.runInContext('activeCloudStorage(true)', context), null)
+  assert.equal((await vm.runInContext('activeCloudStorage()', context)).name, 'OneDrive')
 })
