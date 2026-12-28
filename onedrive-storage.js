@@ -4,6 +4,7 @@ const graphDrive='https://graph.microsoft.com/v1.0/me/drive'
 let oneDriveAccess=null,oneDriveRefresh=null,oneDriveSyncPaused=false
 
 function oneDriveSession(){
+ if(!outlookConnection)return ''
  try{return localStorage.getItem(oneDriveSessionKey)||''}catch{return ''}
 }
 
@@ -13,8 +14,7 @@ function prepareOneDrive(){
 }
 
 async function connectOneDrive(){
- if(oneDriveConnect.disabled)return
- if(config?.cloud&&!oneDriveSession()&&!confirm('OneDrive gebruiken voor synchronisatie en herstelkopieën? Google Drive-synchronisatie pauzeert zolang OneDrive gekoppeld is.'))return
+ if(!outlookConnection||oneDriveConnect.disabled)return
  oneDriveConnect.disabled=true
  try{
   const {url,csrf}=await persistentGoogleRequest('start',{provider:'onedrive'})
@@ -45,6 +45,7 @@ function receiveOneDrive(){
  url.hash=''
  history.replaceState(history.state,'',url)
  sessionStorage.removeItem(oneDriveAttemptKey)
+ if(!outlookConnection)return true
  const session=params.get('oauth_session')
  if(params.get('oauth_provider')!=='onedrive'||!session||session.length>16000||Math.abs(Date.now()-attempt.created)>600000){
   oneDriveStatus.textContent='OneDrive-verbinding niet voltooid. Probeer opnieuw in Instellingen.'
@@ -57,6 +58,7 @@ function receiveOneDrive(){
  addressSyncPaused=false
  oneDriveStatus.textContent='OneDrive gekoppeld. Sluit Instellingen om te synchroniseren.'
  prepareOneDrive()
+ prepareStorageOptions()
  return true
 }
 
