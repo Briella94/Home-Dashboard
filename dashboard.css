@@ -571,6 +571,36 @@ nav #clock{margin-bottom:0}
 }
 .holidayBadgeChristmas::before{top:-3px}
 .holidayBadgeChristmas::after{bottom:-3px;transform:scaleX(-1)}
+.holidayBadgeEaster,.holidayBadgeNewYear{
+ position:relative;
+}
+.holidayBadgeEaster::before,.holidayBadgeNewYear::before,
+.holidayBadgeEaster::after,.holidayBadgeNewYear::after{
+ content:"";
+ position:absolute;
+ inset-inline:10px;
+ height:7px;
+ pointer-events:none;
+ background-repeat:round no-repeat;
+}
+.holidayBadgeEaster::before,.holidayBadgeNewYear::before{top:-3px}
+.holidayBadgeEaster::after,.holidayBadgeNewYear::after{bottom:-3px;transform:scaleX(-1)}
+.holidayBadgeEaster::before,.holidayBadgeEaster::after{
+ background-image:
+  radial-gradient(ellipse 2.5px 3.2px at 15% 50%,#f3a5bb 75%,transparent 100%),
+  radial-gradient(ellipse 2.5px 3.2px at 50% 50%,#eac56c 75%,transparent 100%),
+  radial-gradient(ellipse 2.5px 3.2px at 85% 50%,#8cc6ab 75%,transparent 100%);
+ background-size:40px 7px;
+}
+.holidayBadgeNewYear::before,.holidayBadgeNewYear::after{
+ background-image:
+  radial-gradient(circle 1px at 13% 25%,#8eaee4 65%,transparent 100%),
+  radial-gradient(circle 1.5px at 28% 65%,#e1aa46 65%,transparent 100%),
+  radial-gradient(circle 1px at 45% 30%,#bb91cf 65%,transparent 100%),
+  radial-gradient(ellipse 2.5px 1.1px at 75% 50%,#e1aa46 65%,transparent 100%),
+  radial-gradient(ellipse 1.1px 3.2px at 75% 50%,#e1aa46 65%,transparent 100%);
+ background-size:34px 7px;
+}
 .homeClock .homeDate{line-height:1.25;text-wrap:balance}
 .homeClockGroup:has(>.holidayBadges) .homeDate{display:grid;align-items:center;min-height:32px}
 /* Balance the negative spacing after the final digit around the date's center. */
@@ -723,6 +753,22 @@ nav #clock{margin-bottom:0}
 .briefTags button.wasteTomorrow{background:#ffdfbd;color:#773307}
 .briefTags button.birthday{background:#f8e4ee;color:#692d56}
 .briefTags button.wedding{background:#ffefc9;color:#795013}
+/* Confetti and gold accents frame the title badges without changing their size. */
+.briefTags button:is(.birthday,.wedding){
+ box-shadow:inset 0 -3px 0 #ffffff66;
+}
+.briefTags button.birthday{
+ background-image:radial-gradient(circle at 8% 50%,#d89bc3 1px,transparent 1.5px),radial-gradient(circle at 25% 80%,#ca82af 1px,transparent 1.5px),radial-gradient(circle at 62% 40%,#e8b359 1px,transparent 1.5px);
+ background-size:22px 4px;
+ background-position:bottom;
+ background-repeat:repeat-x;
+}
+.briefTags button.wedding{
+ background-image:radial-gradient(circle,#d5a548 1px,transparent 1.5px);
+ background-size:9px 4px;
+ background-position:bottom;
+ background-repeat:repeat-x;
+}
 :root .briefEmpty{padding:10px 0;margin:6px 0;color:#647788}
 :root .briefTime{border-right:2px solid var(--ui-line)}
 :root .supper{border-radius:var(--round);background:#fceac4;border:1px solid #f1dfb8}
