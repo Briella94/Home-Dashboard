@@ -58,23 +58,9 @@ function calculateEnergy(values){
 }
 function renderEnergyTab(){
  head.innerHTML='<div class="refreshTitle"><h1>Energie</h1>'+refreshIcon+'</div>'
- const saved=energyValues()
- const field=(key,label)=>'<label>'+label+'<input name="'+key+'" type="text" inputmode="decimal" autocomplete="off"></label>'
- const usage=energyUsageRows.map(([key,label,unit])=>'<fieldset><legend>'+label+'</legend>'+
-  field(key+'Qty','Gefactureerd ('+unit+')')+field(key+'Total','Totaaltarief €/'+unit)+
-  '<details><summary>Of vul levering en belasting in</summary>'+field(key+'Supply','Levering €/'+unit)+field(key+'Tax','Belasting €/'+unit)+'</details></fieldset>').join('')
- const extra=energyOtherRows.map(([key,label,unit])=>field(key,label+' ('+unit+')')).join('')
  board.innerHTML='<div class="energyPage">'+(energyCardMarkup()||'<section class="energyMeterCard"><h2>P1-meter</h2><button class="border" onclick="editNames();energyMeterPanel.open=true">Meter instellen</button></section>')+
   (energyMeterAddress()?'<section class="energyMeterCard"><h2>Meterstanden en historie</h2><p id="energyRegisterReadings">Meterstanden ophalen…</p>'+
-  '<p>Per dag het verschil tussen de eerste en laatste opgeslagen stand. Thuis meet zolang de app zichtbaar is en de meter bereikbaar is. De historie blijft in deze browser bewaard.</p><ul id="energyHistory"><li>Historie ophalen…</li></ul></section>':'')+
-  '<form class="energyMeterCard" id="energyCalculator" onsubmit="saveEnergyCalculation(event)"><h2>Kosten berekenen</h2>'+
-  '<p>Reken per periode met gelijke tarieven en regels. Vul de afgenomen hoeveelheden in die je leverancier na eventuele saldering factureert, verdeeld over de schijven van je contract. De live meterstand is cumulatief.</p>'+
-  '<div class="energyFields">'+usage+'</div><h3>Vaste kosten, teruglevering en korting</h3><div class="energyFields">'+extra+'</div>'+
-  '<p><small>Gebruik bedragen inclusief btw waar van toepassing. Vul óf het totaaltarief in óf levering plus belasting. Lege overige posten tellen als nul. Bereken periodes met verschillende tarieven apart.</small></p>'+
-  '<button class="primary" type="submit">Berekenen en opslaan</button><div id="energyCalculationResult" aria-live="polite"></div></form></div>'
- const form=document.getElementById('energyCalculator')
- for(const field of form.querySelectorAll('input'))field.value=saved[field.name]??''
- if(Object.keys(saved).length)showEnergyCalculation(saved)
+  '<p>Per dag het verschil tussen de eerste en laatste opgeslagen stand. Thuis meet zolang de app zichtbaar is en de meter bereikbaar is. De historie blijft in deze browser bewaard.</p><ul id="energyHistory"><li>Historie ophalen…</li></ul></section>':'')+'</div>'
  showEnergyDays(energyMeterAddress())
  refreshEnergyCard()
 }
@@ -95,3 +81,28 @@ function saveEnergyCalculation(event){
  try{localStorage.setItem(energyCalculatorKey,JSON.stringify(values))}
  catch{notice('Berekening gelukt. Opslaan op dit apparaat mislukt.')}
 }
+
+function mountEnergySettings(){
+ const meterPanel=document.getElementById('energyMeterPanel')
+ if(!meterPanel)return
+ const panel=document.createElement('details')
+ panel.className='settingsBox'
+ const saved=energyValues()
+ const field=(key,label)=>'<label>'+label+'<input name="'+key+'" type="text" inputmode="decimal" autocomplete="off"></label>'
+ const usage=energyUsageRows.map(([key,label,unit])=>'<fieldset><legend>'+label+'</legend>'+
+  field(key+'Qty','Gefactureerd ('+unit+')')+field(key+'Total','Totaaltarief €/'+unit)+
+  '<details><summary>Of vul levering en belasting in</summary>'+field(key+'Supply','Levering €/'+unit)+field(key+'Tax','Belasting €/'+unit)+'</details></fieldset>').join('')
+ const extra=energyOtherRows.map(([key,label,unit])=>field(key,label+' ('+unit+')')).join('')
+ panel.innerHTML='<summary>Energie · tarieven en kosten</summary>'+
+  '<form class="energyMeterCard" id="energyCalculator" onsubmit="saveEnergyCalculation(event)"><h2>Kosten berekenen</h2>'+
+  '<p>Reken per periode met gelijke tarieven en regels. Vul de afgenomen hoeveelheden in die je leverancier na eventuele saldering factureert, verdeeld over de schijven van je contract. De live meterstand is cumulatief.</p>'+
+  '<div class="energyFields">'+usage+'</div><h3>Vaste kosten, teruglevering en korting</h3><div class="energyFields">'+extra+'</div>'+
+  '<p><small>Gebruik bedragen inclusief btw waar van toepassing. Vul óf het totaaltarief in óf levering plus belasting. Lege overige posten tellen als nul. Bereken periodes met verschillende tarieven apart.</small></p>'+
+  '<button class="primary" type="submit">Berekenen en opslaan</button><div id="energyCalculationResult" aria-live="polite"></div></form>'
+ const form=panel.querySelector('form')
+ meterPanel.after(panel)
+ for(const field of form.querySelectorAll('input'))field.value=saved[field.name]??''
+ if(Object.keys(saved).length)showEnergyCalculation(saved)
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountEnergySettings,{once:true})
+else mountEnergySettings()
