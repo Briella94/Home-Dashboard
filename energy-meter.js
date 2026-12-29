@@ -146,6 +146,7 @@ async function showEnergyDays(ip){
  try{
   const days=await readEnergyDays(ip)
   if(!history.isConnected||energyMeterAddress()!==ip)return
+  if(typeof showMeasuredEnergyCosts==='function')showMeasuredEnergyCosts(days)
   if(!days.length){history.textContent="Nog geen meterstanden opgeslagen.";return}
   const groups=[
    [['total_power_import_kwh'],['total_power_import_t1_kwh','total_power_import_t2_kwh']],
