@@ -82,7 +82,7 @@ const energyRegisters=[
 ]
 const energyDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'})
 const energyTime=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'})
-const energyNumber=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:3})
+const energyReadingFormat=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:3})
 let energyDatabase
 function openEnergyDatabase(){
  if(!energyDatabase)energyDatabase=new Promise((resolve,reject)=>{
@@ -129,7 +129,7 @@ async function showAndStoreEnergy(ip,sample){
  const readings=document.getElementById('energyRegisterReadings')
  if(readings){
   readings.textContent=energyRegisters.filter(([key])=>sample.counters[key]!==null)
-   .map(([key,label,unit])=>label+': '+energyNumber.format(sample.counters[key])+' '+unit).join(' · ')||'Geen meterstanden beschikbaar.'
+   .map(([key,label,unit])=>label+': '+energyReadingFormat.format(sample.counters[key])+' '+unit).join(' · ')||'Geen meterstanden beschikbaar.'
  }
  try{
   await recordEnergyDay(ip,sample)
@@ -155,7 +155,7 @@ async function showEnergyDays(ip){
    const row=document.createElement('li')
    const totals=groups.map(([primary,fallback],index)=>{
     const difference=first.at===last.at?null:energyDifference(first,last,primary)??(fallback?energyDifference(first,last,fallback):null)
-    return ['Afname','Teruglevering','Gas'][index]+' '+(difference===null?'—':energyNumber.format(difference)+(index===2?' m³':' kWh'))
+    return ['Afname','Teruglevering','Gas'][index]+' '+(difference===null?'—':energyReadingFormat.format(difference)+(index===2?' m³':' kWh'))
    })
    row.textContent=day+' · '+energyTime.format(first.at)+'–'+energyTime.format(last.at)+' · '+totals.join(' · ')
    return row
