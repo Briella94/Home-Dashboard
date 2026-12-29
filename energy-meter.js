@@ -81,6 +81,7 @@ const energyRegisters=[
  ['total_gas_m3','Gas','m³']
 ]
 const energyDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'})
+const energyDateLabel=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',weekday:'long',day:'numeric',month:'long',year:'numeric'})
 const energyTime=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit'})
 const energyReadingFormat=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:3})
 let energyDatabase
@@ -151,13 +152,21 @@ async function showEnergyDays(ip){
    [['total_power_export_kwh'],['total_power_export_t1_kwh','total_power_export_t2_kwh']],
    [['total_gas_m3']]
   ]
-  history.replaceChildren(...days.reverse().map(({day,first,last})=>{
+  history.replaceChildren(...days.reverse().map(({first,last})=>{
    const row=document.createElement('li')
-   const totals=groups.map(([primary,fallback],index)=>{
+   const title=document.createElement('strong')
+   title.textContent=energyDateLabel.format(first.at)
+   const times=document.createElement('small')
+   times.textContent=' · '+energyTime.format(first.at)+(first.at===last.at?'':'–'+energyTime.format(last.at))
+   const totals=document.createElement('dl')
+   groups.forEach(([primary,fallback],index)=>{
     const difference=first.at===last.at?null:energyDifference(first,last,primary)??(fallback?energyDifference(first,last,fallback):null)
-    return ['Afname','Teruglevering','Gas'][index]+' '+(difference===null?'—':energyReadingFormat.format(difference)+(index===2?' m³':' kWh'))
+    const label=document.createElement('dt'),value=document.createElement('dd')
+    label.textContent=['Stroom afgenomen','Teruggeleverd','Gas'][index]
+    value.textContent=difference===null?'—':energyReadingFormat.format(difference)+(index===2?' m³':' kWh')
+    totals.append(label,value)
    })
-   row.textContent=day+' · '+energyTime.format(first.at)+'–'+energyTime.format(last.at)+' · '+totals.join(' · ')
+   row.append(title,times,totals)
    return row
   }))
  }catch{
