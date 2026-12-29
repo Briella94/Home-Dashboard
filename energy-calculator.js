@@ -58,19 +58,52 @@ function calculateEnergy(values){
 }
 function renderEnergyTab(){
  head.innerHTML='<div class="refreshTitle"><h1>Energie</h1>'+refreshIcon+'</div>'
- board.innerHTML='<div class="energyPage">'+(energyCardMarkup()||'<section class="energyMeterCard"><h2>P1-meter</h2><button class="border" onclick="editNames();energyMeterPanel.open=true">Meter instellen</button></section>')+
-  (energyMeterAddress()?'<section class="energyMeterCard"><h2>Meterstanden en historie</h2><p id="energyRegisterReadings">Meterstanden ophalen…</p>'+
-  '<p>Per dag het verschil tussen de eerste en laatste opgeslagen stand. Thuis meet zolang de app zichtbaar is en de meter bereikbaar is. De historie blijft in deze browser bewaard.</p><ul id="energyHistory"><li>Historie ophalen…</li></ul></section>':'')+'</div>'
+ board.innerHTML=`<div class="energyPage energyMonitor">
+  <style>
+   .energyMonitor{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;align-items:start}
+   .energyMonitor .energyMeterCard{padding:20px;box-shadow:0 3px 14px #18394b0d}
+   .energyMonitor .energyLive{background:#e8f4fb;color:#123e57}
+   .energyMonitor .energyHeadline{font-size:clamp(1.35rem,4vw,2rem);font-weight:750;margin:12px 0}
+   .energyMonitor .energyDaily{grid-column:1/-1}
+   .energyMonitor .energyRows{list-style:none;padding:0;margin:8px 0 0}
+   .energyMonitor .energyRows li{padding:12px 0;border-bottom:1px solid var(--ui-line)}
+   .energyMonitor .energyRows li:last-child{border-bottom:0}
+   .energyMonitor dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:10px 0 0}
+   .energyMonitor dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+   .energyMonitor small{color:inherit;opacity:.78}
+  </style>
+  ${energyMeterAddress()?'<section class="energyMeterCard energyLive"><h2>Stroom op dit moment</h2><p class="energyHeadline" id="energyMeterReading">Meter ophalen…</p><details><summary>Meterstanden</summary><div id="energyRegisterReadings">Meterstanden ophalen…</div></details></section>':'<section class="energyMeterCard"><h2>Stroom op dit moment</h2><button class="border" onclick="editNames();energyMeterPanel.open=true">P1-meter instellen</button></section>'}
+  ${energyCostCard()}
+  ${energyMeterAddress()?'<section class="energyMeterCard energyDaily"><h2>Per dag</h2><small>Gemeten tussen de tijden bij elke dag.</small><ul class="energyRows" id="energyHistory"><li>Historie ophalen…</li></ul></section>':''}
+ </div>`
  showEnergyDays(energyMeterAddress())
  refreshEnergyCard()
+}
+function energyCostBreakdown(c){
+ return [['Stroom',c.electricity],['Gas',c.gas],['Vaste kosten na belastingvermindering',c.fixed],
+  ['Netto terugleverkosten',c.exportCost],['Korting',-c.discount]]
+}
+function energyCostRows(rows){
+ return '<dl>'+rows.map(([name,value])=>'<dt>'+name+'</dt><dd>'+energyEuro.format(value||0)+'</dd>').join('')+'</dl>'
+}
+function energyCostCard(){
+ const values=energyValues()
+ const link='<button class="border" onclick="editNames();document.getElementById(\'energyCostSettings\').open=true">Kosten instellen</button>'
+ let content='<p>Vul je tarieven en periodegegevens in om hier je kosten te zien.</p>'+link
+ if([...energyUsageRows.map(([key])=>key+'Qty'),'days','exportGross','exportPaid','discountBase'].some(key=>Number(String(values[key]??'').replace(',','.'))>0)){
+  try{
+   const c=calculateEnergy(values)
+   const days=energyNumber(values.days)
+   content='<p class="energyHeadline">'+energyEuro.format(c.total||0)+'</p><small>Berekend met je opgeslagen invoer'+(days?' · '+days+' dagen':'')+'</small>'+energyCostRows(energyCostBreakdown(c))
+  }catch{content='<p>Controleer je opgeslagen tarieven en periodegegevens.</p>'+link}
+ }
+ return '<section class="energyMeterCard"><h2>Energiekosten</h2>'+content+'</section>'
 }
 function showEnergyCalculation(values){
  const target=document.getElementById('energyCalculationResult')
  try{
   const c=calculateEnergy(values)
-  const rows=[['Stroom',c.electricity],['Gas',c.gas],['Vaste posten na belastingvermindering',c.fixed],
-   ['Netto terugleverkosten',c.exportCost],['Korting',-c.discount],['Totaal voor deze invoer',c.total]]
-  target.innerHTML='<dl>'+rows.map(([name,value])=>'<dt>'+name+'</dt><dd>'+energyEuro.format(value)+'</dd>').join('')+'</dl>'
+  target.innerHTML=energyCostRows([...energyCostBreakdown(c),['Totaal voor deze invoer',c.total]])
   return true
  }catch(error){target.textContent=error.message;return false}
 }
@@ -87,6 +120,7 @@ function mountEnergySettings(){
  if(!meterPanel)return
  const panel=document.createElement('details')
  panel.className='settingsBox'
+ panel.id='energyCostSettings'
  const saved=energyValues()
  const field=(key,label)=>'<label>'+label+'<input name="'+key+'" type="text" inputmode="decimal" autocomplete="off"></label>'
  const usage=energyUsageRows.map(([key,label,unit])=>'<fieldset><legend>'+label+'</legend>'+
