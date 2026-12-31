@@ -1,5 +1,20 @@
 const energyMeterKey='dashboard.energy.p1.v1'
 let energyPending=false
+let exportStart=null
+let exportPrevious=null
+function updateDashboardExport(ip,sample){
+ const badge=document.getElementById('homeExport')
+ if(!sample||sample.watts>-300){
+  exportStart=exportPrevious=null
+  if(badge)badge.hidden=true
+  return
+ }
+ if(exportPrevious?.ip!==ip||sample.at-exportPrevious.at>25000)exportStart=sample.at
+ exportPrevious={ip,at:sample.at}
+ if(!badge)return
+ badge.hidden=sample.at-exportStart<30000
+ if(!badge.hidden)badge.querySelector('span').textContent=energyReadingFormat.format(Math.round(-sample.watts))+' W teruglevering'
+}
 function energyMeterAddress(){
  try{return localStorage.getItem(energyMeterKey)||''}catch{return ''}
 }
@@ -56,13 +71,18 @@ async function saveEnergyMeter(event){
 async function refreshEnergyCard(){
  const target=document.getElementById('energyMeterReading')
  const ip=energyMeterAddress()
+ if(!ip)updateDashboardExport(ip,null)
  if(!ip||document.hidden||!namesDialog.hidden||energyPending)return
  energyPending=true
  try{
   const sample=await readEnergySample(ip)
   if(target?.isConnected&&energyMeterAddress()===ip)target.textContent=energyPowerLabel(sample.watts)
-  if(energyMeterAddress()===ip)showAndStoreEnergy(ip,sample)
+  if(energyMeterAddress()===ip){
+   updateDashboardExport(ip,sample)
+   showAndStoreEnergy(ip,sample)
+  }
  }catch{
+  if(energyMeterAddress()===ip)updateDashboardExport(ip,null)
   if(target?.isConnected&&energyMeterAddress()===ip)target.textContent='Meter niet bereikbaar'
  }finally{energyPending=false}
 }
