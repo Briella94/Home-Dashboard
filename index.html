@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2027.01.01.3"><link rel="manifest" href="./manifest.webmanifest">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2027.01.01.4"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#365e7d">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
@@ -93,6 +93,7 @@
 </dl></details></div>
 <div class="settingsGroup" role="group" aria-labelledby="settingsDashboardHeading">
 <h2 id="settingsDashboardHeading">Dashboard en extra’s</h2>
+<details class="settingsBox"><summary>Schoonmaak</summary><label><input id="cleaningPreferenceToggle" type="checkbox" onchange="saveCleaningPreference(this)"> Schoonmaak tonen</label><p id="cleaningPreferenceStatus" role="status"></p><small>Je keuze wordt opgeslagen in je Google Drive.</small></details>
 <details class="settingsBox" id="energyMeterPanel"><summary>Energie · HomeWizard P1</summary><form onsubmit="saveEnergyMeter(event)"><label>Lokaal IP-adres<input id="energyMeterIp" type="text" inputmode="decimal" autocomplete="off" placeholder="192.168.1.13"></label><button type="submit" class="border">Opslaan en testen</button></form><p id="energyMeterStatus" role="status"></p><small>Laat het veld leeg om de kaart op dit apparaat uit te zetten.</small></details>
 <details class="settingsBox"><summary>Dashboardweergave</summary><label><input id="showTomorrowCard" type="checkbox" checked onchange="saveTomorrowCard(this)"> Kaart Morgen tonen</label></details>
 <details class="settingsBox"><summary>Recepten</summary><label>Standaard aantal personen <input id="defaultRecipePortions" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="Volgens recept" onchange="saveDefaultRecipePortions(this)"></label><small>Laat leeg om het aantal van het recept te gebruiken. Dit geldt op dit apparaat.</small></details>
@@ -249,7 +250,7 @@ new MutationObserver(changes=>{
 <script id="weatherScript" src="./weather-alerts.js?v=5"></script>
 <script src="./drive-routes.js?v=2"></script>
 <script src="./google-auth.js?v=1"></script>
-<script src="./schoonmaak.js?v=2"></script>
+<script src="./schoonmaak.js?v=3"></script>
 <script src="./onedrive-storage.js?v=2"></script>
 <script src="./outlook-calendar.js?v=2"></script>
 <script src="./agenda-layout.js?v=5"></script>
