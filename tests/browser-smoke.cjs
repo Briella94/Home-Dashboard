@@ -73,10 +73,44 @@ async function run() {
         // Simulate the existing per-account Drive preference without using real credentials.
         await page.evaluate(async () => {
           await syncCleaningPreference({name:'Google Drive',active:()=>true,find:async()=>({id:'fixture'}),read:async()=>({schoonmaakTonen:true})})
-          cleaningRequest = async () => ({enabled:true,tasks:[{id:'sample',title:'Testtaak',room:'Keuken',status:'Aan de beurt',archived:false}]})
+          const serial=Date.parse(cleaningToday()+'T00:00:00Z')/86400000+25569
+          const tasks=[
+            {id:'sample',title:'Testtaak',room:'Keuken',type:'Periodiek',status:'Aan de beurt',lastDone:serial-7,archived:false},
+            {id:'once',title:'Eenmalige taak',room:'Hal',type:'Eenmalig',status:'Aan de beurt',archived:false},
+            {id:'old',title:'Eerder afgerond',room:'Hal',type:'Eenmalig',status:'Gedaan',lastDone:serial-8,archived:false},
+            {id:'other',title:'Nog te doen',room:'Woonkamer',type:'Periodiek',status:'Over tijd',archived:false}
+          ]
+          window.cleaningTestCalls=[]
+          cleaningRequest = async (action,values={}) => {
+            window.cleaningTestCalls.push(action)
+            if(action==='list')return {enabled:true,tasks:structuredClone(tasks)}
+            const task=tasks.find(task=>task.id===values.id)
+            if(action==='done'){
+              task.lastDone=serial
+              task.status=task.type==='Eenmalig'?'Gedaan':'Niet aan de beurt'
+            }else if(action==='archive')task.archived=values.archived
+            return {ok:true} // exercise compatibility with the deployed Worker
+          }
         })
         await tab('cleaningTab', '.cleaningView')
         await page.getByText('Testtaak', {exact:true}).waitFor({state:'visible'})
+        assert.equal(await page.getByText('Eerder afgerond',{exact:true}).count(),0)
+        await page.getByRole('button',{name:'Eenmalige taak afvinken'}).click()
+        await page.getByText('Eenmalige taak',{exact:true}).waitFor({state:'detached'})
+        assert.deepEqual(await page.evaluate(()=>window.cleaningTestCalls.slice(-3)),['done','archive','list'])
+        await page.getByRole('button',{name:'Testtaak afvinken'}).click()
+        await page.getByRole('heading',{name:'Vandaag uitgevoerd',exact:true}).waitFor()
+        const completed=page.locator('.cleaningView li').filter({hasText:'Testtaak'})
+        assert.match(await completed.innerText(),/Laatst afgerond: \d\d-\d\d-\d{4}/)
+        assert.equal(await completed.locator('.cleaningDone').isDisabled(),true)
+        assert.equal(await page.locator('[data-tasks] h2').last().textContent(),'Vandaag uitgevoerd')
+        await page.getByRole('button',{name:'Per kamer',exact:true}).click()
+        assert.equal(await page.locator('[data-tasks] h2').last().textContent(),'Vandaag uitgevoerd')
+        await page.getByRole('button',{name:'Archief',exact:true}).click()
+        await page.getByText('Eerder afgerond',{exact:true}).waitFor()
+        await page.getByText('Eenmalige taak',{exact:true}).waitFor()
+        // Check the task layout itself fits within its container on both viewports.
+        assert.equal(await page.locator('.cleaningView').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
         await page.evaluate(() => clearCleaningAccess())
         assert.equal(await page.locator('#cleaningTab').isVisible(),false)
         await tab('overview', '.todayHome')
