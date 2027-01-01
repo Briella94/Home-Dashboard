@@ -85,3 +85,14 @@ test('historical one-time completion keeps its original date and archive cannot 
  assert.equal((await restore.request).status,409)
  assert.equal(restore.writes.length,0)
 })
+test('dated completion validates the range and preserves history',async()=>{
+ const run=date=>backend(task('Periodiek',serial-7,serial-14),{action:'doneOn',id:'id',date})
+ const ok=run('2026-12-31')
+ assert.equal((await ok.request).status,200)
+ assert.deepEqual(ok.writes[0].body.data[0].values,[[serial-1,serial-7,serial-14]])
+ for(const date of ['2026-12-24','2027-01-02','2026-02-30','',undefined,'2026-12-25']){
+  const result=run(date)
+  assert.equal((await result.request).status,date==='2026-12-25'?200:400)
+  assert.equal(result.writes.length,0)
+ }
+})
