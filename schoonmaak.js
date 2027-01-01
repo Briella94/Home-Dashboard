@@ -1,4 +1,5 @@
 let cleaningEnabled = false
+let cleaningPreferenceRequest = 0
 const cleaningPreferenceFile = 'thuis-cleaning-preference-v1.json'
 let cleaningView = 'priority'
 let cleaningShowArchived = false
@@ -15,30 +16,44 @@ async function cleaningRequest(action, values = {}, access = token) {
 function setCleaningVisibility(enabled){
  cleaningEnabled=enabled===true
  document.getElementById('cleaningTab').hidden=!cleaningEnabled
+ document.getElementById('cleaningPreferenceToggle').checked=cleaningEnabled
  if(!cleaningEnabled&&extraTab==='cleaning'&&namesDialog.hidden)home()
 }
 function clearCleaningAccess(){
+ cleaningPreferenceRequest++
  setCleaningVisibility(false)
 }
 async function syncCleaningPreference(storage){
  if(storage?.name!=='Google Drive'||!storage.active())return
+ const revision=cleaningPreferenceRequest
  try{
   const file=await storage.find(cleaningPreferenceFile)
   const preference=file?await storage.read(file.id):null
-  if(storage.active())setCleaningVisibility(preference?.schoonmaakTonen===true)
+  if(storage.active()&&revision===cleaningPreferenceRequest&&!document.getElementById('cleaningPreferenceToggle').disabled)setCleaningVisibility(preference?.schoonmaakTonen===true)
  }catch{}
 }
-// One-time activation, using only the currently connected Google Drive account.
-async function enableCleaningForCurrentAccount(){
- if(!automaticCloudSyncEnabled())throw Error('Zet Google Drive-synchronisatie aan.')
- const storage=await activeCloudStorage(true)
- if(storage?.name!=='Google Drive'||!storage.active())throw Error('Verbind eerst met Google Drive.')
- const file=await storage.find(cleaningPreferenceFile)
- if(!file||(await storage.read(file.id))?.schoonmaakTonen!==true){
-  await storage.write(cleaningPreferenceFile,{schoonmaakTonen:true},file)
+async function saveCleaningPreference(input){
+ const enabled=input.checked
+ const status=document.getElementById('cleaningPreferenceStatus')
+ const revision=++cleaningPreferenceRequest
+ input.disabled=true
+ status.textContent='Opslaan…'
+ try{
+  const storage=await activeCloudStorage(true)
+  if(storage?.name!=='Google Drive'||!storage.active())throw Error('Verbind met Google en zet Google Drive-synchronisatie aan.')
+  const file=await storage.find(cleaningPreferenceFile)
+  if(revision!==cleaningPreferenceRequest)return
+  await storage.write(cleaningPreferenceFile,{schoonmaakTonen:enabled},file)
+  if(revision!==cleaningPreferenceRequest||!storage.active())return
+  setCleaningVisibility(enabled)
+  status.textContent='Opgeslagen in Google Drive.'
+ }catch(error){
+  if(revision===cleaningPreferenceRequest)status.textContent=error.message||'Opslaan mislukt.'
+ }finally{
+  input.checked=cleaningEnabled
+  input.disabled=false
+  if(revision!==cleaningPreferenceRequest)status.textContent=''
  }
- await syncCleaningPreference(storage)
- return cleaningEnabled
 }
 function cleaningGroup(task){
  if(task.archived)return 'Gearchiveerd'
