@@ -373,11 +373,22 @@ async function cleaningRequest(request, env) {
     const number = match + 4
     const current = await sheets(valuePath('S' + number) + '?valueRenderOption=UNFORMATTED_VALUE')
     if (current.values?.[0]?.[0] !== body.id) return json(request, env, { error: 'task_moved' }, 409)
-    const completion = cleaningCompletion(row, cleaningTodaySerial())
+    const today = cleaningTodaySerial()
+    let serial = today
+    if (body.action === 'doneOn') {
+      const iso = body.date
+      const ms = typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? Date.parse(iso+'T00:00:00Z') : NaN
+      serial = ms / 86400000 + 25569
+      const last = row[11] || 0
+      if (!Number.isInteger(serial) || new Date(ms).toISOString().slice(0,10) !== iso ||
+          serial < 1 || serial > today || !Number.isInteger(last) || serial < last)
+        return json(request, env, { error: 'invalid_completion_date' }, 400)
+    }
+    const completion = cleaningCompletion(row, serial)
     if (body.action === 'archive' && typeof body.archived === 'boolean') {
       if (!body.archived && completion.completed) return json(request, env, { error: 'completed_once' }, 409)
       await sheets(valuePath('T' + number) + '?valueInputOption=RAW','PUT',{ values:[[body.archived]] })
-    } else if (body.action === 'done' && (row[19] !== true || completion.completed)) {
+    } else if (['done','doneOn'].includes(body.action) && (row[19] !== true || completion.completed)) {
       const data = []
       if (completion.history) data.push({ range:'Taken!L'+number+':N'+number, values:[completion.history] })
       if (completion.once && row[19] !== true) data.push({ range:'Taken!T'+number, values:[[true]] })
@@ -387,4 +398,3 @@ async function cleaningRequest(request, env) {
   }
   return json(request, env, { ok: true })
 }
-

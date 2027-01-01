@@ -106,9 +106,9 @@ async function run() {
         assert.equal(await page.locator('[data-tasks] h2').last().textContent(),'Vandaag uitgevoerd')
         await page.getByRole('button',{name:'Per kamer',exact:true}).click()
         assert.equal(await page.locator('[data-tasks] h2').last().textContent(),'Vandaag uitgevoerd')
-        await page.getByRole('button',{name:'Archief',exact:true}).click()
-        await page.getByText('Eerder afgerond',{exact:true}).waitFor()
-        await page.getByText('Eenmalige taak',{exact:true}).waitFor()
+        assert.equal(await page.getByRole('button',{name:'Archief',exact:true}).count(),0)
+        assert.equal(await page.getByText('Eerder afgerond',{exact:true}).count(),0)
+        assert.equal(await page.getByText('Eenmalige taak',{exact:true}).count(),0)
         // Check the task layout itself fits within its container on both viewports.
         assert.equal(await page.locator('.cleaningView').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
         await page.evaluate(() => clearCleaningAccess())
