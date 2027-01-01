@@ -300,6 +300,17 @@ async function cleaningSheetToken(env) {
   return result.access_token
 }
 
+function cleaningCompletion(row, serial) {
+  const once = String(row[3] || '').trim().toLowerCase() === 'eenmalig'
+  const completed = once && (row[16] === 'Gedaan' || (row[11] !== undefined && row[11] !== null && row[11] !== '' && row[11] !== 0))
+  const history = !completed && row[11] !== serial ? [serial, row[11] ?? '', row[12] ?? ''] : null
+  return { once, completed, history }
+}
+function cleaningTodaySerial(now = new Date()) {
+  const today = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit' }).format(now)
+  return Date.parse(today+'T00:00:00Z') / 86400000 + 25569
+}
+
 async function cleaningRequest(request, env) {
   if (!validOrigin(request, env)) return json(request, env, { error: 'origin' }, 403)
   const body = await readJSON(request)
@@ -362,14 +373,18 @@ async function cleaningRequest(request, env) {
     const number = match + 4
     const current = await sheets(valuePath('S' + number) + '?valueRenderOption=UNFORMATTED_VALUE')
     if (current.values?.[0]?.[0] !== body.id) return json(request, env, { error: 'task_moved' }, 409)
+    const completion = cleaningCompletion(row, cleaningTodaySerial())
     if (body.action === 'archive' && typeof body.archived === 'boolean') {
+      if (!body.archived && completion.completed) return json(request, env, { error: 'completed_once' }, 409)
       await sheets(valuePath('T' + number) + '?valueInputOption=RAW','PUT',{ values:[[body.archived]] })
-    } else if (body.action === 'done' && row[19] !== true) {
-      const today = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit' }).format()
-      const serial = Date.parse(today+'T00:00:00Z') / 86400000 + 25569
-      if (row[11] !== serial) await sheets(valuePath('L'+number+':N'+number) + '?valueInputOption=RAW','PUT',
-        { values:[[serial,row[11] ?? '',row[12] ?? '']] })
+    } else if (body.action === 'done' && (row[19] !== true || completion.completed)) {
+      const data = []
+      if (completion.history) data.push({ range:'Taken!L'+number+':N'+number, values:[completion.history] })
+      if (completion.once && row[19] !== true) data.push({ range:'Taken!T'+number, values:[[true]] })
+      if (data.length) await sheets('/values:batchUpdate','POST',{ valueInputOption:'RAW', data })
+      return json(request, env, { ok:true, archived:completion.once })
     } else return json(request, env, { error: 'task_action' }, 400)
   }
   return json(request, env, { ok: true })
 }
+
