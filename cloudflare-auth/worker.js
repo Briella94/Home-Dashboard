@@ -261,14 +261,22 @@ export default {
   }
 }
 
+function cleaningDenied(reason) {
+  console.warn('Cleaning access denied: ' + reason)
+  return false
+}
+
 async function cleaningIdentity(accessToken, env) {
-  if (!env.CLEANING_OWNER_EMAIL || typeof accessToken !== 'string' || !accessToken || accessToken.length > 4096) return false
+  if (!env.CLEANING_OWNER_EMAIL) return cleaningDenied('owner_not_configured')
+  if (typeof accessToken !== 'string' || !accessToken || accessToken.length > 4096) return cleaningDenied('token_missing_or_invalid')
   const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
     headers: { Authorization: 'Bearer ' + accessToken }
   })
-  if (!response.ok) return false
+  if (!response.ok) return cleaningDenied('userinfo_http_' + response.status)
   const user = await response.json()
-  return user.email_verified === true && user.email?.toLowerCase() === env.CLEANING_OWNER_EMAIL.trim().toLowerCase()
+  if (user.email_verified !== true) return cleaningDenied('email_not_verified')
+  if (typeof user.email !== 'string' || user.email.toLowerCase() !== env.CLEANING_OWNER_EMAIL.trim().toLowerCase()) return cleaningDenied('owner_mismatch')
+  return true
 }
 
 async function cleaningSheetToken(env) {
@@ -295,8 +303,11 @@ async function cleaningSheetToken(env) {
 async function cleaningRequest(request, env) {
   if (!validOrigin(request, env)) return json(request, env, { error: 'origin' }, 403)
   const body = await readJSON(request)
-  if (env.CLEANING_ENABLED !== 'true' || !/^[\w-]+$/.test(env.CLEANING_SHEET_ID || '') ||
-      !env.CLEANING_SERVICE_ACCOUNT || !await cleaningIdentity(body.token, env)) {
+  const ready = env.CLEANING_ENABLED !== 'true' ? cleaningDenied('feature_disabled')
+    : !/^[\w-]+$/.test(env.CLEANING_SHEET_ID || '') ? cleaningDenied('invalid_sheet_id')
+    : !env.CLEANING_SERVICE_ACCOUNT ? cleaningDenied('service_account_missing')
+    : await cleaningIdentity(body.token, env)
+  if (!ready) {
     return json(request, env, { enabled: false })
   }
   if (body.action === 'status') return json(request, env, { enabled: true })
