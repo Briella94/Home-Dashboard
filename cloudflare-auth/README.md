@@ -22,3 +22,20 @@ External Google apps with publishing status Testing receive refresh tokens
 that expire after seven days for Calendar and Drive access. Check the consent
 screen and Google's publishing requirements before relying on long-lived access.
 Microsoft credentials are optional and are only needed if Outlook is configured.
+
+
+## Schoonmaak activeren
+
+Schoonmaak staat standaard uit. De instellingen hieronder horen uitsluitend in de
+Cloudflare Worker-configuratie. Zet geen accountgegevens, Sheet-ID of privésleutel in Git.
+
+1. Schakel Google Sheets API in voor het project van een Google-serviceaccount.
+2. Geef het serviceaccount bewerktoegang tot alleen de gekoppelde Huishoudtracker.
+3. Voeg `CLEANING_SERVICE_ACCOUNT` (de serviceaccount-JSON), `CLEANING_OWNER_EMAIL`
+   (het geverifieerde Google-account) en `CLEANING_SHEET_ID` als Worker-secrets toe.
+4. Zet de Worker-variabele `CLEANING_ENABLED` op `true` en publiceer de Worker.
+5. Verbind Thuis opnieuw met Google om de toegevoegde identiteitsrechten te verlenen.
+
+Thuis controleert de ingelogde gebruiker voordat de Worker een Sheet leest of schrijft.
+Het tabblad Taken gebruikt rij 3 als koprij, kolom S voor Taak-ID en kolom T voor
+Gearchiveerd. Voor testen kan de schakelaar uit blijven zonder de agenda te beïnvloeden.
