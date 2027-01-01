@@ -3,15 +3,23 @@ const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const vm = require('node:vm')
+const { execFileSync } = require('node:child_process')
 
 const root = join(__dirname, '..')
 const html = readFileSync(join(root, 'index.html'), 'utf8')
+const dashboardCode = readFileSync(join(root, 'dashboard-app.js'), 'utf8')
 function functions(start, end) {
-  const from = html.indexOf(start)
-  const to = html.indexOf(end, from)
+  const from = dashboardCode.indexOf(start)
+  const to = dashboardCode.indexOf(end, from)
   assert.ok(from >= 0 && to > from, start)
-  return html.slice(from, to)
+  return dashboardCode.slice(from, to)
 }
+
+test('index loads a current, syntactically valid generated dashboard script', () => {
+  assert.match(html, /<script id="thuisCode" src="\.\/dashboard-app\.js(?:\?[^"]*)?"><\/script>/)
+  execFileSync(process.execPath, [join(root, 'scripts', 'build-dashboard.cjs'), '--check'], { cwd: root })
+  assert.doesNotThrow(() => new vm.Script(dashboardCode))
+})
 
 test('appointment form sends dates and generated tags to Google', async () => {
   const submit = {}
@@ -89,7 +97,7 @@ test('Google connection starts through the Worker with optional write access', a
   assert.equal(calls[0][1].id, undefined)
   assert.equal(calls[1][1].csrf, 'state')
   assert.deepEqual(calls[2], ['redirect', 'https://accounts.google.com/test'])
-  assert.doesNotMatch(html, /accounts\.google\.com\/gsi\/client|apps\.googleusercontent\.com/)
+  assert.doesNotMatch(html + dashboardCode, /accounts\.google\.com\/gsi\/client|apps\.googleusercontent\.com/)
 })
 
 test('setup skips existing users and routes both providers to the right settings', () => {
