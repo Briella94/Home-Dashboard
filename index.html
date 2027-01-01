@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2027.01.01.1"><link rel="manifest" href="./manifest.webmanifest">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2027.01.01.2"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#365e7d">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
@@ -249,7 +249,7 @@ new MutationObserver(changes=>{
 <script id="weatherScript" src="./weather-alerts.js?v=5"></script>
 <script src="./drive-routes.js?v=2"></script>
 <script src="./google-auth.js?v=1"></script>
-<script src="./schoonmaak.js?v=1"></script>
+<script src="./schoonmaak.js?v=2"></script>
 <script src="./onedrive-storage.js?v=2"></script>
 <script src="./outlook-calendar.js?v=2"></script>
 <script src="./agenda-layout.js?v=5"></script>
@@ -1378,7 +1378,6 @@ function hasCalendarScope(value){
 function installGoogleAccess(response){
  const scopes=String(response.scope||'').split(/\s+/)
  token=response.access_token
- checkCleaningAccess(token)
  calendarListAccess=scopes.includes(calendarListScope)
  if(calendarListAccess)loadGoogleCalendars()
  else if(!namesDialog.hidden)renderCalendarChoices()
@@ -4247,6 +4246,7 @@ async function syncCloud(){
   if(!storage)return
   const pause=()=>{if(storage.name==='Google Drive')driveOn=false;else oneDriveSyncPaused=true;cloudMessage('Synchronisatie gepauzeerd. Verbind opnieuw om te hervatten.')}
   const includeGoogle=storage.name==='Google Drive'
+  if(includeGoogle)await syncCleaningPreference(storage)
   const stateKey=storageStateKey(syncBase,storage)
   const file='home-dashboard-v1.json'
   const meta=await storage.find(file)
