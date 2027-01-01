@@ -10,4 +10,4 @@ node scripts/build-dashboard.cjs --check
 node --check dashboard-app.js
 ````
 
-Commit zowel de gewijzigde bronbestanden als het gegenereerde `dashboard-app.js`. Het dashboard laadt dit gecombineerde bestand als één klassiek script; zo blijven globale functies en de oorspronkelijke uitvoeringsvolgorde behouden. Voeg nieuwe onderdelen toe aan de geordende lijst in het bouwscript. Verhoog bij een live release ook de versie volgens de bestaande versieprocedure.
+Commit zowel de gewijzigde bronbestanden als het gegenereerde `dashboard-app.js`. Het dashboard laadt dit gecombineerde bestand als één klassiek script; zo blijven globale functies en de oorspronkelijke uitvoeringsvolgorde behouden. Voeg nieuwe onderdelen toe aan de geordende lijst in het bouwscript. Verhoog bij een live release `version.txt`, de `thuis-version`-meta-tag en de versieparameter van `dashboard-app.js` in `index.html` naar hetzelfde versienummer.
