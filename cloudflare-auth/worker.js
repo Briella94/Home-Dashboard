@@ -3,6 +3,7 @@ const decoder = new TextDecoder()
 const googleScope = 'https://www.googleapis.com/auth/calendar.events'
 function googleScopes(options) {
   return [
+    'openid', 'email',
     googleScope + (options.write === true ? '' : '.readonly'),
     ...(options.calendarList === true ? ['https://www.googleapis.com/auth/calendar.calendarlist.readonly'] : []),
     ...(options.categories === true ? ['https://www.googleapis.com/auth/calendar.calendars.readonly'] : []),
@@ -248,6 +249,7 @@ export default {
     const path = new URL(request.url).pathname
     try {
       if (request.method === 'GET' && path === '/health') return json(request, env, { ok: true, version: 2, googleReady: googleReady(env), microsoftReady: microsoftReady(env) })
+      if (request.method === 'POST' && path === '/auth/cleaning') return await cleaningRequest(request, env)
       if (request.method === 'POST' && path === '/auth/start') return await start(request, env)
       if (request.method === 'GET' && path === '/auth/callback') return await callback(request, env)
       if (request.method === 'POST' && path === '/auth/token') return await refresh(request, env)
@@ -257,4 +259,106 @@ export default {
       return json(request, env, { error: 'request_failed' }, 400)
     }
   }
+}
+
+async function cleaningIdentity(accessToken, env) {
+  if (!env.CLEANING_OWNER_EMAIL || typeof accessToken !== 'string' || !accessToken || accessToken.length > 4096) return false
+  const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  })
+  if (!response.ok) return false
+  const user = await response.json()
+  return user.email_verified === true && user.email?.toLowerCase() === env.CLEANING_OWNER_EMAIL.trim().toLowerCase()
+}
+
+async function cleaningSheetToken(env) {
+  const account = JSON.parse(env.CLEANING_SERVICE_ACCOUNT)
+  const endpoint = 'https://oauth2.googleapis.com/token'
+  const now = Math.floor(Date.now() / 1000)
+  const encode = value => bytesToBase64url(encoder.encode(JSON.stringify(value)))
+  const unsigned = encode({ alg: 'RS256', typ: 'JWT' }) + '.' + encode({
+    iss: account.client_email, aud: endpoint, scope: 'https://www.googleapis.com/auth/spreadsheets',
+    iat: now, exp: now + 600
+  })
+  const pem = account.private_key.replace(/-----[^-]+-----|\s/g, '')
+  const key = await crypto.subtle.importKey('pkcs8', base64urlToBytes(pem), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
+  const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, encoder.encode(unsigned))
+  const response = await fetch(endpoint, { method: 'POST', body: new URLSearchParams({
+    grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+    assertion: unsigned + '.' + bytesToBase64url(new Uint8Array(signature))
+  }) })
+  const result = await response.json()
+  if (!response.ok || !result.access_token) throw new Error('Sheets authentication failed')
+  return result.access_token
+}
+
+async function cleaningRequest(request, env) {
+  if (!validOrigin(request, env)) return json(request, env, { error: 'origin' }, 403)
+  const body = await readJSON(request)
+  if (env.CLEANING_ENABLED !== 'true' || !/^[\w-]+$/.test(env.CLEANING_SHEET_ID || '') ||
+      !env.CLEANING_SERVICE_ACCOUNT || !await cleaningIdentity(body.token, env)) {
+    return json(request, env, { enabled: false })
+  }
+  if (body.action === 'status') return json(request, env, { enabled: true })
+  const token = await cleaningSheetToken(env)
+  const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + env.CLEANING_SHEET_ID
+  async function sheets(path, method = 'GET', data) {
+    const response = await fetch(base + path, { method, headers: {
+      Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'
+    }, body: data ? JSON.stringify(data) : undefined })
+    if (!response.ok) throw new Error('Sheets request failed')
+    return response.json()
+  }
+  const valuePath = range => '/values/' + encodeURIComponent('Taken!' + range)
+  const result = await sheets(valuePath('A3:T') + '?valueRenderOption=UNFORMATTED_VALUE')
+  const [headers, ...rows] = result.values || []
+  if (headers?.[0] !== 'Categorie' || headers[1] !== 'Taak' || headers[11] !== 'Laatst gedaan' ||
+      headers[16] !== 'Status' || headers[18] !== 'Taak-ID' || headers[19] !== 'Gearchiveerd') {
+    return json(request, env, { error: 'sheet_layout' }, 409)
+  }
+  if (body.action === 'list') return json(request, env, { enabled: true, tasks: rows.filter(row => row[1]).map(row => ({
+    room: row[0], title: row[1], type: row[3], repeat: row[4], duration: row[6],
+    lastDone: row[11], status: row[16], note: row[17], id: row[18], archived: row[19] === true
+  })) })
+  if (typeof body.id !== 'string' || !/^[\w-]{1,100}$/.test(body.id)) return json(request, env, { error: 'task_id' }, 400)
+  const matches = rows.map((row, index) => row[18] === body.id ? index : -1).filter(index => index >= 0)
+  if (matches.length > 1) return json(request, env, { error: 'duplicate_task' }, 409)
+  const match = matches[0]
+  if (body.action === 'add') {
+    if (match !== undefined) return json(request, env, { ok: true })
+    const title = typeof body.title === 'string' ? body.title.trim() : ''
+    const room = typeof body.room === 'string' ? body.room.trim() : ''
+    const repeat = body.repeat
+    if (!title || !room || title.length > 160 || room.length > 80 ||
+        !Number.isInteger(repeat) || repeat < 0 || repeat > 3650) return json(request, env, { error: 'task_fields' }, 400)
+    const formula = ['=IF(OR(INDEX(E:E;ROW())="";INDEX(L:L;ROW())="");"";INDEX(L:L;ROW())+INDEX(E:E;ROW()))',
+      '=IF(OR(INDEX(F:F;ROW())="";INDEX(L:L;ROW())="");"";INDEX(L:L;ROW())+INDEX(F:F;ROW()))',
+      '=IF(INDEX(D:D;ROW())="Eenmalig";IF(INDEX(L:L;ROW())="";"Aan de beurt";"Gedaan");IF(INDEX(L:L;ROW())="";"Nog te bepalen";IF(TODAY()<INDEX(O:O;ROW());"Niet aan de beurt";IF(TODAY()<INDEX(P:P;ROW());"Aan de beurt";"Over tijd"))))']
+    const cells = [room,title,'',repeat ? 'Periodiek' : 'Eenmalig',repeat || '',repeat ? repeat * 2 : '',
+      '','','','','','','','','','','','',body.id,false].map(value => ({
+      userEnteredValue: typeof value === 'boolean' ? { boolValue: value } : typeof value === 'number' ? { numberValue: value } : { stringValue: value }
+    }))
+    formula.forEach((value,index) => { cells[14+index] = { userEnteredValue: { formulaValue: value } } })
+    for (const index of [11,12,13,14,15]) cells[index].userEnteredFormat = { numberFormat:{ type:'DATE',pattern:'dd-mm-yyyy' } }
+    cells[19].dataValidation = { condition: { type: 'BOOLEAN' }, strict: true, showCustomUi: true }
+    const meta = await sheets('?fields=sheets(properties(sheetId,title))')
+    const tab = meta.sheets.find(sheet => sheet.properties.title === 'Taken')
+    await sheets(':batchUpdate','POST',{ requests:[{ appendCells:{ sheetId: tab.properties.sheetId,
+      rows:[{ values: cells }], fields:'userEnteredValue,userEnteredFormat,dataValidation' } }] })
+  } else {
+    if (match === undefined) return json(request, env, { error: 'task_missing' }, 404)
+    const row = rows[match]
+    const number = match + 4
+    const current = await sheets(valuePath('S' + number) + '?valueRenderOption=UNFORMATTED_VALUE')
+    if (current.values?.[0]?.[0] !== body.id) return json(request, env, { error: 'task_moved' }, 409)
+    if (body.action === 'archive' && typeof body.archived === 'boolean') {
+      await sheets(valuePath('T' + number) + '?valueInputOption=RAW','PUT',{ values:[[body.archived]] })
+    } else if (body.action === 'done' && row[19] !== true) {
+      const today = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit' }).format()
+      const serial = Date.parse(today+'T00:00:00Z') / 86400000 + 25569
+      if (row[11] !== serial) await sheets(valuePath('L'+number+':N'+number) + '?valueInputOption=RAW','PUT',
+        { values:[[serial,row[11] ?? '',row[12] ?? '']] })
+    } else return json(request, env, { error: 'task_action' }, 400)
+  }
+  return json(request, env, { ok: true })
 }
