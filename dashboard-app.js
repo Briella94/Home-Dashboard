@@ -1455,19 +1455,48 @@ function firstMealDay(){return currentMonday()-7}
 function expiredMeal(k,threshold){
  return /^thuis\.menu\.v1\.\d{4}-\d\d-\d\d$/.test(k)&&k<threshold
 }
+function trimRosterDates(plans,cutoff){
+ if(!Array.isArray(plans))return
+ const old=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<cutoff
+ for(const plan of plans){
+  for(const map of [plan?.changes,plan?.sick])if(map&&typeof map==='object'){
+   for(const d of Object.keys(map))if(old(d))delete map[d]
+  }
+  if(Array.isArray(plan?.skip))plan.skip=plan.skip.filter(d=>!old(d))
+ }
+}
+function retainedOverrides(k,raw,cutoff){
+ if(k!==namesKey&&!k.startsWith('thuis.cancelCare.v1.'))return raw
+ try{
+  const data=JSON.parse(raw),before=JSON.stringify(data)
+  if(k===namesKey){
+   for(const plans of [data.work,data.school,data.daycare])trimRosterDates(plans,cutoff)
+  }else{
+   for(const d of Object.keys(data))if(/^\d{4}-\d\d-\d\d$/.test(d)&&d<cutoff)delete data[d]
+  }
+  return before===JSON.stringify(data)?raw:JSON.stringify(data)
+ }catch{return raw}
+}
 function retainedData(data){
  const threshold=storageKey(firstMealDay())
- return Object.fromEntries(Object.entries(data).filter(([k])=>k!==addressKey&&!expiredMeal(k,threshold)))
+ const cutoff=key(firstMealDay())
+ return Object.fromEntries(Object.entries(data).filter(([k])=>k!==addressKey&&!expiredMeal(k,threshold)).map(([k,v])=>[k,retainedOverrides(k,v,cutoff)]))
 }
 function pruneMeals(){
+ const cutoff=key(firstMealDay())
+ for(const plans of [work,school,daycare])trimRosterDates(plans,cutoff)
  const threshold=storageKey(firstMealDay())
  try{
   for(let i=localStorage.length-1;i>=0;i--){
    const k=localStorage.key(i)
    if(expiredMeal(k,threshold))localStorage.removeItem(k)
+   else if(k===namesKey||k.startsWith('thuis.cancelCare.v1.')){
+    const raw=localStorage.getItem(k),next=retainedOverrides(k,raw,cutoff)
+    if(next!==raw)localStorage.setItem(k,next)
+   }
   }
   const last=JSON.parse(localStorage.getItem(syncBase)||'null')
-  if(last?.data&&Object.keys(last.data).some(k=>expiredMeal(k,threshold))){
+  if(last?.data&&Object.entries(last.data).some(([k,v])=>expiredMeal(k,threshold)||retainedOverrides(k,v,cutoff)!==v)){
    // Refetch the actual Drive copy so the next sync also removes old meals there.
    localStorage.setItem(syncBase,JSON.stringify({id:last.id,version:null,data:retainedData(last.data)}))
   }
@@ -2995,12 +3024,13 @@ function saveBookmark(remove=false){
 function currentTime(){return new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 
 function showDay(n,w=false){
+n=Number.isFinite(n)?Math.max(firstMealDay(),n):0
 setExtra('')
 offset=n;week=w;isHome=false;saveCurrentView();syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-const mealControl=w?'':readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':mealPlus(n)
+const mealControl=!w&&readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':''
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
-head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button><time id="agendaTime">'+currentTime()+'</time></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(w?'':highlights(n,false,true))+refreshIcon+'</div></div><div class="row agendaActions">'+newEventButton(n)+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
+head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" '+((w?mon:n)<=firstMealDay()?'disabled ':'')+'onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button><time id="agendaTime">'+currentTime()+'</time></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(w?'':highlights(n,false,true))+'</div></div><div class="row agendaActions">'+newEventButton(n)+refreshIcon+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML=''
 fillCalendar(board,n,w)
 if(w)fitWeek()
@@ -3099,10 +3129,8 @@ function tomorrowPanel(){
  if(!tomorrowCardEnabled()||careOn())return ''
  const agendaReady=!config||loaded===key(currentMonday())
  const rows=agendaReady?dashboardDayMarkup(dashboardAppointments(1),1):''
- const supper=readMeal(1)
- const meal=supper?'<button class="briefRow nextMeal" onclick="editMeal(1)"><span class="briefTime">Avondeten</span><strong>'+esc(supper.name)+'</strong></button>':''
- const empty=rows||meal?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken of avondeten gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
- return '<section class="tomorrowPanel"><div class="briefHead"><h2>Morgen</h2><button onclick="showDay(1)">'+fmt(1,{weekday:'long',day:'numeric',month:'long'})+' →</button></div>'+rows+meal+empty+'</section>'
+ const empty=rows?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
+ return '<section class="tomorrowPanel"><div class="briefHead"><h2>Morgen</h2><button onclick="showDay(1)">'+fmt(1,{weekday:'long',day:'numeric',month:'long'})+' →</button></div>'+rows+empty+'</section>'
 }
 function homeDinner(){
  const mealToday=readMeal(0)
