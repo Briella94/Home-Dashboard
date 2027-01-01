@@ -1,5 +1,5 @@
 let cleaningEnabled = false
-let cleaningCheck = 0
+const cleaningPreferenceFile = 'thuis-cleaning-preference-v1.json'
 let cleaningView = 'priority'
 let cleaningShowArchived = false
 
@@ -12,19 +12,33 @@ async function cleaningRequest(action, values = {}, access = token) {
  if(!response.ok)throw Error('Huishoudtracker tijdelijk niet bereikbaar.')
  return response.json()
 }
-function clearCleaningAccess(){
- cleaningCheck++
- cleaningEnabled=false
- document.getElementById('cleaningTab').hidden=true
+function setCleaningVisibility(enabled){
+ cleaningEnabled=enabled===true
+ document.getElementById('cleaningTab').hidden=!cleaningEnabled
+ if(!cleaningEnabled&&extraTab==='cleaning'&&namesDialog.hidden)home()
 }
-async function checkCleaningAccess(access){
- const attempt=++cleaningCheck
+function clearCleaningAccess(){
+ setCleaningVisibility(false)
+}
+async function syncCleaningPreference(storage){
+ if(storage?.name!=='Google Drive'||!storage.active())return
  try{
-  const result=await cleaningRequest('status',{},access)
-  if(attempt!==cleaningCheck||access!==token)return
-  cleaningEnabled=result.enabled===true
-  document.getElementById('cleaningTab').hidden=!cleaningEnabled
+  const file=await storage.find(cleaningPreferenceFile)
+  const preference=file?await storage.read(file.id):null
+  if(storage.active())setCleaningVisibility(preference?.schoonmaakTonen===true)
  }catch{}
+}
+// One-time activation, using only the currently connected Google Drive account.
+async function enableCleaningForCurrentAccount(){
+ if(!automaticCloudSyncEnabled())throw Error('Zet Google Drive-synchronisatie aan.')
+ const storage=await activeCloudStorage(true)
+ if(storage?.name!=='Google Drive'||!storage.active())throw Error('Verbind eerst met Google Drive.')
+ const file=await storage.find(cleaningPreferenceFile)
+ if(!file||(await storage.read(file.id))?.schoonmaakTonen!==true){
+  await storage.write(cleaningPreferenceFile,{schoonmaakTonen:true},file)
+ }
+ await syncCleaningPreference(storage)
+ return cleaningEnabled
 }
 function cleaningGroup(task){
  if(task.archived)return 'Gearchiveerd'
