@@ -55,96 +55,171 @@ async function saveCleaningPreference(input){
   if(revision!==cleaningPreferenceRequest)status.textContent=''
  }
 }
-function cleaningGroup(task){
- if(task.archived)return 'Gearchiveerd'
+function cleaningDate(value){
+ if(typeof value==='number'&&Number.isFinite(value)&&value>=1){
+  const date=new Date((Math.floor(value)-25569)*86400000)
+  return Number.isNaN(date.valueOf())?'':date.toISOString().slice(0,10)
+ }
+ if(typeof value!=='string')return ''
+ const text=value.trim()
+ const iso=text.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/)
+ const nl=text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/)
+ const parts=iso?iso.slice(1,4):nl?[nl[3],nl[2].padStart(2,'0'),nl[1].padStart(2,'0')]:null
+ if(!parts)return ''
+ const day=parts.join('-'),date=new Date(day+'T00:00:00Z')
+ return !Number.isNaN(date.valueOf())&&date.toISOString().slice(0,10)===day?day:''
+}
+function cleaningToday(){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format()
+}
+function cleaningIsOnce(task){return String(task.type||'').trim().toLowerCase()==='eenmalig'}
+function cleaningOnceDone(task){return cleaningIsOnce(task)&&(!!cleaningDate(task.lastDone)||task.status==='Gedaan')}
+function cleaningArchived(task){return task.archived===true||cleaningOnceDone(task)}
+function cleaningGroup(task,today=cleaningToday()){
+ if(cleaningArchived(task))return 'Gearchiveerd'
+ if(cleaningDate(task.lastDone)===today)return 'Vandaag uitgevoerd'
  return ({
   'Over tijd':'Dringend','Aan de beurt':'Binnenkort','Niet aan de beurt':'Later',
   'Nog te bepalen':'Nog te bepalen','Op aanvraag':'Op aanvraag','Gedaan':'Afgerond'
  })[task.status]||'Nog te bepalen'
 }
+function cleaningGroups(tasks,view,archived,today=cleaningToday()){
+ const labels=['Dringend','Binnenkort','Later','Nog te bepalen','Op aanvraag','Afgerond','Gearchiveerd','Vandaag uitgevoerd']
+ const groups=new Map()
+ const group=task=>cleaningGroup(task,today)
+ const visible=tasks.filter(task=>cleaningArchived(task)===archived)
+ const doneToday=task=>group(task)==='Vandaag uitgevoerd'
+ visible.sort((a,b)=>Number(doneToday(a))-Number(doneToday(b))||
+  (view==='room'?String(a.room||'').localeCompare(String(b.room||''),'nl'):labels.indexOf(group(a))-labels.indexOf(group(b))))
+ for(const task of visible){
+  const label=doneToday(task)?'Vandaag uitgevoerd':view==='room'?task.room||'Overig':group(task)
+  if(!groups.has(label))groups.set(label,[])
+  groups.get(label).push(task)
+ }
+ return groups
+}
+function cleaningDateLabel(value){
+ const iso=cleaningDate(value)
+ return iso?iso.split('-').reverse().join('-'):'Nog niet uitgevoerd'
+}
 function renderCleaning(){
  head.innerHTML='<div class="refreshTitle"><h1>Schoonmaak</h1></div>'
  board.innerHTML=`<section class="cleaningView"><style>
-  .cleaningView{margin:auto;max-width:980px;color:var(--ui-deep)}
-  .cleaningView header{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .cleaningView ul{list-style:none;padding:0;margin:0 0 16px}
-  .cleaningView li{background:white;border-bottom:1px solid var(--ui-line);padding:4px 10px}
-  .cleaningView li:first-child{border-radius:12px 12px 0 0}
-  .cleaningView li:last-child{border-radius:0 0 12px 12px}
-  .cleaningView li>div{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(70px,23%);gap:8px;align-items:center;min-height:38px}
-  .cleaningView li button{font:inherit;text-align:left;background:none;border:0;color:inherit;padding:5px 0}
-  .cleaningView li button:first-child{text-align:center}
-  .cleaningView h2{font-size:1rem;margin:10px 0 6px}
-  .cleaningView form{display:grid;gap:8px;padding:12px;background:white;border-radius:12px;margin:10px 0}
+  .cleaningView{margin:auto;max-width:980px;color:var(--ui-deep);padding:0 4px 16px}
+  .cleaningView header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .cleaningView .cleaningFilters{display:flex;gap:3px;background:var(--ui-soft);padding:4px;border-radius:14px;flex-wrap:wrap}
+  .cleaningView header button{font-size:.875rem;min-height:44px;padding:8px 13px;border-radius:10px;font-weight:650;white-space:nowrap}
+  .cleaningView .cleaningFilters button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #273b4a1a}
+  .cleaningView header [data-add]{margin-left:auto;display:inline-flex;align-items:center;gap:5px}
+  .cleaningView header [data-add] span{font-size:1.2em;line-height:1}
+  .cleaningView ul{list-style:none;padding:0;margin:0 0 18px;border:1px solid var(--ui-line);border-radius:16px;overflow:hidden;background:white;box-shadow:0 2px 6px #273b4a08}
+  .cleaningView li{padding:7px 10px;border-bottom:1px solid var(--ui-line)}
+  .cleaningView li:last-child{border-bottom:0}
+  .cleaningView .cleaningRow{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;gap:8px;align-items:center;min-height:52px}
+  .cleaningView .cleaningDone{width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;border:0}
+  .cleaningView .cleaningDone::before{content:'';width:25px;height:25px;border:2px solid var(--ui-main);border-radius:8px;grid-area:1/1}
+  .cleaningView .cleaningDone.isDone::before{background:#e2f2e9;border-color:#70a68a}
+  .cleaningView .cleaningDone.isDone::after{content:'';width:12px;height:7px;border:solid #286647;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg);grid-area:1/1}
+  .cleaningView .cleaningDone.isDone:disabled{opacity:1}
+  .cleaningView .cleaningDone:not(:disabled):hover::before{background:var(--ui-accent)}
+  .cleaningView .cleaningTitle{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;min-width:0;text-align:left;background:none;border:0;color:var(--ui-ink);padding:6px 0;font:inherit;line-height:1.3}
+  .cleaningView .cleaningName{font-weight:650;overflow-wrap:anywhere}
+  .cleaningView .cleaningMeta{font-size:.78rem;color:#526b7e;overflow-wrap:anywhere;font-weight:400}
+  .cleaningView .cleaningChevron{width:9px;height:9px;border:solid var(--ui-main);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center;pointer-events:none}
+  .cleaningView .cleaningRow:has([aria-expanded=true]) .cleaningChevron{transform:rotate(225deg)}
+  .cleaningView h2{font-size:.95rem;margin:14px 0 7px;font-weight:700}
+  .cleaningView .cleaningDetail{padding:0 8px 8px 52px;font-size:.88rem;color:#526b7e}
+  .cleaningView .cleaningDetail p{margin:4px 0 10px;overflow-wrap:anywhere}
+  .cleaningView .cleaningDetail button{min-height:44px;padding:8px 13px;font-size:.85rem}
+  .cleaningView form{display:grid;gap:10px;padding:14px;background:white;border:1px solid var(--ui-line);border-radius:16px;margin:10px 0 16px}
   .cleaningView form label{display:grid;gap:4px}
- </style><header><button class="border" data-view="priority">Op prioriteit</button><button class="border" data-view="room">Per kamer</button><button class="border" data-archive>Archief</button><button class="primary" data-add>+ Taak</button></header>
+  .cleaningView [hidden]{display:none!important}
+  .cleaningView [data-status]:empty{display:none}
+  .cleaningView button:focus-visible{outline:2px solid var(--ui-main);outline-offset:2px}
+  @media(max-width:420px){.cleaningView header{gap:6px}.cleaningView header button{padding-inline:9px;font-size:.8rem}.cleaningView header [data-add]{margin-left:0}.cleaningView .cleaningRow{gap:5px}.cleaningView li{padding-inline:6px}}
+ </style><header><div class="cleaningFilters"><button type="button" data-view="priority" aria-pressed="true">Op prioriteit</button><button type="button" data-view="room" aria-pressed="false">Per kamer</button><button type="button" data-archive aria-pressed="false">Archief</button></div><button type="button" class="primary" data-add aria-expanded="false"><span aria-hidden="true">+</span> Taak</button></header>
  <form hidden style="display:none"><label>Taak<input name="title" maxlength="160" required></label><label>Kamer<input name="room" maxlength="80" required></label><label>Herhalen na hoeveel dagen? <input name="repeat" type="number" min="0" max="3650" value="0" required></label><small>Gebruik 0 voor een eenmalige taak.</small><button class="primary">Toevoegen</button></form>
  <p data-status role="status">Taken ophalen…</p><div data-tasks></div></section>`
  const root=board.querySelector('.cleaningView'), list=root.querySelector('[data-tasks]')
  const status=root.querySelector('[data-status]'),form=root.querySelector('form')
- let tasks=[],saving=false
+ let tasks=[],saving=false,loaded=false
  function draw(){
-  const groups=new Map()
-  const labels=['Dringend','Binnenkort','Later','Nog te bepalen','Op aanvraag','Afgerond','Gearchiveerd']
-  const visible=tasks.filter(task=>cleaningShowArchived===task.archived)
-   .sort((a,b)=>cleaningView==='room'?String(a.room).localeCompare(String(b.room),'nl'):labels.indexOf(cleaningGroup(a))-labels.indexOf(cleaningGroup(b)))
-  for(const task of visible){
-   const group=cleaningView==='room'?task.room||'Overig':cleaningGroup(task)
-   if(!groups.has(group))groups.set(group,[])
-   groups.get(group).push(task)
-  }
+  const today=cleaningToday()
+  const groups=cleaningGroups(tasks,cleaningView,cleaningShowArchived,today)
+  root.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(!cleaningShowArchived&&button.dataset.view===cleaningView)))
+  root.querySelector('[data-archive]').setAttribute('aria-pressed',String(cleaningShowArchived))
   list.replaceChildren()
   for(const [label,entries] of groups){
    const title=document.createElement('h2'),ul=document.createElement('ul')
    title.textContent=label
    for(const task of entries){
     const row=document.createElement('li')
-    row.innerHTML='<div><button type="button" class="cleaningDone">☐</button><button type="button" class="cleaningTitle"></button><small></small></div><div class="cleaningDetail" hidden style="display:none"><p></p><button class="border"></button></div>'
+    row.innerHTML='<div class="cleaningRow"><button type="button" class="cleaningDone"></button><button type="button" class="cleaningTitle"><span class="cleaningName"></span><small class="cleaningMeta"></small></button><span class="cleaningChevron" aria-hidden="true"></span></div><div class="cleaningDetail" hidden><p></p><button type="button" class="border"></button></div>'
     const done=row.querySelector('.cleaningDone'),name=row.querySelector('.cleaningTitle'),detail=row.querySelector('.cleaningDetail')
     const archive=detail.querySelector('button')
-    done.disabled=!task.id||task.archived||cleaningGroup(task)==='Afgerond'
-    if(cleaningGroup(task)==='Afgerond')done.textContent='✓'
-    done.setAttribute('aria-label',task.title+' afvinken')
-    done.onclick=()=>mutate('done',{id:task.id})
-    name.textContent=task.title
+    const archived=cleaningArchived(task),todayDone=cleaningDate(task.lastDone)===today
+    const checked=todayDone||cleaningOnceDone(task)
+    done.disabled=!task.id||archived||todayDone||saving
+    done.classList.toggle('isDone',checked)
+    done.setAttribute('aria-label',task.title+(checked?' uitgevoerd':' afvinken'))
+    done.onclick=()=>mutate('done',{id:task.id},task)
+    name.querySelector('.cleaningName').textContent=task.title
     name.setAttribute('aria-expanded','false')
-    name.onclick=()=>{detail.hidden=!detail.hidden;detail.style.display=detail.hidden?'none':'block';name.setAttribute('aria-expanded',String(!detail.hidden))}
-    row.querySelector('small').textContent=cleaningView==='room'?cleaningGroup(task):task.room
+    name.onclick=()=>{detail.hidden=!detail.hidden;name.setAttribute('aria-expanded',String(!detail.hidden))}
+    const place=cleaningView==='room'&&!cleaningShowArchived&&!todayDone?cleaningGroup(task,today):task.room
+    const last=cleaningDateLabel(task.lastDone)
+    name.querySelector('small').textContent=[place,last==='Nog niet uitgevoerd'?last:'Laatst afgerond: '+last].filter(Boolean).join(' · ')
     detail.querySelector('p').textContent=[task.type,task.repeat?'Elke '+task.repeat+' dagen':'',task.note].filter(Boolean).join(' · ')
-    archive.textContent=task.archived?'Terugzetten':'Archiveren'
-    archive.disabled=!task.id
-    archive.onclick=()=>mutate('archive',{id:task.id,archived:!task.archived})
+    archive.textContent=archived?'Terugzetten':'Archiveren'
+    archive.disabled=!task.id||cleaningOnceDone(task)||saving
+    if(cleaningOnceDone(task)){archive.hidden=true}
+    archive.onclick=()=>mutate('archive',{id:task.id,archived:!archived})
     ul.append(row)
    }
    list.append(title,ul)
   }
-  status.textContent=visible.length?'':cleaningShowArchived?'Geen gearchiveerde taken.':'Geen taken.'
+  status.textContent=!loaded?'Taken ophalen…':groups.size?'':cleaningShowArchived?'Geen gearchiveerde taken.':'Geen taken.'
  }
  async function load(){
   const data=await cleaningRequest('list')
   if(!data.enabled||!Array.isArray(data.tasks))throw Error('Geen toegang tot de Huishoudtracker.')
   if(!root.isConnected)return
   tasks=data.tasks
+  loaded=true
   draw()
  }
- async function mutate(action,values){
+ async function mutate(action,values,task){
   if(saving)return
   saving=true
+  root.setAttribute('aria-busy','true')
+  root.querySelectorAll('.cleaningDone,.cleaningDetail button,form button').forEach(button=>button.disabled=true)
+  status.textContent='Opslaan…'
   try{
    const result=await cleaningRequest(action,values)
    if(!result.ok)throw Error('Wijziging kon niet worden opgeslagen.')
-   if(action==='add'){form.reset();form.hidden=true;form.style.display='none'}
+   // Older Worker versions save the date but do not archive in the same request.
+   if(action==='done'&&cleaningIsOnce(task)&&result.archived!==true){
+    const archived=await cleaningRequest('archive',{id:values.id,archived:true})
+    if(!archived.ok)throw Error('Taak is afgerond, maar archiveren is mislukt.')
+   }
+   if(action==='add'){form.reset();form.hidden=true;form.style.display='none';root.querySelector('[data-add]').setAttribute('aria-expanded','false')}
    await load()
-  }catch(error){status.textContent=error.message}
-  finally{saving=false}
+   saving=false
+   draw()
+  }catch(error){
+   saving=false
+   try{await load()}catch{draw()}
+   status.textContent=error.message
+  }finally{saving=false;root.removeAttribute('aria-busy');form.querySelector('button').disabled=false}
  }
  root.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{
+  if(saving)return
   cleaningView=button.dataset.view
   cleaningShowArchived=false
   draw()
  })
- root.querySelector('[data-archive]').onclick=()=>{cleaningShowArchived=!cleaningShowArchived;draw()}
- root.querySelector('[data-add]').onclick=()=>{form.hidden=!form.hidden;form.style.display=form.hidden?'none':'grid';if(!form.hidden)form.elements.title.focus()}
+ root.querySelector('[data-archive]').onclick=()=>{if(saving)return;cleaningShowArchived=!cleaningShowArchived;draw()}
+ root.querySelector('[data-add]').onclick=()=>{form.hidden=!form.hidden;form.style.display=form.hidden?'none':'grid';root.querySelector('[data-add]').setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)form.elements.title.focus()}
  let pendingId
  form.onsubmit=event=>{
   event.preventDefault()
@@ -156,3 +231,4 @@ function renderCleaning(){
  }
  load().catch(error=>{status.textContent=error.message})
 }
+
