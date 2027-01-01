@@ -1,0 +1,366 @@
+const addressKey='thuis.addressbook.v1'
+let addressContacts=[],addressIndex=-1,addressView='contacts'
+const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
+const bytesFrom64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0))
+const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost','Mondial Relay','Vinted Go','De Buren','Amazon Hub','FedEx']
+const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf',view:'companies'},location:{name:'Locatie',view:'locations'}}
+const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
+const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
+const contactFields={company:120,locationName:120,locationType:80,firstName:60,prefix:30,lastName:80,familyMembers:250,dogs:160,cats:160,address:300,phone:40,email:120,openingHours:700,notes:500}
+const validContactAdults=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(adult=>typeof adult==='string'&&adult.length<=60||adult&&typeof adult.name==='string'&&adult.name.length<=60&&(adult.prefix==null||typeof adult.prefix==='string'&&adult.prefix.length<=30)&&(adult.lastName==null||typeof adult.lastName==='string'&&adult.lastName.length<=80)&&typeof adult.birthday==='string'&&(adult.birthday===''||/^\d{4}-\d\d-\d\d$/.test(adult.birthday)))
+const validContactChildren=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(child=>child&&typeof child.name==='string'&&child.name.length<=60&&typeof child.birthday==='string'&&(child.birthday===''||/^\d{4}-\d\d-\d\d$/.test(child.birthday)))
+function validContacts(value){
+ return Array.isArray(value)&&value.length<=500&&value.every(contact=>contact&&Object.entries(contactFields).every(([key,max])=>contact[key]==null||typeof contact[key]==='string'&&contact[key].length<=max)&&validContactAdults(contact.adults)&&validContactChildren(contact.children)&&(contact.parcelServices==null||Array.isArray(contact.parcelServices)&&contact.parcelServices.length<=parcelServices.length&&contact.parcelServices.every(service=>parcelServices.includes(service)))&&(contact.family==null||typeof contact.family==='boolean')&&(contact.emergency==null||typeof contact.emergency==='boolean')&&(contact.location==null||typeof contact.location==='boolean')&&(contact.type==null||Object.hasOwn(contactTypes,contact.type))&&(contact.name==null||typeof contact.name==='string'&&contact.name.length<=80))
+}
+function normalizeContact(contact={}){
+ const type=contactTypeOf(contact),location=type==='location'
+ const explicitType=type===inferredContactType({location,company:contact.company})?{}:{type}
+ const legacyAdults=typeof contact.familyMembers==='string'?contact.familyMembers.split(/\s*(?:,|&)\s*/).filter(Boolean):[]
+ const adults=(Array.isArray(contact.adults)?contact.adults:legacyAdults).slice(0,20).map(adult=>({name:typeof adult==='string'?adult.trim().slice(0,60):typeof adult?.name==='string'?adult.name.trim().slice(0,60):'',prefix:typeof adult==='object'&&typeof adult?.prefix==='string'?adult.prefix.trim().slice(0,30):'',lastName:typeof adult==='object'&&typeof adult?.lastName==='string'?adult.lastName.trim().slice(0,80):'',birthday:typeof adult==='object'&&typeof adult?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(adult.birthday)?adult.birthday:''})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday)
+ const children=Array.isArray(contact.children)?contact.children.slice(0,20).map(child=>({name:typeof child?.name==='string'?child.name.trim().slice(0,60):'',birthday:typeof child?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(child.birthday)?child.birthday:''})).filter(child=>child.name||child.birthday):[]
+ const services=Array.isArray(contact.parcelServices)?parcelServices.filter(service=>contact.parcelServices.includes(service)):[]
+ return {...Object.fromEntries(Object.keys(contactFields).map(key=>[key,key==='familyMembers'?'':typeof contact[key]==='string'?contact[key].trim():key==='lastName'&&typeof contact.name==='string'?contact.name.trim():'' ])),adults,children,parcelServices:services,family:contact.family===true,emergency:contact.emergency===true,location,...explicitType}
+}
+const contactCollator=new Intl.Collator('nl-NL',{sensitivity:'base',numeric:true})
+const personName=contact=>[contact.firstName,contact.prefix,contact.lastName].filter(Boolean).join(' ')
+const adultContactName=adult=>typeof adult==='string'?adult:[adult?.name,adult?.prefix,adult?.lastName].filter(Boolean).join(' ')
+const familyName=contact=>['Familie',contact.prefix,contact.lastName].filter(Boolean).join(' ')
+function childContactName(child,now=new Date()){
+ if(!child.name||!child.birthday)return child.name
+ const [year,month,day]=child.birthday.split('-').map(Number)
+ let age=now.getFullYear()-year
+ if(now.getMonth()+1<month||now.getMonth()+1===month&&now.getDate()<day)age--
+ if(age===0){
+  let months=(now.getFullYear()-year)*12+now.getMonth()+1-month
+  if(now.getDate()<day)months--
+  months=Math.max(0,months)
+  return child.name+' ('+months+' '+(months===1?'maand':'maanden')+')'
+ }
+ return child.name+(age>0&&age<30?' ('+age+' jaar)':'')
+}
+function joinContactNames(names){
+ names=names.filter(Boolean)
+ return names.length<2?names[0]||'':names.slice(0,-1).join(', ')+' & '+names.at(-1)
+}
+function familyContactLine(contact){
+ return joinContactNames([...(contact.adults||[]).map(adultContactName),...(contact.children||[]).map(child=>childContactName(child))])
+}
+const regularContactNames=contact=>[personName(contact),...(contact.adults||[]).map(adultContactName)].filter(Boolean)
+const formalPersonName=contact=>[contact.lastName,[contact.prefix,contact.firstName].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+const contactTitleText=contact=>contactTypeOf(contact)==='location'?contact.locationName||'Naamloze locatie'
+ :contactTypeOf(contact)==='company'?contact.company||'Naamloos bedrijf'
+ :(contact.family?familyName(contact):joinContactNames(regularContactNames(contact)))||'Naamloos contact'
+const contactPersonLine=contact=>contactTypeOf(contact)==='company'?joinContactNames(regularContactNames(contact))
+ :contactTypeOf(contact)==='contact'&&contact.family?familyContactLine(contact):''
+function compareContacts(a,b){
+ const left=a.location?[a.locationName,a.locationType]:contactTypeOf(a)==='company'?[a.company,a.lastName,a.prefix,a.firstName]:[a.lastName,a.prefix,a.firstName,a.company]
+ const right=b.location?[b.locationName,b.locationType]:contactTypeOf(b)==='company'?[b.company,b.lastName,b.prefix,b.firstName]:[b.lastName,b.prefix,b.firstName,b.company]
+ for(let i=0;i<left.length;i++){const order=contactCollator.compare(left[i]||'\uffff',right[i]||'\uffff');if(order)return order}
+ return 0
+}
+async function addressKeyFromPin(pin,salt){
+ const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:250000},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+function addressDatabase(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('thuis.secure.v1',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('keys')
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+ })
+}
+async function addressDeviceKey(){
+ const db=await addressDatabase()
+ const existing=await new Promise((resolve,reject)=>{
+  const request=db.transaction('keys').objectStore('keys').get('address')
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+ })
+ if(existing)return existing
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ await new Promise((resolve,reject)=>{
+  const transaction=db.transaction('keys','readwrite')
+  transaction.objectStore('keys').put(key,'address')
+  transaction.oncomplete=resolve
+  transaction.onerror=()=>reject(transaction.error)
+ })
+ return key
+}
+async function encryptedAddressBook(contacts){
+ const key=await addressDeviceKey(),iv=crypto.getRandomValues(new Uint8Array(12))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(contacts)))
+ return {v:2,iv:bytesTo64(iv),data:bytesTo64(new Uint8Array(data))}
+}
+function storedAddressBook(){
+ try{return JSON.parse(localStorage.getItem(addressKey)||'null')}catch{return null}
+}
+function addressGate(){
+ head.innerHTML='<div class="refreshTitle"><h1>Adresboek</h1>'+refreshIcon+'</div>'
+ board.innerHTML='<section class="addressGate"><h2>Oud adresboek omzetten</h2><p>Voer eenmalig de eerdere pincode in. Daarna opent het adresboek zonder vergrendeling.</p><form onsubmit="event.preventDefault();unlockAddressBook()"><label>Pincode<input id="addressPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" autocomplete="off" required autofocus></label><p id="addressError" role="status"></p><button class="primary">Omzetten</button><button type="button" onclick="resetAddressBook()">Oud adresboek wissen</button></form></section>'
+ document.getElementById('addressPin')?.focus()
+}
+async function unlockAddressBook(){
+ const pin=document.getElementById('addressPin')?.value||''
+ const error=document.getElementById('addressError')
+ if(!/^\d{4,8}$/.test(pin)){error.textContent='Gebruik 4 tot 8 cijfers.';return}
+ try{
+  const saved=storedAddressBook()
+  if(saved?.v!==1)throw Error()
+  const key=await addressKeyFromPin(pin,bytesFrom64(saved.salt))
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesFrom64(saved.iv)},key,bytesFrom64(saved.data))
+  const contacts=JSON.parse(new TextDecoder().decode(plain))
+  if(!validContacts(contacts))throw Error()
+  await writeAddressBook(contacts.map(normalizeContact));scheduleAddressSync();renderAddressBook()
+ }catch{error.textContent='Onjuiste pincode of beschadigd adresboek.'}
+}
+function resetAddressBook(){
+ if(!confirm('Het oude adresboek definitief wissen? Dit kan niet ongedaan worden gemaakt.'))return
+ try{localStorage.removeItem(addressKey)}catch{return}
+ addressContacts=[];setEmergencyButton(addressContacts);scheduleAddressSync();renderAddressBook()
+}
+async function readAddressBook(){
+ const saved=storedAddressBook()
+ if(!saved)return []
+ if(saved.v===1)return null
+ if(saved.v!==2||typeof saved.iv!=='string'||typeof saved.data!=='string')throw Error()
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytesFrom64(saved.iv)},await addressDeviceKey(),bytesFrom64(saved.data))
+ const contacts=JSON.parse(new TextDecoder().decode(plain))
+ if(!validContacts(contacts))throw Error()
+ return contacts.map(normalizeContact)
+}
+async function writeAddressBook(contacts){
+ const normalized=contacts.map(normalizeContact)
+ localStorage.setItem(addressKey,JSON.stringify(await encryptedAddressBook(normalized)))
+ addressContacts=normalized
+ setEmergencyButton(normalized)
+}
+function addressLink(label,value,kind,bare=false){
+ if(!value)return ''
+ const href=kind==='phone'?'tel:'+encodeURIComponent(value):kind==='email'?'mailto:'+encodeURIComponent(value):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(value)
+ return '<p><a href="'+href+'" '+(kind==='address'?'target="_blank" rel="noopener noreferrer"':'')+'>'+(bare?'':esc(label)+': ')+esc(value)+'</a></p>'
+}
+const addressAlphabet=['0-9',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+function addressGroupKey(contact){
+ const value=(contact.locationName||contact.company||contact.lastName||contact.firstName||contactTitleText(contact)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase()
+ return /^\d/.test(value)?'0-9':/^[A-Z]/.test(value)?value[0]:'#'
+}
+const addressGroupId=key=>'address-group-'+(key==='#'?'other':key.toLowerCase())
+const openingDays=[['Ma','Maandag'],['Di','Dinsdag'],['Wo','Woensdag'],['Do','Donderdag'],['Vr','Vrijdag'],['Za','Zaterdag'],['Zo','Zondag']]
+const openingDayIndex={ma:0,di:1,wo:2,do:3,vr:4,za:5,zo:6}
+const openingDayToken='(?:ma(?:andag)?|di(?:nsdag)?|wo(?:ensdag)?|do(?:nderdag)?|vr(?:ijdag)?|za(?:terdag)?|zo(?:ndag)?)'
+const openingLinePattern=new RegExp('^('+openingDayToken+')(?:\\s*[–—-]\\s*('+openingDayToken+'))?\\s*:?\\s+(.+)$','i')
+function parseOpeningHours(value=''){
+ const days=Array(7).fill(''),extra=[]
+ for(const line of String(value).split(/\r?\n/).map(line=>line.trim()).filter(Boolean)){
+  const match=line.match(openingLinePattern)
+  if(!match){extra.push(line);continue}
+  const start=openingDayIndex[match[1].slice(0,2).toLowerCase()],end=match[2]?openingDayIndex[match[2].slice(0,2).toLowerCase()]:start
+  if(start==null||end==null||end<start){extra.push(line);continue}
+  for(let day=start;day<=end;day++)days[day]=match[3].trim()
+ }
+ return {days,extra:extra.join(' / ')}
+}
+function setContactOpeningHours(value){
+ const parsed=parseOpeningHours(value)
+ contactOpeningHours.querySelectorAll('[data-opening-day]').forEach((input,index)=>input.value=parsed.days[index]||'')
+ contactOpeningHoursExtra.value=parsed.extra
+}
+function readContactOpeningHours(){
+ const lines=Array.from(contactOpeningHours.querySelectorAll('[data-opening-day]'),(input,index)=>input.value.trim()?openingDays[index][0]+' '+input.value.trim():'').filter(Boolean)
+ const extra=contactOpeningHoursExtra.value.trim();if(extra)lines.push(extra)
+ return lines.join('\n')
+}
+function openingHoursHTML(value){
+ const parsed=parseOpeningHours(value),rows=parsed.days.map((hours,index)=>hours?'<dt>'+openingDays[index][0]+'</dt><dd>'+esc(hours)+'</dd>':'').join('')+(parsed.extra?'<dt>Info</dt><dd>'+esc(parsed.extra)+'</dd>':'')
+ return '<div class="openingHours"><h3>Openingstijden</h3><dl class="openingHoursGrid">'+rows+'</dl></div>'
+}
+const dogContactIcon=uiIcon('dog')
+const catContactIcon=uiIcon('cat')
+const parcelBadgesHTML=services=>services?.length?'<div class="locationServiceBadges">'+services.map(service=>'<span class="parcelBadge" data-service="'+service+'">'+service+'</span>').join('')+'</div>':''
+function contactCardHTML({contact,index}){
+ const title=contactTitleText(contact),person=contactPersonLine(contact)
+ const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
+ const details=addressLink('Adres',contact.address,'address',true)+addressLink('Telefoon',contact.phone,'phone',true)+addressLink('E-mail',contact.email,'email',true)
+ return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.locationType?'<span class="locationBadge">'+esc(contact.locationType)+'</span>':'')+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+parcelBadgesHTML(contact.parcelServices)+(person?'<p class="contactPerson">'+(contactTypeOf(contact)==='company'?'Contactpersoon: ':'')+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+'</section>'
+}
+
+const emergencyFlag=document.createElement('label')
+emergencyFlag.className='emergencyFlag'
+emergencyFlag.innerHTML='<input id="contactEmergency" type="checkbox">Noodcontact'
+contactDialog.querySelector('.contactNameRow').after(emergencyFlag)
+const locationFields=document.createElement('div')
+locationFields.className='locationFields'
+locationFields.hidden=true
+locationFields.innerHTML='<label>Naam locatie<input id="contactLocationName" maxlength="120" placeholder="Bijvoorbeeld luierafvalpunt centrum"></label><label>Soort locatie<input id="contactLocationType" maxlength="80" list="locationTypes" placeholder="Luierafvalbak"></label><datalist id="locationTypes"><option value="Luierafvalbak"><option value="Afvalbrengpunt"><option value="Speeltuin"><option value="Parkeerplaats"><option value="Openbaar toilet"></datalist>'
+const parcelEditor=document.createElement('fieldset')
+parcelEditor.className='locationBadgeEditor'
+parcelEditor.hidden=true
+parcelEditor.innerHTML='<legend>Pakketdiensten</legend><div class="locationBadgeChoices">'+parcelServices.map(service=>'<label><input type="checkbox" value="'+service+'"><span class="parcelBadge" data-service="'+service+'">'+service+'</span></label>').join('')+'</div>'
+contactCompany.closest('label').before(locationFields)
+contactDialog.querySelector('.contactNameRow').after(parcelEditor)
+function emergencyContactHTML(contact){
+ const title=contactTitleText(contact),person=contactPersonLine(contact)
+ const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
+ const phone=contact.phone?'<p class="emergencyPhone">'+uiIcon('phone')+'<span>'+esc(contact.phone)+'</span></p>':''
+ const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+esc(contact.email)+'</a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'Route</a>':''].filter(Boolean).join('')
+ return '<section class="emergencyContact"><h3>'+esc(title)+'</h3>'+(person?'<p>'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+phone+(contact.address?'<p>'+esc(contact.address)+'</p>':'')+(actions?'<div class="emergencyActions">'+actions+'</div>':'')+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+(!contact.phone&&!contact.email&&!contact.address?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</section>'
+}
+let emergencyButtonRevision=0
+function setEmergencyButton(contacts){
+ emergencyButtonRevision++
+ sidebarEmergencyButton.hidden=!contacts?.some(contact=>contact.emergency)
+}
+async function refreshEmergencyButton(){
+ const revision=++emergencyButtonRevision
+ const contacts=await readAddressBook().catch(()=>null)
+ if(revision===emergencyButtonRevision)setEmergencyButton(contacts)
+}
+window.addEventListener('storage',event=>{
+ if(event.key===addressKey||event.key===null)refreshEmergencyButton()
+})
+async function openEmergencyContacts(){
+ let contacts
+ try{contacts=await readAddressBook()}catch{emergencyList.innerHTML='<p>Het adresboek kon niet worden geladen.</p>';emergencyDialog.showModal();return}
+ if(contacts===null){emergencyList.innerHTML='<p>Zet eerst het oude adresboek om via Adresboek.</p>';emergencyDialog.showModal();return}
+ contacts=contacts.filter(contact=>contact.emergency).sort(compareContacts)
+ emergencyList.innerHTML=contacts.length?contacts.map(emergencyContactHTML).join(''):'<p>Er zijn nog geen noodcontacten gemarkeerd. Open een contact in het adresboek en vink <strong>Noodcontact</strong> aan.</p>'
+ emergencyDialog.showModal()
+}
+function scrollAddressGroup(key){
+ document.getElementById(addressGroupId(key))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})
+}
+function addressDirectoryHTML(rows,emptyText){
+ const groups=new Map()
+ for(const row of rows){const key=addressGroupKey(row.contact);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}
+ const order=[...addressAlphabet,'#']
+ const content=order.filter(key=>groups.has(key)).map(key=>'<section class="addressGroup" id="'+addressGroupId(key)+'"><h2 class="addressGroupHeader">'+(key==='0-9'?'0–9':key)+'</h2><div class="addressGroupCards">'+groups.get(key).map(contactCardHTML).join('')+'</div></section>').join('')||'<section class="addressEmpty"><p>'+emptyText+'</p></section>'
+ const index=addressAlphabet.map(key=>'<button type="button" aria-label="Ga naar '+(key==='0-9'?'0 tot en met 9':key)+'" onclick="scrollAddressGroup(\''+key+'\')" '+(groups.has(key)?'':'disabled')+'>'+(key==='0-9'?'0–9':key)+'</button>').join('')
+ return '<div class="addressDirectory"><div class="addressGroups">'+content+'</div><div class="addressAlphabet" role="navigation" aria-label="Alfabetische index">'+index+'</div></div>'
+}
+async function renderAddressBook(query='',view=addressView){
+ addressView=view
+ if(extraTab==='address')saveCurrentView()
+ board.className=addressView==='companies'?'addressBookCompanies':addressView==='locations'?'addressBookLocations':''
+ try{addressContacts=await readAddressBook()}catch{board.textContent='Het adresboek kon niet worden geladen.';return}
+ if(addressContacts===null){addressGate();return}
+ const addLabel=addressView==='locations'?'Locatie':addressView==='companies'?'Bedrijf':'Contact'
+ head.innerHTML='<div class="refreshTitle"><h1>Adresboek</h1>'+refreshIcon+'</div><button class="primary" onclick="editContact()">+ '+addLabel+'</button>'
+ board.innerHTML='<div class="addressTools"><div class="addressViews"><button class="'+(addressView==='contacts'?'on':'')+'" onclick="renderAddressBook(\'\',\'contacts\')">Contacten</button><button class="'+(addressView==='companies'?'on':'')+'" onclick="renderAddressBook(\'\',\'companies\')">Bedrijven</button><button class="'+(addressView==='locations'?'on':'')+'" onclick="renderAddressBook(\'\',\'locations\')">Overige locaties</button></div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
+ filterAddressBook(query)
+}
+function filterAddressBook(query){
+ const results=board.querySelector('.addressResults')
+ if(!results)return
+ const term=query.trim().toLocaleLowerCase('nl-NL')
+ const inView=contact=>contactTypes[contactTypeOf(contact)].view===addressView
+ const rows=addressContacts.map((contact,index)=>({contact,index})).filter(({contact})=>inView(contact)&&(!term||[contactTitleText(contact),...Object.entries(contact).filter(([field])=>field!=='type'&&field!=='locationType').map(([,value])=>value)].flatMap(value=>Array.isArray(value)?value.flatMap(item=>typeof item==='string'?item:Object.values(item)):value).some(v=>typeof v==='string'&&v.toLocaleLowerCase('nl-NL').includes(term)))).sort((a,b)=>compareContacts(a.contact,b.contact))
+ const singular=addressView==='locations'?'locatie':addressView==='companies'?'bedrijf':'contact'
+ const emptyText=term?'Geen resultaten gevonden.':'Voeg je eerste '+singular+' toe.'
+ results.innerHTML=addressDirectoryHTML(rows,emptyText)
+}
+
+function addContactAdult(adult={}){
+ if(contactAdults.children.length>=20)return
+ if(typeof adult==='string')adult={name:adult,prefix:'',lastName:'',birthday:''}
+ const row=document.createElement('div')
+ row.className='adultContactRow'
+ row.innerHTML='<label>Voornaam<input maxlength="60" class="adultContactName"></label><label>Voorvoegsel<input maxlength="30" class="adultContactPrefix" placeholder="van, de, van der"></label><label>Achternaam<input maxlength="80" class="adultContactLastName"></label><label>Geboortedatum<input type="date" class="adultContactBirthday"></label><button type="button" aria-label="Volwassene verwijderen">Verwijder</button>'
+ row.querySelector('.adultContactName').value=adult.name||''
+ row.querySelector('.adultContactPrefix').value=adult.prefix||''
+ row.querySelector('.adultContactLastName').value=adult.lastName||''
+ const birthday=row.querySelector('.adultContactBirthday');birthday.value=adult.birthday||'';birthday.max=new Date().toISOString().slice(0,10)
+ row.querySelector('button').onclick=()=>row.remove()
+ contactAdults.appendChild(row)
+}
+function setContactAdults(adults){
+ contactAdults.replaceChildren()
+ for(const name of adults||[])addContactAdult(name)
+}
+function readContactAdults(){
+ return Array.from(contactAdults.querySelectorAll('.adultContactRow'),row=>({name:row.querySelector('.adultContactName').value.trim(),prefix:row.querySelector('.adultContactPrefix').value.trim(),lastName:row.querySelector('.adultContactLastName').value.trim(),birthday:row.querySelector('.adultContactBirthday').value})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday)
+}
+function addContactChild(child={}){
+ if(contactChildren.children.length>=20)return
+ const row=document.createElement('div')
+ row.className='childContactRow'
+ row.innerHTML='<label>Naam<input maxlength="60" class="childContactName"></label><label>Geboortedatum<input type="date" class="childContactBirthday"></label><button type="button" aria-label="Kind verwijderen">Verwijder</button>'
+ row.querySelector('.childContactName').value=child.name||''
+ const birthday=row.querySelector('.childContactBirthday');birthday.value=child.birthday||'';birthday.max=new Date().toISOString().slice(0,10)
+ row.querySelector('button').onclick=()=>row.remove()
+ contactChildren.appendChild(row)
+}
+function setContactChildren(children){
+ contactChildren.replaceChildren()
+ for(const child of children||[])addContactChild(child)
+}
+function readContactChildren(){
+ return Array.from(contactChildren.querySelectorAll('.childContactRow'),row=>({name:row.querySelector('.childContactName').value.trim(),birthday:row.querySelector('.childContactBirthday').value})).filter(child=>child.name||child.birthday)
+}
+function changeContactType(){
+ const previous=contactDialog.dataset.contactType
+ if(previous==='location'&&contactType.value==='company'&&!contactCompany.value.trim()){
+  contactCompany.value=contactLocationName.value.trim()
+ }
+ if(previous==='company'&&contactType.value==='location'&&!contactLocationName.value.trim()){
+  contactLocationName.value=contactCompany.value.trim()
+ }
+ toggleFamilyFields()
+}
+function toggleFamilyFields(){
+ const type=contactType.value,isLocation=type==='location',isCompany=type==='company'
+ const family=type==='contact'&&contactFamily.checked
+ contactDialog.dataset.contactType=type
+ contactTitle.textContent=contactTypes[type].name+(addressIndex<0?' toevoegen':' wijzigen')
+ locationFields.hidden=!isLocation
+ parcelEditor.hidden=type==='contact'
+ contactCompany.closest('label').hidden=!isCompany
+ contactPersonHeading.hidden=!isCompany
+ contactOpeningHours.closest('fieldset').hidden=type==='contact'
+ contactDialog.querySelector('.contactNameRow').hidden=isLocation
+ contactFamily.closest('label').hidden=type!=='contact'
+ emergencyFlag.hidden=isLocation
+ if(family&&!contactAdults.children.length)addContactAdult(contactFirstName.value.trim())
+ contactFirstName.closest('.firstNameField').hidden=family
+ const adultFields=contactAdults.closest('.familyAdults')
+ adultFields.hidden=isLocation
+ adultFields.querySelector('legend').textContent=isCompany?'Extra contactpersonen':family?'Volwassenen':'Extra volwassenen'
+ adultFields.querySelector('button').textContent=isCompany?'＋ Contactpersoon toevoegen':'＋ Volwassene toevoegen'
+ contactChildren.closest('.familyChildren').hidden=!family
+ contactDogs.closest('.familyPets').hidden=type!=='contact'
+}
+function editContact(index=-1){
+ addressIndex=index
+ const saved=addressContacts[index]
+ const contact=saved||normalizeContact()
+ contactType.value=saved?contactTypeOf(saved):addressView==='companies'?'company':addressView==='locations'?'location':'contact'
+ contactLocationName.value=contact.locationName;contactLocationType.value=contact.locationType;contactCompany.value=contact.company;parcelEditor.querySelectorAll('input').forEach(input=>input.checked=contact.parcelServices.includes(input.value));contactFamily.checked=contact.family;contactEmergency.checked=contact.emergency;setContactAdults(contact.adults);setContactChildren(contact.children);contactDogs.value=contact.dogs;contactCats.value=contact.cats;contactFirstName.value=contact.firstName;contactPrefix.value=contact.prefix;contactLastName.value=contact.lastName;contactAddress.value=contact.address;contactPhone.value=contact.phone;contactEmail.value=contact.email;setContactOpeningHours(contact.openingHours);contactNotes.value=contact.notes;toggleFamilyFields()
+ removeContact.hidden=index<0;contactError.textContent='';contactDialog.showModal()
+ const firstField=contactType.value==='location'?contactLocationName:contactType.value==='company'?contactCompany:contactFamily.checked?contactLastName:contactFirstName
+ firstField.focus()
+}
+async function saveContact(remove=false){
+ const type=contactType.value,isLocation=type==='location',isCompany=type==='company'
+ const family=type==='contact'&&contactFamily.checked
+ if(isLocation&&!contactLocationName.value.trim()&&!remove){contactError.textContent='Vul een naam voor de locatie in.';contactLocationName.focus();return}
+ const previous=addressContacts[addressIndex],sameCompany=isCompany&&previous&&contactTypeOf(previous)==='company'
+ const selectedServices=type==='contact'?[]:Array.from(parcelEditor.querySelectorAll('input:checked'),input=>input.value)
+ const contact=normalizeContact({
+  type,locationName:isLocation?contactLocationName.value:'',locationType:isLocation?contactLocationType.value:'',
+  parcelServices:selectedServices,company:isCompany?contactCompany.value:'',family,emergency:!isLocation&&contactEmergency.checked,
+  adults:isLocation?[]:readContactAdults(),children:family||sameCompany?readContactChildren():[],
+  dogs:type==='contact'||sameCompany?contactDogs.value:'',cats:type==='contact'||sameCompany?contactCats.value:'',
+  firstName:isLocation||family?'':contactFirstName.value,prefix:isLocation?'':contactPrefix.value,lastName:isLocation?'':contactLastName.value,
+  address:contactAddress.value,phone:contactPhone.value,email:contactEmail.value,openingHours:type==='contact'?(previous?.openingHours||''):readContactOpeningHours(),notes:contactNotes.value
+ })
+ if(remove&&!confirm(contact.location?'Deze locatie verwijderen?':isCompany?'Dit bedrijf verwijderen?':'Dit contact verwijderen?'))return
+ const next=addressContacts.slice()
+ if(remove)next.splice(addressIndex,1);else if(addressIndex<0)next.push(contact);else next[addressIndex]=contact
+ next.sort(compareContacts)
+ try{
+  await writeAddressBook(next);scheduleAddressSync();contactDialog.close()
+  if(!remove)addressView=contactTypes[type].view
+  await renderAddressBook()
+  if(!remove&&previous&&contactTypeOf(previous)!==type)scrollAddressGroup(addressGroupKey(contact))
+ }catch{contactError.textContent='Opslaan is niet gelukt.'}
+}
