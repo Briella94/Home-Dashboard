@@ -17,7 +17,6 @@ function beginCleaningRestore(){
 let cleaningPreferenceRequest = 0
 const cleaningPreferenceFile = 'thuis-cleaning-preference-v1.json'
 let cleaningView = 'priority'
-let cleaningShowArchived = false
 
 async function cleaningRequest(action, values = {}, access = token) {
  const response = await fetch(persistentGoogleURL + '/auth/cleaning', {
@@ -155,7 +154,7 @@ function renderCleaning(){
   .cleaningView [data-status]:empty{display:none}
   .cleaningView button:focus-visible{outline:2px solid var(--ui-main);outline-offset:2px}
   @media(max-width:420px){.cleaningView header{gap:6px}.cleaningView header button{padding-inline:9px;font-size:.8rem}.cleaningView header [data-add]{margin-left:0}.cleaningView .cleaningRow{gap:5px}.cleaningView li{padding-inline:6px}}
- </style><header><div class="cleaningFilters"><button type="button" data-view="priority" aria-pressed="true">Op prioriteit</button><button type="button" data-view="room" aria-pressed="false">Per kamer</button><button type="button" data-archive aria-pressed="false">Archief</button></div><button type="button" class="primary" data-add aria-expanded="false"><span aria-hidden="true">+</span> Taak</button></header>
+ </style><header><div class="cleaningFilters"><button type="button" data-view="priority" aria-pressed="true">Op prioriteit</button><button type="button" data-view="room" aria-pressed="false">Per kamer</button></div><button type="button" class="primary" data-add aria-expanded="false"><span aria-hidden="true">+</span> Taak</button></header>
  <form hidden style="display:none"><label>Taak<input name="title" maxlength="160" required></label><label>Kamer<input name="room" maxlength="80" required></label><label>Herhalen na hoeveel dagen? <input name="repeat" type="number" min="0" max="3650" value="0" required></label><small>Gebruik 0 voor een eenmalige taak.</small><button class="primary">Toevoegen</button></form>
  <p data-status role="status">Taken ophalen…</p><div data-tasks></div></section>`
  const root=board.querySelector('.cleaningView'), list=root.querySelector('[data-tasks]')
@@ -163,9 +162,8 @@ function renderCleaning(){
  let tasks=[],saving=false,loaded=false
  function draw(){
   const today=cleaningToday()
-  const groups=cleaningGroups(tasks,cleaningView,cleaningShowArchived,today)
-  root.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(!cleaningShowArchived&&button.dataset.view===cleaningView)))
-  root.querySelector('[data-archive]').setAttribute('aria-pressed',String(cleaningShowArchived))
+  const groups=cleaningGroups(tasks,cleaningView,false,today)
+  root.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===cleaningView)))
   list.replaceChildren()
   for(const [label,entries] of groups){
    const title=document.createElement('h2'),ul=document.createElement('ul')
@@ -184,7 +182,7 @@ function renderCleaning(){
     name.querySelector('.cleaningName').textContent=task.title
     name.setAttribute('aria-expanded','false')
     name.onclick=()=>{detail.hidden=!detail.hidden;name.setAttribute('aria-expanded',String(!detail.hidden))}
-    const place=cleaningView==='room'&&!cleaningShowArchived&&!todayDone?cleaningGroup(task,today):task.room
+    const place=cleaningView==='room'&&!todayDone?cleaningGroup(task,today):task.room
     const last=cleaningDateLabel(task.lastDone)
     name.querySelector('small').textContent=[place,last==='Nog niet uitgevoerd'?last:'Laatst afgerond: '+last].filter(Boolean).join(' · ')
     detail.querySelector('p').textContent=[task.type,task.repeat?'Elke '+task.repeat+' dagen':'',task.note].filter(Boolean).join(' · ')
@@ -196,7 +194,7 @@ function renderCleaning(){
    }
    list.append(title,ul)
   }
-  status.textContent=!loaded?'Taken ophalen…':groups.size?'':cleaningShowArchived?'Geen gearchiveerde taken.':'Geen taken.'
+  status.textContent=!loaded?'Taken ophalen…':groups.size?'':'Geen taken.'
  }
  async function load(){
   const data=await cleaningRequest('list')
@@ -233,10 +231,8 @@ function renderCleaning(){
  root.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{
   if(saving)return
   cleaningView=button.dataset.view
-  cleaningShowArchived=false
   draw()
  })
- root.querySelector('[data-archive]').onclick=()=>{if(saving)return;cleaningShowArchived=!cleaningShowArchived;draw()}
  root.querySelector('[data-add]').onclick=()=>{form.hidden=!form.hidden;form.style.display=form.hidden?'none':'grid';root.querySelector('[data-add]').setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)form.elements.title.focus()}
  let pendingId
  form.onsubmit=event=>{
