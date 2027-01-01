@@ -1,4 +1,19 @@
 let cleaningEnabled = false
+let cleaningRestorePending=false
+let cleaningRestoreTimer
+function cancelCleaningRestore(){
+ clearTimeout(cleaningRestoreTimer)
+ cleaningRestorePending=false
+}
+function beginCleaningRestore(){
+ cancelCleaningRestore()
+ cleaningRestorePending=true
+ cleaningRestoreTimer=setTimeout(()=>{
+  if(cleaningRestorePending&&extraTab==='cleaning'){
+   board.innerHTML='<p role="status">Schoonmaak wacht op Google Drive. Controleer je verbinding in Instellingen.</p>'
+  }
+ },15000)
+}
 let cleaningPreferenceRequest = 0
 const cleaningPreferenceFile = 'thuis-cleaning-preference-v1.json'
 let cleaningView = 'priority'
@@ -14,9 +29,12 @@ async function cleaningRequest(action, values = {}, access = token) {
  return response.json()
 }
 function setCleaningVisibility(enabled){
+ const restoring=cleaningRestorePending&&extraTab==='cleaning'
+ cancelCleaningRestore()
  cleaningEnabled=enabled===true
  document.getElementById('cleaningTab').hidden=!cleaningEnabled
  document.getElementById('cleaningPreferenceToggle').checked=cleaningEnabled
+ if(restoring&&cleaningEnabled&&namesDialog.hidden)openExtra('cleaning')
  if(!cleaningEnabled&&extraTab==='cleaning'&&namesDialog.hidden)home()
 }
 function clearCleaningAccess(){
