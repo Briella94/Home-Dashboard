@@ -179,6 +179,25 @@ function renderCleaning(){
     done.classList.toggle('isDone',checked)
     done.setAttribute('aria-label',task.title+(checked?' uitgevoerd':' afvinken'))
     done.onclick=()=>mutate('done',{id:task.id},task)
+    if(!done.disabled){
+     const label=document.createElement('label')
+     label.textContent='Uitgevoerd op '
+     const date=document.createElement('input')
+     date.type='date'
+     date.required=true
+     date.min=cleaningDate(task.lastDone)||'1899-12-31'
+     date.max=date.value=today
+     label.append(date)
+     const save=document.createElement('button')
+     save.type='button'
+     save.className='border'
+     save.textContent='Datum opslaan'
+     save.onclick=()=>{
+      if(date.reportValidity())mutate('doneOn',{id:task.id,date:date.value},task)
+     }
+     detail.insertBefore(label,archive)
+     detail.insertBefore(save,archive)
+    }
     name.querySelector('.cleaningName').textContent=task.title
     name.setAttribute('aria-expanded','false')
     name.onclick=()=>{detail.hidden=!detail.hidden;name.setAttribute('aria-expanded',String(!detail.hidden))}
@@ -245,4 +264,3 @@ function renderCleaning(){
  }
  load().catch(error=>{status.textContent=error.message})
 }
-
