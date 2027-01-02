@@ -1466,7 +1466,7 @@ nav button[hidden]{display:none!important}
 #hourlyRain .rainHourHead{padding-block:6px}
 #hourlyRain .rainDay{display:block;font-size:10px;font-weight:650;line-height:1.2;color:var(--ui-deep)}
 
-#homeAwayTime{font-size:clamp(11px,1.3vw,14px);line-height:1.2;margin-top:-3px;margin-bottom:3px;font-weight:500;opacity:.88;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+#homeAwayTime{font-size:clamp(11px,1.3vw,14px);line-height:1.2;margin:0;font-weight:500;opacity:.88;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 
 /* Shared page-header tokens. See src/README.md. Keep title typography and spacing here. */
 :root{
