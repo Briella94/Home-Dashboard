@@ -194,3 +194,29 @@ test('storage follows the linked calendar while manual backups work with automat
   assert.equal(await vm.runInContext('activeCloudStorage(true)', context), null)
   assert.equal((await vm.runInContext('activeCloudStorage()', context)).name, 'OneDrive')
 })
+
+
+
+test('rolling rain forecast begins with the Amsterdam current hour and crosses midnight', () => {
+  const context=vm.createContext({Date,Intl})
+  vm.runInContext(functions('function hourlyRainRows(', 'function renderWeekWeather('),context)
+  const days=['2027-01-02','2027-01-03','2027-01-04']
+  const time=days.flatMap(day=>Array.from({length:24},(_,i)=>day+'T'+String(i).padStart(2,'0')+':00'))
+  const hourly={time,precipitation_probability:time.map((_,i)=>i),precipitation:time.map((_,i)=>i/10)}
+  const rows=context.hourlyRainRows(hourly,new Date('2027-01-02T22:42:00Z'))
+  assert.equal(rows.length,24)
+  assert.equal(rows[0].date,'2027-01-02')
+  assert.equal(rows[0].hour,'23:00')
+  assert.equal(rows[0].chance,24)
+  assert.equal(rows[0].amount,2.4)
+  assert.equal(rows[1].date,'2027-01-03')
+  assert.equal(rows[1].hour,'00:00')
+  assert.equal(rows.at(-1).hour,'22:00')
+  assert.equal(rows.at(-1).chance,47)
+  assert.match(context.renderHourlyRain(rows),/Komende 24 uur/)
+  assert.match(context.renderHourlyRain(rows),/Morgen/)
+  const midnight=context.hourlyRainRows(hourly,new Date('2027-01-02T23:10:00Z'))
+  assert.equal(midnight[0].date,'2027-01-03')
+  assert.equal(midnight[0].hour,'00:00')
+  assert.equal(midnight.length,24)
+})

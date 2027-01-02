@@ -1440,3 +1440,6 @@ nav button[hidden]{display:none!important}
 .rainChance{display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center;gap:5px}
 .rainTrack{height:6px;border-radius:8px;background:var(--ui-soft);overflow:hidden}
 .rainTrack>span{display:block;height:100%;background:var(--ui-main)}
+
+#hourlyRain .rainHourHead{position:sticky;top:0;z-index:2;background:white;box-shadow:0 1px 0 var(--ui-line);padding-block:8px}
+#hourlyRain .rainDay{display:block;font-size:10px;font-weight:650;line-height:1.2;color:var(--ui-deep)}
