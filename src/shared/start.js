@@ -20,7 +20,7 @@ function restoreCurrentView(view){
  const hashTab=/^#tab=(energy|tasks|cleaning)$/.exec(location.hash)?.[1]
  const requested=hashTab||view?.extraTab
  if(hashTab)view={...view,extraTab:hashTab}
- if(['contacts','companies','locations'].includes(view?.addressView))addressView=view.addressView
+ if(Object.hasOwn(addressTabs,view?.addressView))addressView=view.addressView
  if(childOptions&&view?.careModeDay===key(0))careModeDay=view.careModeDay
  if(['recipes','address','energy','tasks','cleaning'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
   const pendingCleaning=requested==='cleaning'&&!cleaningEnabled&&tabEnabled('tasks')

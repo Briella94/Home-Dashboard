@@ -1004,10 +1004,10 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 }
 @media(max-width:600px){
  .addressTools input[type=search]{flex-basis:100%}
- .addressTools .addressViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
- .addressTools .addressViews button{padding-inline:6px}
+ .addressTools .addressViews{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:3px}
+ .addressTools .addressViews button{padding-inline:3px;font-size:clamp(10px,3vw,13px);min-width:0}
 }
-.addressViews{display:flex;gap:6px;padding:4px;background:#e8eef2;border-radius:12px}
+.addressViews{display:flex;flex-wrap:wrap;gap:6px;padding:4px;background:#e8eef2;border-radius:12px}
 .addressViews button{min-height:38px;padding:8px 12px 6px;border-radius:9px}
 .addressViews button.on{background:#fff;color:var(--ui-deep);box-shadow:0 1px 5px #273b4a1a}
 #dashboard:has(.addressDirectory){height:100dvh;display:flex;flex-direction:column}
@@ -1354,7 +1354,8 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 }
 
 #contactDialog .familyFlag[hidden] { display: none }
-#contactDialog #contactType {
+#contactDialog .companyCategoryField[hidden]{display:none}
+#contactDialog #contactType,#contactDialog #contactCompanyCategory {
   display: block;
   width: 100%;
   margin: 5px 0 14px;
