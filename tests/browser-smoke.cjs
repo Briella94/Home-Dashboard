@@ -226,12 +226,13 @@ async function run() {
         await page.locator('.adultContactEmail').fill('tweede@example.test')
         for(const day of ['Ma','Di','Wo','Do','Vr','Za','Zo'])await page.locator('[data-opening-day='+day+']').fill('Hele dag')
         await page.locator('#contactDialog button.primary').click()
-        await page.getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
-        await page.getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
-        await page.getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
-        assert.ok(await page.locator('.contactCard .contactDetails .locationServiceBadges').evaluate(el=>
-          el.previousElementSibling.querySelector('a').href.includes('maps/search')&&el.querySelectorAll('.parcelBadge').length===2
-        ))
+        await page.locator('#board').getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
+        assert.ok(await page.locator('.contactCard .contactDetailsFooter .locationServiceBadges').evaluate(el=>{
+          const footer=el.parentElement,details=footer.parentElement
+          return el.previousElementSibling.classList.contains('contactNotes')&&details.querySelector('a[href*="maps/search"]')&&el.querySelectorAll('.parcelBadge').length===2&&Math.abs(footer.getBoundingClientRect().bottom-details.getBoundingClientRect().bottom)<1
+        }))
         await checkSidebar()
         await (label==='mobile'?page.locator('#emergencyButton').tap():page.locator('#emergencyButton').click())
         await visible('#emergencyDialog[open]')
@@ -300,9 +301,9 @@ async function run() {
         await page.locator('#contactCompanyCategory').selectOption('care')
         await page.locator('#contactDialog button.primary').click()
         await page.getByRole('button',{name:'Zorg',exact:true,pressed:true}).waitFor()
-        await page.getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
-        assert.equal(await page.getByText('eerste@example.test',{exact:true}).count(),1)
-        assert.equal(await page.locator('.contactCard .emergencyBadge').count(),1)
+        await page.locator('#board').getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
+        assert.equal(await page.locator('#board').getByText('eerste@example.test',{exact:true}).count(),1)
+        assert.equal(await page.locator('#board .contactCard .emergencyBadge').count(),1)
         await page.getByRole('button',{name:'Bedrijf',exact:true}).click()
         await page.getByText('Voeg je eerste bedrijf toe.',{exact:true}).waitFor()
         await page.getByRole('button',{name:'Winkel',exact:true}).click()
@@ -312,7 +313,7 @@ async function run() {
         await page.locator('#contactCompany').fill('Testwinkel')
         await page.locator('#contactDialog button.primary').click()
         await page.getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
-        assert.equal(await page.getByText('Testbedrijf',{exact:true}).count(),0)
+        assert.equal(await page.locator('#board').getByText('Testbedrijf',{exact:true}).count(),0)
         await page.reload({waitUntil:'load'})
         await page.getByRole('button',{name:'Winkel',exact:true,pressed:true}).waitFor()
         await page.getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
@@ -320,8 +321,8 @@ async function run() {
         // Legacy locations keep their saved type, but no longer show an editable type or badge.
         await page.evaluate(async()=>{
           await writeAddressBook([...await readAddressBook(),
-            {location:true,locationName:'Testlocatie A',locationType:'Oude soort',address:'Teststraat 2',parcelServices:['PostNL'],openingHours:'Ma 09:00 - 17:00'},
-            {location:true,locationName:'Testlocatie B',locationType:'Andere oude soort',address:'Teststraat 3'}])
+            {location:true,locationName:'Testlocatie A',locationType:'Oude soort',address:'Teststraat 2',parcelServices:['PostNL'],notes:'Testnotitie A',openingHours:'Ma-vr 09:00 - 17:00'},
+            {location:true,locationName:'Testlocatie B',locationType:'Andere oude soort',address:'Teststraat 3',notes:'Testnotitie B'}])
         })
         await page.getByRole('button',{name:'Overig',exact:true}).click()
         await page.getByText('Testlocatie A',{exact:true}).waitFor({state:'visible'})
@@ -333,6 +334,14 @@ async function run() {
           const starts=cards.map(card=>card.querySelector('.contactDetails > p').getBoundingClientRect().top-card.getBoundingClientRect().top)
           return cards.length===2&&!!cards[0].querySelector('.openingHours')&&!cards[1].querySelector('.openingHours')&&Math.abs(starts[0]-starts[1])<1
         }),'Address starts should match with and without opening hours')
+        assert.ok(await page.locator('.addressBookLocations .addressGroupCards').evaluate(grid=>{
+          const [a,b]=grid.querySelectorAll('.contactCard')
+          const footer=a.querySelector('.contactDetailsFooter'),notes=footer.querySelector('.contactNotes'),badges=footer.querySelector('.locationServiceBadges')
+          const bFooter=b.querySelector('.contactDetailsFooter')
+          return notes.getBoundingClientRect().bottom<=badges.getBoundingClientRect().top&&
+            Math.abs(footer.getBoundingClientRect().bottom-a.querySelector('.contactDetails').getBoundingClientRect().bottom)<1&&
+            !!bFooter.querySelector('.contactNotes')&&!bFooter.querySelector('.locationServiceBadges')
+        }),'Notes and parcel service badges should be anchored under the address')
         await page.getByRole('button',{name:'Wijzig Testlocatie A',exact:true}).click()
         await visible('#contactDialog[open]')
         assert.equal(await page.locator('#contactLocationType').count(),0)
@@ -470,8 +479,8 @@ async function run() {
         await page.getByRole('button',{name:'Contacten',exact:true}).click()
         await page.getByText('Test Contact', {exact:true}).waitFor({state:'visible'})
         await page.getByRole('button',{name:'Zorg',exact:true}).click()
-        await page.getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
-        await page.getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
         assert.deepEqual(errors, [], label + ' JavaScript errors')
         console.log(label + ': all tab and persistence checks passed')
       } finally {

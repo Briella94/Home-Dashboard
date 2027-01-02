@@ -1030,10 +1030,17 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 .contactCard p{margin:5px 0;white-space:pre-line}
 .contactCard .contactCardBody{min-width:0}
 /* Keep the address start identical with and without an opening-hours column. */
-.contactCard.companyCard .contactCardBody{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.contactCard.companyCard .contactCardBody{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:stretch}
 .contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:minmax(0,1fr) minmax(140px,.8fr)}
 .contactCard.companyCard .contactCardBody .contactDetails>p:first-child{margin-top:0}
 .contactCard.companyCard .contactCardBody .openingHours h3{line-height:1.5}
+.contactCard.companyCard .contactCardBody .openingHours{align-self:start}
+.contactCard.companyCard .contactCardBody .contactDetails{display:flex;flex-direction:column}
+.contactDetailsFooter{margin-top:auto;padding-top:8px;min-width:0}
+.contactDetailsFooter .contactNotes{margin:0;white-space:pre-line}
+.contactDetailsFooter .locationServiceBadges{margin:6px 0 0}
+.contactDetailsFooter .locationServiceBadges:first-child{margin-top:0}
+
 .contactCard .contactDetails{min-width:0}
 .contactCard .openingHours{min-width:0;margin-top:12px;padding-top:10px;border-top:1px solid var(--ui-line)}
 .contactCard.companyCard .openingHours{margin:0;padding:0 0 0 16px;border-top:0;border-left:1px solid var(--ui-line)}
