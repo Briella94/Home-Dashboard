@@ -18,7 +18,7 @@ body nav {
   box-shadow: 0 -2px 12px #163c3014;
 }
 nav b, nav #clock { display: none }
-nav button { flex: 1; width: auto; min-width: 0; height: 52px; font-size: 11px; padding: 3px 0 }
+nav button { flex: 1; width: auto; min-width: 0; height: 52px; font-size: 11px; padding:4px 0 2px }
 nav button svg { width: 22px; height: 22px; margin: 0 auto 3px }
 nav #connectAgain, nav #ahImport { flex: 0 0 44px; margin: 0; padding: 2px }
 nav #connectAgain img, nav #ahImport svg { width: 30px; height: 30px; margin: auto }
@@ -62,7 +62,7 @@ body #dashboard:has(#board.grid) {
 #head .agendaActions .careOpen { position: static }
 #head .agendaActions .dailyMeal { flex: 0 1 auto; min-width: 0 }
 #head .switch { display: flex; padding: 2px }
-#dashboard #head .switch button { min-height: 40px; min-width: 48px; padding: 4px }
+#dashboard #head .switch button { min-height: 40px; min-width: 48px; padding:5px 4px 3px }
 #dashboard #head .dateNav button[aria-label] { min-width: 44px }
 
 :is(#board,.swipePreview).timeline {
@@ -189,14 +189,14 @@ body #dashboard:has(.energyMonitor){height:calc(100dvh - var(--phone-bottom));pa
 
 /* Center identical icon/label groups in each navigation slot. */
 :root body nav button:not(#connectAgain,#ahImport){
- flex:1 1 0;min-width:0;gap:3px;padding:3px 0;
+ flex:1 1 0;min-width:0;gap:3px;padding:4px 0 2px;
 }
 :root body nav button:not(#connectAgain,#ahImport)>svg{
  width:22px;height:22px;margin:0;flex:none;
 }
 :root body nav #emergencyButton span{max-width:100%;overflow-wrap:normal}
 @media(orientation:landscape) and (min-width:640px){
- :root body nav button:not(#connectAgain,#ahImport){gap:2px;padding-block:2px}
+ :root body nav button:not(#connectAgain,#ahImport){gap:2px;padding-block:3px 1px}
  :root body nav button:not(#connectAgain,#ahImport)>svg{width:19px;height:19px}
 }
 
