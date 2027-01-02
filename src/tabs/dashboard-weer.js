@@ -203,7 +203,7 @@ function hourlyRainRows(hourly,now=new Date()){
 }
 function renderHourlyRain(rows){
  if(!rows.length)return '<p>Neerslagverwachting tijdelijk niet beschikbaar.</p>'
- return '<h3>Komende 24 uur</h3><div class="rainHours" role="table" aria-label="Neerslag komende 24 uur"><div class="rainHour rainHourHead" role="row"><span role="columnheader">Vanaf</span><span role="columnheader">Kans</span><span role="columnheader">mm</span></div>'+rows.map((r,i)=>{
+ return '<div class="rainHours" role="table" aria-label="Neerslag komende 24 uur"><div class="rainSticky" role="rowgroup"><h3>Komende 24 uur</h3><div class="rainHour rainHourHead" role="row"><span role="columnheader">Vanaf</span><span role="columnheader">Kans</span><span role="columnheader">mm</span></div></div>'+rows.map((r,i)=>{
   const dayLabel=i===0?'Vandaag':r.date!==rows[i-1].date?'Morgen':''
   return '<div class="rainHour" role="row"><span role="cell">'+(dayLabel?'<small class="rainDay">'+dayLabel+'</small>':'')+r.hour+'</span><span role="cell" class="rainChance"><span class="rainTrack"><span style="width:'+(r.chance??0)+'%"></span></span><strong>'+(r.chance===null?'—':r.chance+'%')+'</strong></span><span role="cell">'+(r.amount===null?'—':r.amount.toLocaleString('nl-NL',{maximumFractionDigits:1}))+'</span></div>'
  }).join('')+'</div>'

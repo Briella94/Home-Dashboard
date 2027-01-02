@@ -147,7 +147,7 @@ async function readEnergyDays(ip){
 function energyDifference(first,last,keys){
  const differences=keys.map(key=>{
   const a=first.counters[key],b=last.counters[key]
-  return a===null||b===null||b<a?null:b-a
+  return !Number.isFinite(a)||!Number.isFinite(b)||b<a?null:b-a
  })
  return differences.every(value=>value!==null)?differences.reduce((sum,value)=>sum+value,0):null
 }

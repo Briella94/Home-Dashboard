@@ -178,3 +178,10 @@ body nav #emergencyButton svg{width:22px;height:22px;margin:0 auto 3px}
 body nav #emergencyButton span{font-size:inherit;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body nav button svg{flex-shrink:0}
 @media(max-width:355px){body nav button:not(#connectAgain,#ahImport){font-size:0}}
+
+/* Page-header tokens also follow the phone safe area. */
+:root{--page-top:var(--phone-top);--page-gutter:var(--phone-left)}
+body #dashboard:has(#head:not(:empty)),body #namesDialog{
+ padding-inline:var(--phone-left) var(--phone-right);
+}
+body #dashboard:has(.energyMonitor){height:calc(100dvh - var(--phone-bottom));padding-bottom:8px}
