@@ -151,16 +151,14 @@ async function run() {
         await visible('#emergencyDialog[open]')
         assert.equal(await page.locator('#emergencyList .openingStatus').textContent(),'Open')
         assert.equal(await page.locator('#emergencyList .emergencyPhone').innerText(),'0101234567')
-        assert.equal(await page.locator('#emergencyList .emergencyActions a[href^="mailto:"]').innerText(),'E-mail')
+        assert.equal(await page.locator('#emergencyList .emergencyActions a[href^="mailto:"]').count(),0)
+        assert.equal(await page.locator('#emergencyList .emergencyPhone svg').count(),0)
+        assert.equal(await page.locator('#emergencyList .emergencyHoursHeading .openingStatus').textContent(),'Open')
         assert.ok(await page.locator('#emergencyList .emergencyActions a').evaluateAll(links=>links.every(link=>{
-          const svg=link.querySelector('svg'),bounds=svg?.getBoundingClientRect()
-          return bounds?.width>=16&&bounds.height>=16&&getComputedStyle(svg).stroke!=='none'&&!!svg.querySelector('path,rect,circle')
+          const svg=link.querySelector('svg'),bounds=svg?.getBoundingClientRect(),box=link.getBoundingClientRect(),label=link.querySelector('span').getBoundingClientRect()
+          return bounds?.width>=16&&bounds.height>=16&&getComputedStyle(svg).stroke!=='none'&&Math.abs((bounds.left-box.left)-(box.right-label.right))<2
         })))
 
-        assert.ok(await page.locator('#emergencyList .emergencyActions a').evaluateAll(links=>links.every(link=>{
-          const box=link.getBoundingClientRect(),label=link.querySelector('span').getBoundingClientRect()
-          return Math.abs((box.left+box.right-label.left-label.right)/2)<1.5
-        })))
         assert.ok(await page.locator('#emergencyList .emergencyContact').evaluate(card=>{
           const details=card.querySelector('.contactDetails').getBoundingClientRect(),last=card.querySelector('.openingHoursGrid dd:last-child').getBoundingClientRect(),box=card.getBoundingClientRect()
           return Math.abs((details.left-box.left)-(box.right-last.right))<2
@@ -176,8 +174,9 @@ async function run() {
         }))
 
         assert.ok(await page.locator('#emergencyList .emergencyContact').evaluate(card=>{
-          const name=card.querySelector('.emergencyName').getBoundingClientRect(),phone=card.querySelector('.emergencyPhone').getBoundingClientRect(),notes=card.querySelector('.emergencyNotes').getBoundingClientRect(),address=card.querySelector('.contactDetails').getBoundingClientRect()
-          return name.right<=phone.left+1&&notes.top>=Math.max(name.bottom,phone.bottom)-1&&notes.bottom<=address.top+1&&card.scrollWidth<=card.clientWidth+1
+          const name=card.querySelector('.emergencyName').getBoundingClientRect(),phone=card.querySelector('.emergencyPhone').getBoundingClientRect(),notes=card.querySelector('.emergencyNotes').getBoundingClientRect()
+          const hours=card.querySelector('.openingHours').getBoundingClientRect()
+          return name.right<=phone.left+1&&Math.abs(name.top-phone.top)<2&&notes.top>=phone.bottom-1&&Math.abs(notes.right-phone.right)<1&&hours.top>=notes.bottom-1&&card.scrollWidth<=card.clientWidth+1
         }))
 
         assert.match(await page.locator('#emergencyList .contactDetails').innerText(),/Teststraat 1\n1234 AB Teststad/)

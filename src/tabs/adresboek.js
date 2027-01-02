@@ -219,9 +219,9 @@ function readContactOpeningHours(){
  const extra=contactOpeningHoursExtra.value.trim();if(extra)lines.push(extra)
  return lines.join('\n')
 }
-function openingHoursHTML(value){
+function openingHoursHTML(value,withStatus=false){
  const parsed=parseOpeningHours(value),rows=parsed.days.map((hours,index)=>hours?'<dt>'+openingDays[index][0]+'</dt><dd>'+esc(hours)+'</dd>':'').join('')+(parsed.extra?'<dt>Info</dt><dd>'+esc(parsed.extra)+'</dd>':'')
- return '<div class="openingHours"><h3>Openingstijden</h3><dl class="openingHoursGrid">'+rows+'</dl></div>'
+ return '<div class="openingHours">'+(withStatus?'<div class="emergencyHoursHeading"><h3>Openingstijden</h3>'+openingStatusHTML(value)+'</div>':'<h3>Openingstijden</h3>')+'<dl class="openingHoursGrid">'+rows+'</dl></div>'
 }
 const dogContactIcon=uiIcon('dog')
 const catContactIcon=uiIcon('cat')
@@ -255,13 +255,17 @@ contactDialog.querySelector('.contactNameRow').after(parcelEditor)
 function emergencyContactHTML(contact){
  const title=contactTitleText(contact),person=contactPersonLine(contact),company=contactTypeOf(contact)==='company'
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
- const phone=contact.phone?'<p class="emergencyPhone"><a href="tel:'+encodeURIComponent(contact.phone)+'">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 18 18 0 0 1-7.9-2.8 18 18 0 0 1-5.5-5.5 18 18 0 0 1-2.8-8A2 2 0 0 1 5.6 3.4h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2l-1.3 1.3a14 14 0 0 0 5.4 5.4l1.3-1.3a2 2 0 0 1 2-.6l3 .5a2 2 0 0 1 1.1 1.5Z"/></svg>'+'<span>'+esc(contact.phone)+'</span></a></p>':''
- const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'+'<span>E-mail</span></a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>'+'<span>Route</span></a>':''].filter(Boolean).join('')
- return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+'"><div class="emergencyContactTitle"><div class="emergencyName"><h2>'+esc(title)+'</h2>'+openingStatusHTML(contact.openingHours)+'</div>'+phone+'</div>'+
-  (contact.notes?'<p class="emergencyNotes">'+esc(contact.notes)+'</p>':'')+(person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+
-  '<div class="contactCardBody"><div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+(actions?'<div class="emergencyActions">'+actions+'</div>':'')+(company?companyPeopleHTML(contact):'')+'</div>'+
-  (contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+
-  (!contact.phone&&!contact.email&&!contact.address&&(!company||!companyPeople(contact).some(p=>p.phone||p.email))?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</section>'
+ const phone=contact.phone?'<p class="emergencyPhone"><a href="tel:'+encodeURIComponent(contact.phone)+'">'+esc(contact.phone)+'</a></p>':''
+ const route=contact.address?'<div class="emergencyActions"><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Route</span></a></div>':''
+ const companyContacts=company?companyPeople(contact):[]
+ const emailOnly=contact.email&&!contact.phone&&!contact.address&&!companyContacts.some(p=>p.phone||p.email)
+ const hours=contact.openingHours?openingHoursHTML(contact.openingHours,true):''
+ const right=phone+(contact.notes?'<p class="emergencyNotes">'+esc(contact.notes)+'</p>':'')+hours
+ return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+(right?' hasEmergencyRight':'')+'"><div class="emergencyLayout"><div class="emergencyLeft"><div class="emergencyName"><h2>'+esc(title)+'</h2></div>'+
+  (person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+
+  '<div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+route+(emailOnly?addressLink('E-mail',contact.email,'email',true):'')+(company?companyPeopleHTML(contact):'')+'</div>'+
+  (!contact.phone&&!contact.email&&!contact.address&&!companyContacts.some(p=>p.phone||p.email)?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</div>'+
+  (right?'<div class="emergencyRight">'+right+'</div>':'')+'</div></section>'
 }
 let emergencyButtonRevision=0
 function setEmergencyButton(contacts){
