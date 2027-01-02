@@ -8,7 +8,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&isHome)refreshEne
 function saveCurrentView(){
  try{
   sessionStorage.setItem(viewStorageKey,JSON.stringify({
-   offset,day:key(offset),week,isHome,extraTab:cleaningRestorePending&&extraTab==='tasks'?'cleaning':extraTab,addressView,careModeDay,settings:!namesDialog.hidden
+   offset,day:key(offset),week,isHome,extraTab:cleaningRestorePending&&extraTab==='tasks'?'cleaning':extraTab,addressView,addressLocationFilter,careModeDay,settings:!namesDialog.hidden
   }))
  }catch{}
 }
@@ -20,7 +20,10 @@ function restoreCurrentView(view){
  const hashTab=/^#tab=(energy|tasks|cleaning)$/.exec(location.hash)?.[1]
  const requested=hashTab||view?.extraTab
  if(hashTab)view={...view,extraTab:hashTab}
- if(Object.hasOwn(addressTabs,view?.addressView))addressView=view.addressView
+ if(['contacts','locations'].includes(view?.addressView))addressView=view.addressView
+ // Preserve previously selected organization tabs as filters in the combined directory.
+ else if(['companies','shops','care'].includes(view?.addressView)){addressView='locations';addressLocationFilter=view.addressView}
+ if(Object.hasOwn(addressLocationFilters,view?.addressLocationFilter))addressLocationFilter=view.addressLocationFilter
  if(childOptions&&view?.careModeDay===key(0))careModeDay=view.careModeDay
  if(['recipes','address','energy','tasks','cleaning'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
   const pendingCleaning=requested==='cleaning'&&!cleaningEnabled&&tabEnabled('tasks')

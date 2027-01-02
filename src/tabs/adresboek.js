@@ -1,11 +1,11 @@
 const addressKey='thuis.addressbook.v1'
-let addressContacts=[],addressIndex=-1,addressView='contacts'
+let addressContacts=[],addressIndex=-1,addressView='contacts',addressLocationFilter='all'
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
 const bytesFrom64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0))
 const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost','Mondial Relay','Vinted Go','De Buren','Amazon Hub','FedEx']
 const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf / winkel / zorg',view:'companies'},location:{name:'Locatie',view:'locations'}}
-const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorg',view:'care'}}
-const addressTabs={contacts:{label:'Contacten',add:'Contact',singular:'contact',type:'contact'},companies:{label:'Bedrijf',add:'Bedrijf',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkel',add:'Winkel',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorg',add:'Zorglocatie',singular:'zorglocatie',type:'company',category:'care'},locations:{label:'Overig',add:'Locatie',singular:'locatie',type:'location'}}
+const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorginstelling',view:'care'}}
+const addressLocationFilters={all:{label:'Alle',singular:'locatie',type:'company',category:'company'},companies:{label:'Bedrijven',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkels',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorginstellingen',singular:'zorginstelling',type:'company',category:'care'},locations:{label:'Overig',singular:'locatie',type:'location'}}
 const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
 const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
 const companyCategoryOf=contact=>typeof contact.companyCategory==='string'&&Object.hasOwn(companyCategories,contact.companyCategory)?contact.companyCategory:'company'
@@ -315,25 +315,31 @@ function addressDirectoryHTML(rows,emptyText){
  const index=addressAlphabet.map(key=>'<button type="button" aria-label="Ga naar '+(key==='0-9'?'0 tot en met 9':key)+'" onclick="scrollAddressGroup(\''+key+'\')" '+(groups.has(key)?'':'disabled')+'>'+(key==='0-9'?'0–9':key)+'</button>').join('')
  return '<div class="addressDirectory"><div class="addressGroups">'+content+'</div><div class="addressAlphabet" role="navigation" aria-label="Alfabetische index">'+index+'</div></div>'
 }
+function setAddressLocationFilter(filter){
+ if(!Object.hasOwn(addressLocationFilters,filter))return
+ addressLocationFilter=filter
+ return renderAddressBook(board.querySelector('.addressTools input[type=search]')?.value||'','locations')
+}
 async function renderAddressBook(query='',view=addressView){
- addressView=Object.hasOwn(addressTabs,view)?view:'contacts'
+ addressView=view==='locations'?'locations':'contacts'
  if(extraTab==='address')saveCurrentView()
- board.className=addressTabs[addressView].type==='company'?'addressBookCompanies':addressView==='locations'?'addressBookLocations':''
+ board.className=addressView==='locations'?'addressBookLocations':''
  try{addressContacts=await readAddressBook()}catch{board.textContent='Het adresboek kon niet worden geladen.';return}
  if(addressContacts===null){addressGate();return}
- const addLabel=addressTabs[addressView].add
+ const addLabel=addressView==='locations'?'Locatie':'Contact'
  head.innerHTML='<div class="refreshTitle"><h1>Adresboek</h1>'+refreshIcon+'</div><button class="primary" onclick="editContact()">+ '+addLabel+'</button>'
- const addressNavigation=Object.entries(addressTabs).map(([key,tab])=>'<button class="'+(addressView===key?'on':'')+'" aria-pressed="'+(addressView===key)+'" onclick="renderAddressBook(\'\',\''+key+'\')">'+tab.label+'</button>').join('')
- board.innerHTML='<div class="addressTools"><div class="addressViews">'+addressNavigation+'</div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
+ const addressNavigation=[['contacts','Contacten'],['locations','Locaties en openingstijden']].map(([key,label])=>'<button class="'+(addressView===key?'on':'')+'" aria-pressed="'+(addressView===key)+'" onclick="renderAddressBook(\'\',\''+key+'\')">'+label+'</button>').join('')
+ const filters=addressView==='locations'?'<div class="addressFilterRow"><div class="addressLocationFilters" role="group" aria-label="Filter locaties">'+Object.entries(addressLocationFilters).map(([key,filter])=>'<button class="'+(addressLocationFilter===key?'on':'')+'" aria-pressed="'+(addressLocationFilter===key)+'" onclick="setAddressLocationFilter(\''+key+'\')">'+filter.label+'</button>').join('')+'</div></div>':''
+ board.innerHTML='<div class="addressTools"><div class="addressViews">'+addressNavigation+'</div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)">'+filters+'</div><div class="addressResults"></div>'
  filterAddressBook(query)
 }
 function filterAddressBook(query){
  const results=board.querySelector('.addressResults')
  if(!results)return
  const term=query.trim().toLocaleLowerCase('nl-NL')
- const inView=contact=>contactViewOf(contact)===addressView
+ const inView=contact=>addressView==='contacts'?contactTypeOf(contact)==='contact':contactTypeOf(contact)!=='contact'&&(addressLocationFilter==='all'||contactViewOf(contact)===addressLocationFilter)
  const rows=addressContacts.map((contact,index)=>({contact,index})).filter(({contact})=>inView(contact)&&(!term||[contactTitleText(contact),...Object.entries(contact).filter(([field])=>!['type','locationType','companyCategory'].includes(field)).map(([,value])=>value)].flatMap(value=>Array.isArray(value)?value.flatMap(item=>typeof item==='string'?item:Object.values(item)):value).some(v=>typeof v==='string'&&v.toLocaleLowerCase('nl-NL').includes(term)))).sort((a,b)=>compareContacts(a.contact,b.contact))
- const singular=addressTabs[addressView].singular
+ const singular=addressView==='contacts'?'contact':addressLocationFilters[addressLocationFilter].singular
  const emptyText=term?'Geen resultaten gevonden.':'Voeg je eerste '+singular+' toe.'
  results.innerHTML=addressDirectoryHTML(rows,emptyText)
 }
@@ -422,8 +428,9 @@ function editContact(index=-1){
  addressIndex=index
  const saved=addressContacts[index]
  const contact=saved||normalizeContact()
- contactType.value=saved?contactTypeOf(saved):addressTabs[addressView].type
- companyCategorySelect.value=saved?companyCategoryOf(saved):(addressTabs[addressView].category||'company')
+ const defaults=addressView==='locations'?addressLocationFilters[addressLocationFilter]:{type:'contact'}
+ contactType.value=saved?contactTypeOf(saved):defaults.type
+ companyCategorySelect.value=saved?companyCategoryOf(saved):(defaults.category||'company')
  contactLocationName.value=contact.locationName;contactCompany.value=contact.company;parcelEditor.querySelectorAll('input').forEach(input=>input.checked=contact.parcelServices.includes(input.value));contactFamily.checked=contact.family;contactEmergency.checked=contact.emergency;setContactAdults(contact.adults);setContactChildren(contact.children);contactDogs.value=contact.dogs;contactCats.value=contact.cats;contactFirstName.value=contact.firstName;contactPrefix.value=contact.prefix;contactLastName.value=contact.lastName;contactPersonPhone.value=contact.personPhone;contactPersonEmail.value=contact.personEmail;contactAddress.value=contact.address;contactPhone.value=contact.phone;contactEmail.value=contact.email;setContactOpeningHours(contact.openingHours);contactNotes.value=contact.notes;toggleFamilyFields()
  removeContact.hidden=index<0;contactError.textContent='';contactDialog.showModal()
  const firstField=contactType.value==='location'?contactLocationName:contactType.value==='company'?contactCompany:contactFamily.checked?contactLastName:contactFirstName
@@ -449,7 +456,10 @@ async function saveContact(remove=false){
  next.sort(compareContacts)
  try{
   await writeAddressBook(next);scheduleAddressSync();contactDialog.close()
-  if(!remove)addressView=contactViewOf(contact)
+  if(!remove){
+   addressView=type==='contact'?'contacts':'locations'
+   if(addressView==='locations'&&addressLocationFilter!=='all')addressLocationFilter=contactViewOf(contact)
+  }
   await renderAddressBook()
   if(!remove&&previous&&contactViewOf(previous)!==contactViewOf(contact))scrollAddressGroup(addressGroupKey(contact))
  }catch{contactError.textContent='Opslaan is niet gelukt.'}

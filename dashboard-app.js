@@ -2325,13 +2325,13 @@ document.addEventListener('click',event=>{
 },true)
 mountPopupCloseControls()
 const addressKey='thuis.addressbook.v1'
-let addressContacts=[],addressIndex=-1,addressView='contacts'
+let addressContacts=[],addressIndex=-1,addressView='contacts',addressLocationFilter='all'
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
 const bytesFrom64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0))
 const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost','Mondial Relay','Vinted Go','De Buren','Amazon Hub','FedEx']
 const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf / winkel / zorg',view:'companies'},location:{name:'Locatie',view:'locations'}}
-const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorg',view:'care'}}
-const addressTabs={contacts:{label:'Contacten',add:'Contact',singular:'contact',type:'contact'},companies:{label:'Bedrijf',add:'Bedrijf',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkel',add:'Winkel',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorg',add:'Zorglocatie',singular:'zorglocatie',type:'company',category:'care'},locations:{label:'Overig',add:'Locatie',singular:'locatie',type:'location'}}
+const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorginstelling',view:'care'}}
+const addressLocationFilters={all:{label:'Alle',singular:'locatie',type:'company',category:'company'},companies:{label:'Bedrijven',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkels',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorginstellingen',singular:'zorginstelling',type:'company',category:'care'},locations:{label:'Overig',singular:'locatie',type:'location'}}
 const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
 const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
 const companyCategoryOf=contact=>typeof contact.companyCategory==='string'&&Object.hasOwn(companyCategories,contact.companyCategory)?contact.companyCategory:'company'
@@ -2641,25 +2641,31 @@ function addressDirectoryHTML(rows,emptyText){
  const index=addressAlphabet.map(key=>'<button type="button" aria-label="Ga naar '+(key==='0-9'?'0 tot en met 9':key)+'" onclick="scrollAddressGroup(\''+key+'\')" '+(groups.has(key)?'':'disabled')+'>'+(key==='0-9'?'0–9':key)+'</button>').join('')
  return '<div class="addressDirectory"><div class="addressGroups">'+content+'</div><div class="addressAlphabet" role="navigation" aria-label="Alfabetische index">'+index+'</div></div>'
 }
+function setAddressLocationFilter(filter){
+ if(!Object.hasOwn(addressLocationFilters,filter))return
+ addressLocationFilter=filter
+ return renderAddressBook(board.querySelector('.addressTools input[type=search]')?.value||'','locations')
+}
 async function renderAddressBook(query='',view=addressView){
- addressView=Object.hasOwn(addressTabs,view)?view:'contacts'
+ addressView=view==='locations'?'locations':'contacts'
  if(extraTab==='address')saveCurrentView()
- board.className=addressTabs[addressView].type==='company'?'addressBookCompanies':addressView==='locations'?'addressBookLocations':''
+ board.className=addressView==='locations'?'addressBookLocations':''
  try{addressContacts=await readAddressBook()}catch{board.textContent='Het adresboek kon niet worden geladen.';return}
  if(addressContacts===null){addressGate();return}
- const addLabel=addressTabs[addressView].add
+ const addLabel=addressView==='locations'?'Locatie':'Contact'
  head.innerHTML='<div class="refreshTitle"><h1>Adresboek</h1>'+refreshIcon+'</div><button class="primary" onclick="editContact()">+ '+addLabel+'</button>'
- const addressNavigation=Object.entries(addressTabs).map(([key,tab])=>'<button class="'+(addressView===key?'on':'')+'" aria-pressed="'+(addressView===key)+'" onclick="renderAddressBook(\'\',\''+key+'\')">'+tab.label+'</button>').join('')
- board.innerHTML='<div class="addressTools"><div class="addressViews">'+addressNavigation+'</div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
+ const addressNavigation=[['contacts','Contacten'],['locations','Locaties en openingstijden']].map(([key,label])=>'<button class="'+(addressView===key?'on':'')+'" aria-pressed="'+(addressView===key)+'" onclick="renderAddressBook(\'\',\''+key+'\')">'+label+'</button>').join('')
+ const filters=addressView==='locations'?'<div class="addressFilterRow"><div class="addressLocationFilters" role="group" aria-label="Filter locaties">'+Object.entries(addressLocationFilters).map(([key,filter])=>'<button class="'+(addressLocationFilter===key?'on':'')+'" aria-pressed="'+(addressLocationFilter===key)+'" onclick="setAddressLocationFilter(\''+key+'\')">'+filter.label+'</button>').join('')+'</div></div>':''
+ board.innerHTML='<div class="addressTools"><div class="addressViews">'+addressNavigation+'</div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)">'+filters+'</div><div class="addressResults"></div>'
  filterAddressBook(query)
 }
 function filterAddressBook(query){
  const results=board.querySelector('.addressResults')
  if(!results)return
  const term=query.trim().toLocaleLowerCase('nl-NL')
- const inView=contact=>contactViewOf(contact)===addressView
+ const inView=contact=>addressView==='contacts'?contactTypeOf(contact)==='contact':contactTypeOf(contact)!=='contact'&&(addressLocationFilter==='all'||contactViewOf(contact)===addressLocationFilter)
  const rows=addressContacts.map((contact,index)=>({contact,index})).filter(({contact})=>inView(contact)&&(!term||[contactTitleText(contact),...Object.entries(contact).filter(([field])=>!['type','locationType','companyCategory'].includes(field)).map(([,value])=>value)].flatMap(value=>Array.isArray(value)?value.flatMap(item=>typeof item==='string'?item:Object.values(item)):value).some(v=>typeof v==='string'&&v.toLocaleLowerCase('nl-NL').includes(term)))).sort((a,b)=>compareContacts(a.contact,b.contact))
- const singular=addressTabs[addressView].singular
+ const singular=addressView==='contacts'?'contact':addressLocationFilters[addressLocationFilter].singular
  const emptyText=term?'Geen resultaten gevonden.':'Voeg je eerste '+singular+' toe.'
  results.innerHTML=addressDirectoryHTML(rows,emptyText)
 }
@@ -2748,8 +2754,9 @@ function editContact(index=-1){
  addressIndex=index
  const saved=addressContacts[index]
  const contact=saved||normalizeContact()
- contactType.value=saved?contactTypeOf(saved):addressTabs[addressView].type
- companyCategorySelect.value=saved?companyCategoryOf(saved):(addressTabs[addressView].category||'company')
+ const defaults=addressView==='locations'?addressLocationFilters[addressLocationFilter]:{type:'contact'}
+ contactType.value=saved?contactTypeOf(saved):defaults.type
+ companyCategorySelect.value=saved?companyCategoryOf(saved):(defaults.category||'company')
  contactLocationName.value=contact.locationName;contactCompany.value=contact.company;parcelEditor.querySelectorAll('input').forEach(input=>input.checked=contact.parcelServices.includes(input.value));contactFamily.checked=contact.family;contactEmergency.checked=contact.emergency;setContactAdults(contact.adults);setContactChildren(contact.children);contactDogs.value=contact.dogs;contactCats.value=contact.cats;contactFirstName.value=contact.firstName;contactPrefix.value=contact.prefix;contactLastName.value=contact.lastName;contactPersonPhone.value=contact.personPhone;contactPersonEmail.value=contact.personEmail;contactAddress.value=contact.address;contactPhone.value=contact.phone;contactEmail.value=contact.email;setContactOpeningHours(contact.openingHours);contactNotes.value=contact.notes;toggleFamilyFields()
  removeContact.hidden=index<0;contactError.textContent='';contactDialog.showModal()
  const firstField=contactType.value==='location'?contactLocationName:contactType.value==='company'?contactCompany:contactFamily.checked?contactLastName:contactFirstName
@@ -2775,7 +2782,10 @@ async function saveContact(remove=false){
  next.sort(compareContacts)
  try{
   await writeAddressBook(next);scheduleAddressSync();contactDialog.close()
-  if(!remove)addressView=contactViewOf(contact)
+  if(!remove){
+   addressView=type==='contact'?'contacts':'locations'
+   if(addressView==='locations'&&addressLocationFilter!=='all')addressLocationFilter=contactViewOf(contact)
+  }
   await renderAddressBook()
   if(!remove&&previous&&contactViewOf(previous)!==contactViewOf(contact))scrollAddressGroup(addressGroupKey(contact))
  }catch{contactError.textContent='Opslaan is niet gelukt.'}
@@ -4127,18 +4137,30 @@ async function addressContactsHash(contacts){
  const bytes=new TextEncoder().encode(JSON.stringify(contacts))
  return bytesTo64(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
 }
+// Older sync baselines predate companyCategory. Only an implicit default
+// is equivalent to that legacy form; explicit Winkel/Zorg changes are real.
+async function addressMatchesBase(contacts,hash,state){
+ if(hash===state.hash)return true
+ if(state.hashSchema===2||contacts.some(contact=>contact.companyCategory&&contact.companyCategory!=='company'))return false
+ const legacy=contacts.map(contact=>{
+  const copy={...contact}
+  if(copy.companyCategory==='company')delete copy.companyCategory
+  return copy
+ })
+ return await addressContactsHash(legacy)===state.hash
+}
 function addressCloudData(contacts){return {format:'home-dashboard-addressbook',version:1,updatedAt:new Date().toISOString(),contacts}}
 function validAddressCloud(data){return data?.format==='home-dashboard-addressbook'&&data.version===1&&typeof data.updatedAt==='string'&&validContacts(data.contacts)}
 const storageStateKey=(key,storage)=>storage.name==='OneDrive'?key+'.onedrive':key
 function addressSyncState(storage){try{return JSON.parse(localStorage.getItem(storageStateKey(addressSyncStateKey,storage))||'null')}catch{return null}}
-function saveAddressSyncState(storage,file,hash){localStorage.setItem(storageStateKey(addressSyncStateKey,storage),JSON.stringify({id:file.id,version:file.version,hash}))}
+function saveAddressSyncState(storage,file,hash){localStorage.setItem(storageStateKey(addressSyncStateKey,storage),JSON.stringify({id:file.id,version:file.version,hash,hashSchema:2}))}
 function scheduleAddressSync(){
  if(!automaticCloudSyncEnabled()||(!driveOn&&!oneDriveSession())||addressSyncPaused)return
  clearTimeout(addressSyncTimer);addressSyncTimer=setTimeout(syncAddressBook,500)
 }
 async function uploadAddressCloud(storage,meta,contacts){
  const current=await storage.find(addressSyncFile)
- if(current?.id!==meta?.id||current?.version!==meta?.version){addressSyncAgain=true;return null}
+ if(current?.id!==meta?.id||String(current?.version)!==String(meta?.version)){addressSyncAgain=true;return null}
  return storage.write(addressSyncFile,addressCloudData(contacts),meta)
 }
 async function installAddressCloud(storage,file,contacts,hash){
@@ -4170,39 +4192,48 @@ async function syncAddressBook(){
   const localVersion=localStorage.getItem(addressKey)
   const savedContacts=await readAddressBook()
   if(savedContacts===null)return
-  const local=savedContacts.slice().sort(compareContacts)
+  const local=normalizedAddressContacts(savedContacts)
   const localHash=await addressContactsHash(local),state=addressSyncState(storage),meta=await storage.find(addressSyncFile)
-  if(!meta){
-   const saved=await uploadAddressCloud(storage,null,local)
+  const stillLocal=()=>{
+   if(!storage.active())return false
+   if(localStorage.getItem(addressKey)!==localVersion){addressSyncAgain=true;return false}
+   return true
+  }
+  if(!stillLocal())return
+  const uploadLocal=async()=>{
+   if(!stillLocal())return
+   const saved=await uploadAddressCloud(storage,meta,local)
    if(saved)saveAddressSyncState(storage,saved,localHash)
-   return
   }
+  if(!meta)return await uploadLocal()
   const known=state?.id===meta.id&&typeof state.hash==='string'
-  const localChanged=!known||localHash!==state.hash
-  const remoteChanged=!known||String(meta.version)!==String(state.version)
-  if(!remoteChanged){
-   if(localChanged){
-    const saved=await uploadAddressCloud(storage,meta,local)
-    if(saved)saveAddressSyncState(storage,saved,localHash)
-   }
-   return
-  }
+  const localMatches=known&&await addressMatchesBase(local,localHash,state)
+  // A file version is only a read optimization, not evidence of changed contents.
+  // Read the cloud copy before every local write, and once for legacy baselines.
+  if(known&&state.hashSchema===2&&localMatches&&meta.version!=null&&String(meta.version)===String(state.version))return
   const remoteData=await storage.read(meta.id)
   if(!validAddressCloud(remoteData))throw Error('invalid')
   const remote=normalizedAddressContacts(remoteData.contacts),remoteHash=await addressContactsHash(remote)
-  if(!storage.active())return
-  if(localStorage.getItem(addressKey)!==localVersion){addressSyncAgain=true;return}
+  if(!stillLocal())return
   if(localHash===remoteHash){saveAddressSyncState(storage,meta,localHash);return}
+  const remoteMatches=known&&await addressMatchesBase(remote,remoteHash,state)
+  if(!stillLocal())return
+  if(remoteMatches)return await uploadLocal()
+  const installRemote=async()=>{
+   if(!stillLocal())return
+   if(document.hidden||busy()){cloudMessage('Sluit het bewerkscherm om het adresboek te synchroniseren.');return}
+   await installAddressCloud(storage,meta,remote,remoteHash)
+  }
   if(!known){
-   if(!local.length&&remote.length)return installAddressCloud(storage,meta,remote,remoteHash)
-   if(local.length&&!remote.length){const saved=await uploadAddressCloud(storage,meta,local);if(saved)saveAddressSyncState(storage,saved,localHash);return}
-   return chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
+   if(!local.length&&remote.length)return await installRemote()
+   if(local.length&&!remote.length)return await uploadLocal()
+   return await chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
   }
-  if(!localChanged){
-   if(!remote.length&&local.length)return chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
-   return installAddressCloud(storage,meta,remote,remoteHash)
+  if(localMatches){
+   if(!remote.length&&local.length)return await chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
+   return await installRemote()
   }
-  return chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
+  return await chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
  }catch{
   if(driveOn||oneDriveSession())cloudMessage('Adresboek synchroniseren is niet gelukt. Je lokale contacten blijven bewaard.')
  }finally{
@@ -4291,7 +4322,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&isHome)refreshEne
 function saveCurrentView(){
  try{
   sessionStorage.setItem(viewStorageKey,JSON.stringify({
-   offset,day:key(offset),week,isHome,extraTab:cleaningRestorePending&&extraTab==='tasks'?'cleaning':extraTab,addressView,careModeDay,settings:!namesDialog.hidden
+   offset,day:key(offset),week,isHome,extraTab:cleaningRestorePending&&extraTab==='tasks'?'cleaning':extraTab,addressView,addressLocationFilter,careModeDay,settings:!namesDialog.hidden
   }))
  }catch{}
 }
@@ -4303,7 +4334,10 @@ function restoreCurrentView(view){
  const hashTab=/^#tab=(energy|tasks|cleaning)$/.exec(location.hash)?.[1]
  const requested=hashTab||view?.extraTab
  if(hashTab)view={...view,extraTab:hashTab}
- if(Object.hasOwn(addressTabs,view?.addressView))addressView=view.addressView
+ if(['contacts','locations'].includes(view?.addressView))addressView=view.addressView
+ // Preserve previously selected organization tabs as filters in the combined directory.
+ else if(['companies','shops','care'].includes(view?.addressView)){addressView='locations';addressLocationFilter=view.addressView}
+ if(Object.hasOwn(addressLocationFilters,view?.addressLocationFilter))addressLocationFilter=view.addressLocationFilter
  if(childOptions&&view?.careModeDay===key(0))careModeDay=view.careModeDay
  if(['recipes','address','energy','tasks','cleaning'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
   const pendingCleaning=requested==='cleaning'&&!cleaningEnabled&&tabEnabled('tasks')
