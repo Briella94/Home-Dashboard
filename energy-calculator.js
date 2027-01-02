@@ -140,28 +140,41 @@ function calculateDatedEnergy(history,samples){
  }
  return total
 }
+// Calendar ranges use Amsterdam midnight, never the first recorded day as a calendar start.
+function energyMonthStart(day,offset=0){
+ const date=new Date(day.slice(0,7)+'-01T00:00:00Z')
+ date.setUTCMonth(date.getUTCMonth()+offset)
+ return date.toISOString().slice(0,10)
+}
+function energyCalendarRanges(now=Date.now()){
+ const day=energyDay.format(now)
+ return {
+  today:{from:tariffMidnight(day),to:now},
+  month:{from:tariffMidnight(energyMonthStart(day)),to:now},
+  previous:[1,2,3].map(offset=>({from:tariffMidnight(energyMonthStart(day,-offset)),to:tariffMidnight(energyMonthStart(day,1-offset))}))
+ }
+}
+function energyRangeCosts(history,samples,range){
+ const ordered=[...samples].filter(s=>Number.isFinite(s.at)).sort((a,b)=>a.at-b.at)
+ if(!ordered.length)throw Error('Geen meterstanden.')
+ const from=Math.max(range.from,ordered[0].at),to=Math.min(range.to,ordered.at(-1).at)
+ if(from>=to)throw Error('Geen metingen voor deze periode.')
+ const first=energySampleAt(ordered,from),last=energySampleAt(ordered,to)
+ const costs=calculateDatedEnergy(history,[first.sample,...ordered.filter(s=>s.at>from&&s.at<to),last.sample])
+ return {...costs,from,to,partial:from>range.from||to<range.to,estimatedBoundary:costs.estimatedBoundary||first.estimated||last.estimated}
+}
 function renderEnergyTab(){
- head.innerHTML='<div class="refreshTitle"><h1>Energie</h1>'+refreshIcon+'</div>'
+ head.innerHTML='<div class="refreshTitle"><h1>Energie</h1>'+refreshIcon+'</div><button class="border" onclick="editNames();document.getElementById(\'energyCostSettings\').open=true">Tarieven instellen</button>'
  board.innerHTML=`<div class="energyPage energyMonitor">
-  <style>
-   .energyMonitor{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;align-items:start}
-   .energyMonitor .energyMeterCard{padding:20px;box-shadow:0 3px 14px #18394b0d}
-   .energyMonitor .energyLive{background:#e8f4fb;color:#123e57}
-   .energyMonitor .energyHeadline{font-size:clamp(1.35rem,4vw,2rem);font-weight:750;margin:12px 0}
-   .energyMonitor .energyDaily{grid-column:1/-1}
-   .energyMonitor .energyRows{list-style:none;padding:0;margin:8px 0 0}
-   .energyMonitor .energyRows li{padding:12px 0;border-bottom:1px solid var(--ui-line)}
-   .energyMonitor .energyRows li:last-child{border-bottom:0}
-   .energyMonitor dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:10px 0 0}
-   .energyMonitor dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-   .energyMonitor small{color:inherit;opacity:.78}
-  </style>
-  ${energyMeterAddress()?'<section class="energyMeterCard energyLive"><h2>Stroom op dit moment</h2><p class="energyHeadline" id="energyMeterReading">Meter ophalen…</p><details><summary>Meterstanden</summary><div id="energyRegisterReadings">Meterstanden ophalen…</div></details></section>':'<section class="energyMeterCard"><h2>Stroom op dit moment</h2><button class="border" onclick="editNames();energyMeterPanel.open=true">P1-meter instellen</button></section>'}
-  ${energyCostCard()}
+  <div class="energyTop">
+  ${energyMeterAddress()?'<section class="energyMeterCard energyLive"><h2>Stroom op dit moment</h2><p class="energyHeadline" id="energyMeterReading">Meter ophalen…</p><details><summary>Meterstanden</summary><div id="energyRegisterReadings">Meterstanden ophalen…</div></details></section>':'<section class="energyMeterCard energyLive"><h2>Stroom op dit moment</h2><button class="border" onclick="editNames();energyMeterPanel.open=true">P1-meter instellen</button></section>'}
+  <section class="energyMeterCard energyCosts"><h2>Geschatte energiekosten vandaag</h2><div id="energyMeasuredCosts">Wachten op meterstanden…</div></section>
+  <section class="energyMeterCard energyCosts"><h2>Geschatte energiekosten deze maand</h2><div id="energyMonthCosts">Wachten op meterstanden…</div><h3>Afgelopen 3 maanden</h3><div id="energyPastCosts">Wachten op meterstanden…</div></section>
+  </div>
   ${energyMeterAddress()?'<section class="energyMeterCard energyDaily"><h2>Per dag</h2><small>Gemeten tussen de tijden bij elke dag.</small><ul class="energyRows" id="energyHistory"><li>Historie ophalen…</li></ul></section>':''}
  </div>`
  if(energyMeterAddress())showEnergyDays(energyMeterAddress())
- else document.getElementById('energyMeasuredCosts').textContent='Stel je P1-meter in om kosten te kunnen schatten.'
+ else showMeasuredEnergyCosts([])
  refreshEnergyCard()
 }
 function energyCostBreakdown(c){
@@ -171,28 +184,43 @@ function energyCostBreakdown(c){
 function energyCostRows(rows){
  return '<dl>'+rows.map(([name,value])=>'<dt>'+name+'</dt><dd>'+(value===null?'Geen meting':energyEuro.format(value||0))+'</dd>').join('')+'</dl>'
 }
-function energyCostCard(){
- return '<section class="energyMeterCard"><h2>Geschatte energiekosten</h2><div id="energyMeasuredCosts"><p>Wachten op meterstanden…</p></div><button class="border" onclick="editNames();document.getElementById(\'energyCostSettings\').open=true">Tarieven instellen</button></section>'
-}
-function showMeasuredEnergyCosts(days){
- const target=document.getElementById('energyMeasuredCosts')
- if(!target)return
- const latest=days.at(-1)
- const first=latest&&days.find(row=>row.day.slice(0,7)===latest.day.slice(0,7)).first
- const last=latest?.last
- if(!first||first.at===last.at){target.textContent='Er zijn nog te weinig metingen voor deze maand.';return}
+function energyCostPeriodMarkup(history,samples,range,showBreakdown=true,now=Date.now()){
  try{
-  const saldering=latest.day<'2027-01-01'
-  const month=latest.day.slice(0,7)
-  const samples=days.filter(row=>row.day.slice(0,7)===month).flatMap(row=>[row.first,row.last])
-  const costs=calculateDatedEnergy(energyTariffHistory(),samples)
-  const date=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',dateStyle:'medium',timeStyle:'short'})
-  target.innerHTML='<p class="energyHeadline">'+energyEuro.format(costs.total||0)+'</p><small>'+date.format(first.at)+' – '+date.format(last.at)+'</small>'+
-   energyCostRows(energyCostBreakdown(costs))+
-   (saldering?'<small>Saldering is geschat over deze meetperiode en naar verhouding verdeeld over normaal en dal.</small>':'')+
-   (costs.periodCount>1?'<p><small>'+costs.periodCount+' tariefperiodes toegepast.'+(costs.estimatedBoundary?' Verbruik rond een wijziging zonder exacte meterstand is naar tijdsduur verdeeld.':'')+'</small></p>':'')+
-   (costs.discountMissing?'<p><small>Voor korting zijn ook de leveringstarieven nodig.</small></p>':'')
- }catch(error){target.textContent=error.message}
+  const c=energyRangeCosts(history,samples,range)
+  const date=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',dateStyle:'short',timeStyle:'short'})
+  const incomplete=c.from>range.from|| (range.to<now-60000&&c.to<range.to) || (range.to>=now-60000&&c.to<now-120000)
+  const notes=[]
+  if(incomplete)notes.push('Onvolledige meetperiode.')
+  if(c.estimatedBoundary)notes.push('Verbruik bij periode- of tariefgrenzen geschat.')
+  if(c.gas===null)notes.push('Gas niet gemeten.')
+  if(c.discountMissing)notes.push('Korting niet berekend: leveringstarieven ontbreken.')
+  if(energyDay.format(c.from)<'2027-01-01')notes.push('Saldering geschat over de meetperiode.')
+  return '<p class="energyHeadline">'+energyEuro.format(c.total)+'</p><small>'+date.format(c.from)+' – '+date.format(c.to)+'</small>'+
+   (showBreakdown?energyCostRows(energyCostBreakdown(c)):'')+
+   (notes.length?'<p class="energyNote"><small>'+notes.join(' ')+'</small></p>':'')
+ }catch(error){return '<p class="energyNote">'+error.message+'</p>'}
+}
+function showMeasuredEnergyCosts(days,now=Date.now()){
+ const target=document.getElementById('energyMeasuredCosts'),month=document.getElementById('energyMonthCosts'),past=document.getElementById('energyPastCosts')
+ if(!target||!month||!past)return
+ const history=energyTariffHistory(),ranges=energyCalendarRanges(now)
+ const samples=days.flatMap(row=>[row.first,row.last])
+ target.innerHTML=energyCostPeriodMarkup(history,samples,ranges.today,true,now)
+ month.innerHTML=energyCostPeriodMarkup(history,samples,ranges.month,false,now)
+ const label=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',month:'long',year:'numeric'})
+ past.innerHTML='<ul class="energyMonthHistory">'+ranges.previous.map(range=>{
+  let value='Geen gegevens',note=''
+  try{
+   const c=energyRangeCosts(history,samples,range)
+   value=energyEuro.format(c.total)
+   if(c.partial)note='Onvolledige meetperiode'
+   else if(c.estimatedBoundary)note='Verbruik geschat'
+   if(c.gas===null)note+=(note?' · ':'')+'Gas ontbreekt'
+   if(c.discountMissing)note+=(note?' · ':'')+'Korting ontbreekt'
+   if(energyDay.format(c.from)<'2027-01-01')note+=(note?' · ':'')+'Saldering geschat'
+  }catch(error){if(!/Geen metingen|Geen meterstanden/.test(error.message))note=error.message}
+  return '<li><span>'+label.format(range.from)+'</span><strong>'+value+'</strong>'+(note?'<small>'+note+'</small>':'')+'</li>'
+ }).join('')+'</ul>'
 }
 function loadTariffForm(form,day){
  if(!validTariffDate(day))return
