@@ -166,7 +166,7 @@ function openingIntervals(value){
  const text=String(value||'').trim().toLowerCase()
  if(!text)return null
  if(/^(gesloten|dicht|niet open)$/.test(text))return []
- if(/^(24\s*\/\s*7|24\s*(?:uur|u)(?:\s*open)?|dag en nacht|doorlopend|altijd open)$/.test(text))return [[0,1440]]
+ if(/^(24\s*\/\s*7|24\s*(?:uur|u)(?:\s*open)?|dag en nacht|hele dag(?: open)?|doorlopend|altijd open)$/.test(text))return [[0,1440]]
  const intervals=[]
  for(const segment of text.split(/\s*(?:[,;/]|\ben\b)\s*/)){
   const match=segment.trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(?:uur|u)?\s*(?:[-–—]|tot)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:uur|u)?$/)
@@ -256,11 +256,11 @@ function emergencyContactHTML(contact){
  const title=contactTitleText(contact),person=contactPersonLine(contact),company=contactTypeOf(contact)==='company'
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
  const phone=contact.phone?'<p class="emergencyPhone"><a href="tel:'+encodeURIComponent(contact.phone)+'">'+uiIcon('phone')+'<span>'+esc(contact.phone)+'</span></a></p>':''
- const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+'<span>'+esc(contact.email)+'</span></a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'<span>Route</span></a>':''].filter(Boolean).join('')
- return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+'"><div class="emergencyContactTitle"><h2>'+esc(title)+'</h2>'+openingStatusHTML(contact.openingHours)+'</div>'+
-  (person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+phone+
+ const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+'<span>E-mail</span></a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'<span>Route</span></a>':''].filter(Boolean).join('')
+ return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+'"><div class="emergencyContactTitle"><div class="emergencyName"><h2>'+esc(title)+'</h2>'+openingStatusHTML(contact.openingHours)+'</div>'+phone+'</div>'+
+  (contact.notes?'<p class="emergencyNotes">'+esc(contact.notes)+'</p>':'')+(person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+
   '<div class="contactCardBody"><div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+(actions?'<div class="emergencyActions">'+actions+'</div>':'')+(company?companyPeopleHTML(contact):'')+'</div>'+
-  (contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+
+  (contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+
   (!contact.phone&&!contact.email&&!contact.address&&(!company||!companyPeople(contact).some(p=>p.phone||p.email))?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</section>'
 }
 let emergencyButtonRevision=0

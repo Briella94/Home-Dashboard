@@ -2275,11 +2275,14 @@ function requestPopupClose(dialog){
  if(typeof dialog.requestClose==='function')dialog.requestClose()
  else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true}))&&dialog.open)dialog.close()
 }
-function popupBackdropHit(event){
- const dialog=event.target
- if(!(dialog instanceof HTMLDialogElement)||!dialog.open)return null
+function popupOutside(dialog,event){
  const bounds=dialog.getBoundingClientRect()
- return event.clientX<bounds.left||event.clientX>=bounds.right||event.clientY<bounds.top||event.clientY>=bounds.bottom?dialog:null
+ return event.clientX<bounds.left||event.clientX>=bounds.right||event.clientY<bounds.top||event.clientY>=bounds.bottom
+}
+function popupBackdropHit(event){
+ const target=event.target instanceof Element?event.target.closest('dialog:modal'):null
+ const dialog=target||document.activeElement?.closest('dialog:modal')||Array.from(document.querySelectorAll('dialog:modal')).at(-1)
+ return dialog?.open&&popupOutside(dialog,event)?dialog:null
 }
 function mountPopupCloseControls(){
  for(const dialog of document.querySelectorAll('dialog')){
@@ -2292,15 +2295,33 @@ function mountPopupCloseControls(){
   bar.append(button);dialog.append(bar)
  }
 }
-let backdropPointerDialog=null
+let backdropPointer=null, dismissedTap=null
 document.addEventListener('pointerdown',event=>{
- backdropPointerDialog=event.button===0?popupBackdropHit(event):null
+ dismissedTap=null
+ const dialog=event.button===0?popupBackdropHit(event):null
+ backdropPointer=dialog?{dialog,id:event.pointerId}:null
+ if(dialog){
+  // On touch, do not spend the first tap merely moving focus into the dialog.
+  event.preventDefault()
+  try{dialog.setPointerCapture(event.pointerId)}catch{}
+ }
 },true)
-document.addEventListener('pointercancel',()=>{backdropPointerDialog=null},true)
+document.addEventListener('pointercancel',()=>{backdropPointer=null},true)
+document.addEventListener('pointerup',event=>{
+ const pointer=backdropPointer
+ backdropPointer=null
+ if(!pointer||pointer.id!==event.pointerId||!pointer.dialog.open||!popupOutside(pointer.dialog,event))return
+ event.preventDefault()
+ dismissedTap={x:event.clientX,y:event.clientY,until:Date.now()+700}
+ requestPopupClose(pointer.dialog)
+},true)
 document.addEventListener('click',event=>{
- const dialog=popupBackdropHit(event),startedOutside=backdropPointerDialog===dialog
- backdropPointerDialog=null
- if(dialog&&startedOutside){event.preventDefault();requestPopupClose(dialog)}
+ // A synthetic click may follow pointerup after the dialog is gone.
+ // Never let that same tap activate the underlying navigation or a link.
+ if(dismissedTap&&Date.now()<=dismissedTap.until&&Math.abs(event.clientX-dismissedTap.x)<20&&Math.abs(event.clientY-dismissedTap.y)<20){
+  event.preventDefault();event.stopImmediatePropagation()
+ }
+ dismissedTap=null
 },true)
 mountPopupCloseControls()
 const addressKey='thuis.addressbook.v1'
@@ -2471,7 +2492,7 @@ function openingIntervals(value){
  const text=String(value||'').trim().toLowerCase()
  if(!text)return null
  if(/^(gesloten|dicht|niet open)$/.test(text))return []
- if(/^(24\s*\/\s*7|24\s*(?:uur|u)(?:\s*open)?|dag en nacht|doorlopend|altijd open)$/.test(text))return [[0,1440]]
+ if(/^(24\s*\/\s*7|24\s*(?:uur|u)(?:\s*open)?|dag en nacht|hele dag(?: open)?|doorlopend|altijd open)$/.test(text))return [[0,1440]]
  const intervals=[]
  for(const segment of text.split(/\s*(?:[,;/]|\ben\b)\s*/)){
   const match=segment.trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(?:uur|u)?\s*(?:[-–—]|tot)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:uur|u)?$/)
@@ -2561,11 +2582,11 @@ function emergencyContactHTML(contact){
  const title=contactTitleText(contact),person=contactPersonLine(contact),company=contactTypeOf(contact)==='company'
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
  const phone=contact.phone?'<p class="emergencyPhone"><a href="tel:'+encodeURIComponent(contact.phone)+'">'+uiIcon('phone')+'<span>'+esc(contact.phone)+'</span></a></p>':''
- const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+'<span>'+esc(contact.email)+'</span></a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'<span>Route</span></a>':''].filter(Boolean).join('')
- return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+'"><div class="emergencyContactTitle"><h2>'+esc(title)+'</h2>'+openingStatusHTML(contact.openingHours)+'</div>'+
-  (person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+phone+
+ const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+'<span>E-mail</span></a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'<span>Route</span></a>':''].filter(Boolean).join('')
+ return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+'"><div class="emergencyContactTitle"><div class="emergencyName"><h2>'+esc(title)+'</h2>'+openingStatusHTML(contact.openingHours)+'</div>'+phone+'</div>'+
+  (contact.notes?'<p class="emergencyNotes">'+esc(contact.notes)+'</p>':'')+(person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+
   '<div class="contactCardBody"><div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+(actions?'<div class="emergencyActions">'+actions+'</div>':'')+(company?companyPeopleHTML(contact):'')+'</div>'+
-  (contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+
+  (contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+
   (!contact.phone&&!contact.email&&!contact.address&&(!company||!companyPeople(contact).some(p=>p.phone||p.email))?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</section>'
 }
 let emergencyButtonRevision=0

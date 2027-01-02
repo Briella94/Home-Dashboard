@@ -27,11 +27,14 @@ function requestPopupClose(dialog){
  if(typeof dialog.requestClose==='function')dialog.requestClose()
  else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true}))&&dialog.open)dialog.close()
 }
-function popupBackdropHit(event){
- const dialog=event.target
- if(!(dialog instanceof HTMLDialogElement)||!dialog.open)return null
+function popupOutside(dialog,event){
  const bounds=dialog.getBoundingClientRect()
- return event.clientX<bounds.left||event.clientX>=bounds.right||event.clientY<bounds.top||event.clientY>=bounds.bottom?dialog:null
+ return event.clientX<bounds.left||event.clientX>=bounds.right||event.clientY<bounds.top||event.clientY>=bounds.bottom
+}
+function popupBackdropHit(event){
+ const target=event.target instanceof Element?event.target.closest('dialog:modal'):null
+ const dialog=target||document.activeElement?.closest('dialog:modal')||Array.from(document.querySelectorAll('dialog:modal')).at(-1)
+ return dialog?.open&&popupOutside(dialog,event)?dialog:null
 }
 function mountPopupCloseControls(){
  for(const dialog of document.querySelectorAll('dialog')){
@@ -44,14 +47,32 @@ function mountPopupCloseControls(){
   bar.append(button);dialog.append(bar)
  }
 }
-let backdropPointerDialog=null
+let backdropPointer=null, dismissedTap=null
 document.addEventListener('pointerdown',event=>{
- backdropPointerDialog=event.button===0?popupBackdropHit(event):null
+ dismissedTap=null
+ const dialog=event.button===0?popupBackdropHit(event):null
+ backdropPointer=dialog?{dialog,id:event.pointerId}:null
+ if(dialog){
+  // On touch, do not spend the first tap merely moving focus into the dialog.
+  event.preventDefault()
+  try{dialog.setPointerCapture(event.pointerId)}catch{}
+ }
 },true)
-document.addEventListener('pointercancel',()=>{backdropPointerDialog=null},true)
+document.addEventListener('pointercancel',()=>{backdropPointer=null},true)
+document.addEventListener('pointerup',event=>{
+ const pointer=backdropPointer
+ backdropPointer=null
+ if(!pointer||pointer.id!==event.pointerId||!pointer.dialog.open||!popupOutside(pointer.dialog,event))return
+ event.preventDefault()
+ dismissedTap={x:event.clientX,y:event.clientY,until:Date.now()+700}
+ requestPopupClose(pointer.dialog)
+},true)
 document.addEventListener('click',event=>{
- const dialog=popupBackdropHit(event),startedOutside=backdropPointerDialog===dialog
- backdropPointerDialog=null
- if(dialog&&startedOutside){event.preventDefault();requestPopupClose(dialog)}
+ // A synthetic click may follow pointerup after the dialog is gone.
+ // Never let that same tap activate the underlying navigation or a link.
+ if(dismissedTap&&Date.now()<=dismissedTap.until&&Math.abs(event.clientX-dismissedTap.x)<20&&Math.abs(event.clientY-dismissedTap.y)<20){
+  event.preventDefault();event.stopImmediatePropagation()
+ }
+ dismissedTap=null
 },true)
 mountPopupCloseControls()

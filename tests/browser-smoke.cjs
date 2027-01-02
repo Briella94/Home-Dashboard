@@ -136,20 +136,36 @@ async function run() {
         await page.locator('#contactPhone').fill('0101234567')
         await page.locator('#contactEmail').fill('bedrijf@example.test')
         await page.locator('#contactAddress').fill('Teststraat 1\n1234 AB Teststad')
+        await page.locator('#contactNotes').fill('Bel eerst indien mogelijk.')
         await page.locator('#contactEmergency').check()
         await page.getByRole('button',{name:'＋ Contactpersoon toevoegen',exact:true}).click()
         await page.locator('.adultContactName').fill('Tweede')
         await page.locator('.adultContactPhone').fill('0622222222')
         await page.locator('.adultContactEmail').fill('tweede@example.test')
-        for(const day of ['Ma','Di','Wo','Do','Vr','Za','Zo'])await page.locator('[data-opening-day='+day+']').fill('00:00-24:00')
+        for(const day of ['Ma','Di','Wo','Do','Vr','Za','Zo'])await page.locator('[data-opening-day='+day+']').fill('Hele dag')
         await page.locator('#contactDialog button.primary').click()
         await page.getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
         await page.getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
         await page.getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
-        await page.locator('#emergencyButton').click()
+        await (label==='mobile'?page.locator('#emergencyButton').tap():page.locator('#emergencyButton').click())
         await visible('#emergencyDialog[open]')
         assert.equal(await page.locator('#emergencyList .openingStatus').textContent(),'Open')
         assert.equal(await page.locator('#emergencyList .emergencyPhone').innerText(),'0101234567')
+        assert.equal(await page.locator('#emergencyList .emergencyActions a[href^="mailto:"]').innerText(),'E-mail')
+        assert.equal(await page.locator('#emergencyList .emergencyNotes').innerText(),'Bel eerst indien mogelijk.')
+        assert.ok(await page.locator('#emergencyList .emergencyName h2').evaluate(el=>{
+          const saved=el.textContent
+          el.textContent='Een bijzonder lange bedrijfsnaam die over meerdere regels loopt'
+          const wrapped=el.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight)*1.5&&el.scrollWidth<=el.clientWidth+1
+          el.textContent=saved
+          return wrapped
+        }))
+
+        assert.ok(await page.locator('#emergencyList .emergencyContact').evaluate(card=>{
+          const name=card.querySelector('.emergencyName').getBoundingClientRect(),phone=card.querySelector('.emergencyPhone').getBoundingClientRect(),notes=card.querySelector('.emergencyNotes').getBoundingClientRect(),address=card.querySelector('.contactDetails').getBoundingClientRect()
+          return name.right<=phone.left+1&&notes.top>=Math.max(name.bottom,phone.bottom)-1&&notes.bottom<=address.top+1&&card.scrollWidth<=card.clientWidth+1
+        }))
+
         assert.match(await page.locator('#emergencyList .contactDetails').innerText(),/Teststraat 1\n1234 AB Teststad/)
         assert.ok(await page.locator('#emergencyList .companyPerson').count()===2)
         // Fill the popup with extra cards and check the sticky close button at the top and bottom.
@@ -162,16 +178,16 @@ async function run() {
         assert.ok(await visibleClose())
         await page.locator('#emergencyDialog').evaluate(el=>el.scrollTop=el.scrollHeight)
         assert.ok(await visibleClose())
-        await page.mouse.click(1,1)
+        await (label==='mobile'?page.touchscreen.tap(1,1):page.mouse.click(1,1))
         await page.locator('#emergencyDialog').waitFor({state:'hidden'})
-        await page.locator('#emergencyButton').click()
+        await (label==='mobile'?page.locator('#emergencyButton').tap():page.locator('#emergencyButton').click())
         await page.locator('#emergencyDialog .popupCloseBar button').click()
         await page.locator('#emergencyDialog').waitFor({state:'hidden'})
         await page.getByRole('button',{name:'+ Bedrijf',exact:true}).click()
         await visible('#contactDialog[open]')
         await page.locator('#contactCompany').click()
         assert.equal(await page.locator('#contactDialog').isVisible(),true)
-        await page.mouse.click(1,1)
+        await (label==='mobile'?page.touchscreen.tap(1,1):page.mouse.click(1,1))
         await page.locator('#contactDialog').waitFor({state:'hidden'})
 
         await tab('energyTab', '.energyPage')
