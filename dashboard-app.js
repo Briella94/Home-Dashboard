@@ -2329,7 +2329,7 @@ let addressContacts=[],addressIndex=-1,addressView='contacts'
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
 const bytesFrom64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0))
 const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost','Mondial Relay','Vinted Go','De Buren','Amazon Hub','FedEx']
-const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf',view:'companies'},location:{name:'Locatie',view:'locations'}}
+const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf of winkel',view:'companies'},location:{name:'Locatie',view:'locations'}}
 const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
 const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
 const contactFields={company:120,locationName:120,locationType:80,firstName:60,prefix:30,lastName:80,familyMembers:250,dogs:160,cats:160,address:300,phone:40,email:120,personPhone:40,personEmail:120,openingHours:700,notes:500}
@@ -2632,9 +2632,9 @@ async function renderAddressBook(query='',view=addressView){
  board.className=addressView==='companies'?'addressBookCompanies':addressView==='locations'?'addressBookLocations':''
  try{addressContacts=await readAddressBook()}catch{board.textContent='Het adresboek kon niet worden geladen.';return}
  if(addressContacts===null){addressGate();return}
- const addLabel=addressView==='locations'?'Locatie':addressView==='companies'?'Bedrijf':'Contact'
+ const addLabel=addressView==='locations'?'Locatie':addressView==='companies'?'Bedrijf of winkel toevoegen':'Contact'
  head.innerHTML='<div class="refreshTitle"><h1>Adresboek</h1>'+refreshIcon+'</div><button class="primary" onclick="editContact()">+ '+addLabel+'</button>'
- board.innerHTML='<div class="addressTools"><div class="addressViews"><button class="'+(addressView==='contacts'?'on':'')+'" onclick="renderAddressBook(\'\',\'contacts\')">Contacten</button><button class="'+(addressView==='companies'?'on':'')+'" onclick="renderAddressBook(\'\',\'companies\')">Bedrijven</button><button class="'+(addressView==='locations'?'on':'')+'" onclick="renderAddressBook(\'\',\'locations\')">Overige locaties</button></div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
+ board.innerHTML='<div class="addressTools"><div class="addressViews"><button class="'+(addressView==='contacts'?'on':'')+'" onclick="renderAddressBook(\'\',\'contacts\')">Contacten</button><button class="'+(addressView==='companies'?'on':'')+'" onclick="renderAddressBook(\'\',\'companies\')">Bedrijven en winkels</button><button class="'+(addressView==='locations'?'on':'')+'" onclick="renderAddressBook(\'\',\'locations\')">Overige locaties</button></div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
  filterAddressBook(query)
 }
 function filterAddressBook(query){
