@@ -35,3 +35,5 @@ Bedrijven hebben eigen telefoon/e-mail en afzonderlijke `personPhone`/`personEma
 De noodcontacttitel en het algemene telefoonnummer staan naast elkaar in twee gelijke kolommen (titel mag afbreken). Notities staan direct onder de titelrij; de e-mailactie gebruikt een korte knoptekst. De invoer ‘Hele dag’ betekent 00:00 tot en met 23:59.
 
 Een tik buiten de dialoog wordt afgehandeld bij pointerup, niet bij een eventueel later gegenereerde click. Dezelfde tik mag geen onderliggende navigatie activeren.
+
+Op de noodkaart staan de openingstijden rechts uitgelijnd met dezelfde kaartmarge als het adres links. Actieknoppen hebben een symmetrische icoonruimte zodat de tekst zelf in het midden staat.
