@@ -231,3 +231,51 @@ test('home alternate clock follows the selected zone and is empty when switched 
   assert.equal(context.homeZoneTime(instant,'America/New_York'),'New York · 17:42')
   assert.equal(context.homeZoneTime(instant,''),'')
 })
+
+
+test('feed-in badge shows on the first strong reading and tolerates temporary dips', () => {
+  const reading={textContent:''},badge={hidden:true,querySelector:()=>reading}
+  const context=vm.createContext({document:{getElementById:()=>badge},energyReadingFormat:new Intl.NumberFormat('nl-NL')})
+  const code=readFileSync(join(root,'energy-meter.js'),'utf8').split('function energyMeterAddress(')[0]
+  vm.runInContext(code,context)
+  const update=(watts,t,ip='192.168.1.13')=>context.updateDashboardExport(ip,watts===null?null:{at:t,watts},t)
+  update(-500,0)
+  assert.equal(badge.hidden,false)
+  assert.equal(reading.textContent,'500 W teruglevering')
+  update(-210,10000)
+  assert.equal(badge.hidden,false)
+  assert.equal(reading.textContent,'210 W teruglevering')
+  update(15,20000)
+  assert.equal(badge.hidden,false)
+  assert.equal(reading.textContent,'Teruglevering controleren…')
+  update(-400,30000)
+  assert.equal(reading.textContent,'400 W teruglevering')
+  update(10,40000)
+  update(15,60000)
+  assert.equal(badge.hidden,false)
+  update(10,70000)
+  assert.equal(badge.hidden,true)
+  update(-600,71000)
+  update(null,81000)
+  assert.equal(badge.hidden,false)
+  assert.equal(reading.textContent,'Teruglevering controleren…')
+  update(null,101000)
+  assert.equal(badge.hidden,true)
+  update(-350,102000)
+  update(0,103000,'192.168.1.14')
+  assert.equal(badge.hidden,true)
+  update(-350,104000)
+  update(null,105000,'')
+  assert.equal(badge.hidden,true)
+})
+
+test('dashboard checks the configured energy meter immediately when resuming', () => {
+  let calls=0
+  const context=vm.createContext({document:{hidden:false},isHome:true,token:'',checkDay(){},renderWeather(){},refreshEnergyCard(){calls++},refreshCleaningAccess(){},syncCloud(){},syncAddressBook(){},resumeSync(){},checkUpdate(){}})
+  vm.runInContext(functions('function resumeDashboard()', 'tick();setInterval('),context)
+  context.resumeDashboard()
+  assert.equal(calls,1)
+  context.document.hidden=true
+  context.resumeDashboard()
+  assert.equal(calls,1)
+})
