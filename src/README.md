@@ -39,3 +39,5 @@ Een tik buiten de dialoog wordt afgehandeld bij pointerup, niet bij een eventuee
 Op de noodkaart staan de openingstijden rechts uitgelijnd met dezelfde kaartmarge als het adres links. De routeknop centreert het icoon en de tekst samen en heeft aan beide kanten dezelfde padding.
 
 De pop-uptitel is ‘In geval van nood’; de korte navigatienaam blijft ‘I.g.v. nood’. Het route-icoon wordt rechtstreeks als SVG weergegeven, ook als de externe iconenbibliotheek niet beschikbaar is.
+
+De noodnavigatieknop heeft geen native tap-highlight, filter of schaalanimatie; focus voor toetsenbordgebruik blijft beschikbaar. Hiermee wordt het kort oplichten van de knop rond het openen van de pop-up voorkomen.

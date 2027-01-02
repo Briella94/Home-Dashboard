@@ -69,6 +69,8 @@ async function run() {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
         assert.equal(await page.locator('#emergencyButton').getAttribute('aria-label'),'I.g.v. nood')
+        assert.equal(await page.locator('#emergencyButton').evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),'rgba(0, 0, 0, 0)')
+
         assert.equal(await page.locator('#emergencyButton span').textContent(),'I.g.v. nood')
         assert.equal(await page.locator('#emergencyTitle').textContent(),'In geval van nood')
         await visible('#homeExport')

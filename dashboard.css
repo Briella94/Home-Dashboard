@@ -1420,6 +1420,13 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 :root nav #settingsTab{margin-top:0;order:5}
 :root nav #emergencyButton{flex-direction:column;text-align:center;gap:2px;min-height:44px}
 :root nav #emergencyButton svg{width:24px;height:24px;margin:0 auto 2px;display:block}
+/* Avoid a native touch highlight or transformed navigation layer over the modal backdrop. */
+:root nav #emergencyButton{ -webkit-tap-highlight-color:transparent;touch-action:manipulation;filter:none;transform:none;transition:none}
+:root nav #emergencyButton:active,:root nav #emergencyButton:hover{filter:none;transform:none}
+:root nav #emergencyButton:focus:not(:focus-visible){outline:none}
+:root nav #emergencyButton:focus-visible{outline:2px solid white;outline-offset:2px}
+:root body:has(#emergencyDialog[open]) nav #emergencyButton{outline:none;box-shadow:none}
+
 nav button[hidden]{display:none!important}
 #tabToggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px 12px;padding:8px 0}
 #tabToggles label{display:flex;align-items:center;gap:8px;min-height:36px}
