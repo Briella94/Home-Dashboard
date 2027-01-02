@@ -37,3 +37,5 @@ De noodcontacttitel en het algemene telefoonnummer staan naast elkaar in twee ge
 Een tik buiten de dialoog wordt afgehandeld bij pointerup, niet bij een eventueel later gegenereerde click. Dezelfde tik mag geen onderliggende navigatie activeren.
 
 Op de noodkaart staan de openingstijden rechts uitgelijnd met dezelfde kaartmarge als het adres links. Actieknoppen hebben een symmetrische icoonruimte zodat de tekst zelf in het midden staat.
+
+De pop-uptitel is ‘In geval van nood’; de korte navigatienaam blijft ‘I.g.v. nood’. De telefoon-, e-mail- en route-iconen worden rechtstreeks als SVG weergegeven, ook als de externe iconenbibliotheek niet beschikbaar is.
