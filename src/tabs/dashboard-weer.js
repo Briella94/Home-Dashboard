@@ -186,6 +186,14 @@ function toggleHourlyRain(button){
  panel.hidden=!hourlyRainOpen
  button.setAttribute('aria-expanded',String(hourlyRainOpen))
 }
+document.addEventListener('pointerdown',event=>{
+ const week=document.querySelector('.weekWeather')
+ if(week?.open&&!week.contains(event.target))week.open=false
+ const panel=document.getElementById('hourlyRain'),button=document.querySelector('.rainToggle')
+ if(hourlyRainOpen&&panel&&!panel.contains(event.target)&&!button?.contains(event.target)){
+  hourlyRainOpen=false;panel.hidden=true;button?.setAttribute('aria-expanded','false')
+ }
+})
 function hourlyRainRows(hourly,now=new Date()){
  if(!Array.isArray(hourly?.time))return []
  const parts=Object.fromEntries(new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]))

@@ -1101,23 +1101,22 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 @media(max-width:680px){nav #emergencyButton{width:auto;margin:0;flex:1;padding-inline:1px;gap:2px}nav #emergencyButton svg{width:13px;height:13px}}
 #emergencyDialog{width:min(1050px,96vw)}
 #emergencyList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}
-.emergencyContact{min-height:0;padding:18px;border:1px solid #edc8cb;border-radius:16px;background:#fffafa;box-shadow:0 4px 14px #273b4a0b}
-.emergencyContact h3{margin:0 0 4px;color:#7e1822;font-size:18px}
-.emergencyContact p{margin:3px 0;color:#40566c}
-.emergencyContact .contactPets{display:flex;gap:14px;flex-wrap:wrap;margin:5px 0 10px}
-.emergencyContact .contactPets span{display:inline-flex;align-items:center;gap:5px}
-.emergencyContact .contactPets svg{width:18px;height:18px}
-.emergencyContact .openingHours{margin-top:12px;padding-top:10px;border-top:1px solid #edc8cb}
-.emergencyContact .openingHours h3{margin:0 0 8px;color:var(--ui-deep);font-size:15px}
-.emergencyContact .openingHoursGrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;color:#40566c}
-.emergencyContact .openingHoursGrid dt,.emergencyContact .openingHoursGrid dd{margin:0}
-.emergencyContact .openingHoursGrid dt{font-weight:700;color:var(--ui-deep)}
-.emergencyContact .emergencyPhone{display:flex;align-items:center;gap:8px;margin:9px 0 2px;color:#7e1822;font-size:clamp(20px,4vw,27px);font-weight:750;letter-spacing:.02em}
+#emergencyList .emergencyContact{border-color:#edc8cb;background:#fffafa;min-width:0}
+.emergencyContactTitle{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#emergencyList .emergencyContactTitle h2{color:#7e1822;margin:0;font-size:19px;min-width:0;overflow-wrap:anywhere}
+.emergencyContact .emergencyPhone{margin:9px 0;color:#7e1822;font-size:clamp(20px,4vw,27px);font-weight:750;letter-spacing:.02em}
+.emergencyContact .emergencyPhone a{display:flex;align-items:center;gap:8px;color:#7e1822;text-decoration:none}
 .emergencyContact .emergencyPhone svg{width:22px;height:22px;flex:none}
-.emergencyActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.emergencyActions a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 11px;border-radius:10px;background:#edf3f7;color:#244b66;font-weight:650;text-decoration:none}
-.emergencyActions svg{width:18px;height:18px}
-@media(max-width:680px){#emergencyList{grid-template-columns:1fr}#emergencyDialog{padding:18px}}
+.emergencyActions{display:flex;align-items:stretch;flex-wrap:wrap;gap:7px;margin:10px 0}
+#emergencyList .emergencyActions a{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:44px;min-width:0;max-width:100%;padding:8px 11px;border-radius:10px;background:#edf3f7;color:#244b66;font-weight:650;line-height:1.25;text-decoration:none}
+.emergencyActions a span{min-width:0;overflow-wrap:anywhere}
+.emergencyActions svg{width:18px;height:18px;flex:none}
+.openingStatus{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:750;line-height:1.2}
+.openingStatus[hidden]{display:none}
+.openingStatus[data-status=open]{color:#16613b;background:#d9f3e5}
+.openingStatus[data-status=closed]{color:#8f1e29;background:#ffe5e6}
+@media(max-width:850px){#emergencyList .contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}#emergencyList .contactCard.companyCard .openingHours{padding:10px 0 0;border-left:0;border-top:1px solid #edc8cb}}
+@media(max-width:680px){#emergencyList{grid-template-columns:1fr}#emergencyDialog{padding:14px}}
 .lucide{stroke-width:2}
 #contactError,#addressError{color:#8a2530;min-height:1.3em}
 @media(max-width:900px){.addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1522,4 +1521,23 @@ nav button[hidden]{display:none!important}
 }
 @media(min-width:901px){
  #dashboard:has(.energyMonitor) #board{height:100%}
+}
+
+/* Shared popup close bar, modeled on the settings save bar. */
+dialog{background:white;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+dialog > .popupCloseBar{position:sticky;bottom:0;z-index:10;display:flex;justify-content:flex-end;align-items:center;background:white;border-top:1px solid var(--ui-line);padding:8px 0 2px;margin-top:12px;box-shadow:0 12px 0 0 white}
+dialog > .popupCloseBar button{min-height:44px;line-height:1.2;text-align:center}
+#careEdit .careActions{bottom:56px}
+/* Primary and additional company people keep contact information separate from company details. */
+#contactDialog .companyPersonFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#contactDialog .companyPersonFields[hidden],#contactDialog:not([data-contact-type=company]) .companyAdultField{display:none}
+#contactDialog[data-contact-type=company] .adultContactRow{grid-template-columns:repeat(3,minmax(0,1fr))}
+#contactDialog[data-contact-type=company] .adultContactRow button{grid-column:1/-1;justify-self:end}
+.companyPeople{margin-top:12px;border-top:1px solid var(--ui-line);padding-top:10px}
+.companyPeople h3{margin:0 0 8px;font-size:15px;color:var(--ui-deep)}
+.companyPerson+.companyPerson{margin-top:10px}
+.companyPerson strong{font-size:14px}
+.companyPerson p{margin:2px 0}
+@media(max-width:600px){
+ #contactDialog .companyPersonFields,#contactDialog[data-contact-type=company] .adultContactRow{grid-template-columns:1fr}
 }

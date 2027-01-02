@@ -374,3 +374,32 @@ test('normal and off-peak consumption use their own P1 registers and rates',()=>
  const incomplete=c.energyCostPeriodMarkup({baseline:values,periods:[]},[first,last],c.energyCalendarRanges(now).month,true,now)
  assert.match(incomplete,/Onvolledige meetperiode/)
 })
+
+test('emergency opening badge follows Dutch opening hours, split shifts and overnight periods',()=>{
+ const context=vm.createContext({Date,Intl})
+ vm.runInContext(functions('const openingDays=', 'function openingStatusHTML('),context)
+ const schedule='Ma-Vr 09.00–12.00, 13:00-17:00\nZa gesloten\nZo 22:00-02:00'
+ assert.equal(context.openingStatusFor(schedule,new Date('2027-01-04T08:30:00Z')),'open')
+ assert.equal(context.openingStatusFor(schedule,new Date('2027-01-04T11:30:00Z')),'closed')
+ assert.equal(context.openingStatusFor(schedule,new Date('2027-01-04T16:00:00Z')),'closed')
+ assert.equal(context.openingStatusFor(schedule,new Date('2027-01-04T00:30:00Z')),'open')
+ assert.equal(context.openingStatusFor(schedule,new Date('2027-01-02T10:00:00Z')),'closed')
+ assert.equal(context.openingStatusFor('Ma op afspraak',new Date('2027-01-04T10:00:00Z')),null)
+ assert.equal(context.openingStatusFor('Ma 09:00-17:00',new Date('2027-01-02T10:00:00Z')),null)
+ assert.equal(context.openingStatusFor('Ma 24/7',new Date('2027-01-04T10:00:00Z')),'open')
+ assert.equal(context.openingStatusFor('Ma 09:00-17:00',new Date('2027-07-05T07:30:00Z')),'open')
+})
+test('company contact people preserve their own phone and email independently of company details',()=>{
+ const context=vm.createContext({Intl})
+ vm.runInContext(functions('const addressKey=', 'const contactCollator='),context)
+ const original={company:'Testbedrijf',phone:'0101234567',email:'bedrijf@example.test',firstName:'Eerste',personPhone:'0612345678',personEmail:'eerste@example.test',adults:[{name:'Tweede',birthday:'',phone:'0622222222',email:'tweede@example.test'}]}
+ const record=context.normalizeContact(original)
+ assert.equal(record.phone,original.phone)
+ assert.equal(record.personPhone,original.personPhone)
+ assert.equal(record.personEmail,original.personEmail)
+ assert.equal(record.adults[0].phone,'0622222222')
+ assert.equal(record.adults[0].email,'tweede@example.test')
+ assert.equal(context.validContacts([record]),true)
+ assert.equal(context.validContacts([{...record,adults:[{...record.adults[0],phone:'x'.repeat(41)}]}]),false)
+ assert.equal(context.normalizeContact({company:'Oud bedrijf',adults:['Naam']}).adults[0].email,'')
+})
