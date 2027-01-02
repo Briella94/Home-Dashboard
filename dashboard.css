@@ -1492,7 +1492,7 @@ nav button[hidden]{display:none!important}
 #dashboard:has(.energyMonitor)>.scroll{flex:1;min-height:0;overflow:auto}
 #board:has(.energyMonitor){min-height:100%;display:flex;flex-direction:column}
 #board .energyMonitor{width:100%;flex:1;display:grid;grid-template-rows:auto minmax(160px,1fr);gap:12px;max-width:none;margin:0}
-#board .energyTop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px}
+#board .energyTop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:stretch;gap:12px}
 #board .energyMonitor .energyMeterCard{min-height:0;min-width:0;padding:16px;border-radius:16px;box-shadow:0 3px 14px #18394b0d;overflow-wrap:anywhere}
 #board .energyMonitor .energyLive{background:#e8f4fb;color:#123e57}
 #board .energyMonitor .energyHeadline{font-size:clamp(1.35rem,3vw,2rem);font-weight:750;margin:8px 0 4px;line-height:1.2}

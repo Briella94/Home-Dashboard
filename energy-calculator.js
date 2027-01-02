@@ -187,15 +187,13 @@ function energyCostRows(rows){
 function energyCostPeriodMarkup(history,samples,range,showBreakdown=true,now=Date.now()){
  try{
   const c=energyRangeCosts(history,samples,range)
-  const date=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',dateStyle:'short',timeStyle:'short'})
   const incomplete=c.from>range.from|| (range.to<now-60000&&c.to<range.to) || (range.to>=now-60000&&c.to<now-120000)
   const notes=[]
   if(incomplete)notes.push('Onvolledige meetperiode.')
-  if(c.estimatedBoundary)notes.push('Verbruik bij periode- of tariefgrenzen geschat.')
   if(c.gas===null)notes.push('Gas niet gemeten.')
   if(c.discountMissing)notes.push('Korting niet berekend: leveringstarieven ontbreken.')
   if(energyDay.format(c.from)<'2027-01-01')notes.push('Saldering geschat over de meetperiode.')
-  return '<p class="energyHeadline">'+energyEuro.format(c.total)+'</p><small>'+date.format(c.from)+' – '+date.format(c.to)+'</small>'+
+  return '<p class="energyHeadline">'+energyEuro.format(c.total)+'</p>'+
    (showBreakdown?energyCostRows(energyCostBreakdown(c)):'')+
    (notes.length?'<p class="energyNote"><small>'+notes.join(' ')+'</small></p>':'')
  }catch(error){return '<p class="energyNote">'+error.message+'</p>'}
@@ -214,7 +212,6 @@ function showMeasuredEnergyCosts(days,now=Date.now()){
    const c=energyRangeCosts(history,samples,range)
    value=energyEuro.format(c.total)
    if(c.partial)note='Onvolledige meetperiode'
-   else if(c.estimatedBoundary)note='Verbruik geschat'
    if(c.gas===null)note+=(note?' · ':'')+'Gas ontbreekt'
    if(c.discountMissing)note+=(note?' · ':'')+'Korting ontbreekt'
    if(energyDay.format(c.from)<'2027-01-01')note+=(note?' · ':'')+'Saldering geschat'
