@@ -1562,3 +1562,30 @@ dialog > .popupCloseBar button{min-height:44px;line-height:1.2;text-align:center
 @media(max-width:600px){
  #contactDialog .companyPersonFields,#contactDialog[data-contact-type=company] .adultContactRow{grid-template-columns:1fr}
 }
+
+
+/* Shared button alignment. Keep list rows, calendar cards and full-width data
+   controls in their intentional left-aligned layouts. */
+button{ text-align:center }
+button:is(.primary,.add,.border),.taskSections button,.addressViews button{
+  line-height:1.2;
+}
+button:is(.primary,.add,.border):has(>svg),.briefTags button:has(>svg),.tomorrowPanel button:has(>svg){
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+button:is(.primary,.add,.border):has(>svg)>svg,.briefTags button>svg,.tomorrowPanel button>svg{flex:none}
+.briefHead button:not(.careOpen){padding-inline:8px}
+#head .dateNav button[aria-label]{display:inline-grid;place-items:center}
+:root nav button:not(#connectAgain,#ahImport){
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding-block:4px;line-height:1.15;text-align:center;
+}
+:root nav button:not(#connectAgain,#ahImport)>svg{
+  display:block;flex:none;margin:0;width:24px;height:24px;
+}
+:root nav #emergencyButton{gap:4px}
+#emergencyList .emergencyHoursHeading{gap:5px}
+@media(max-width:680px){
+ #emergencyList .emergencyHoursHeading h3{font-size:12px}
+ #emergencyList .emergencyHoursHeading .openingStatus{font-size:11px;padding:3px 6px}
+}
