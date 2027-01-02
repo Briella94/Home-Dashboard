@@ -130,6 +130,16 @@ async function run() {
         await visible('.energyMonthHistory li:last-child')
         assert.equal(await page.locator('.energyMonthHistory li').count(),3)
         assert.ok(await page.locator('.energyTop .energyMeterCard').evaluateAll(cards=>cards.every(card=>parseFloat(getComputedStyle(card).minHeight)===0)))
+        assert.ok(await page.locator('.energyTop').evaluate(grid=>{
+          const cards=[...grid.children],rects=cards.map(card=>card.getBoundingClientRect())
+          grid.style.alignItems='start'
+          const natural=cards.map(card=>card.getBoundingClientRect().height)
+          grid.style.removeProperty('align-items')
+          return rects.every(rect=>{
+            const sameRow=rects.map((r,i)=>Math.abs(r.top-rect.top)<1?natural[i]:0)
+            return Math.abs(rect.height-Math.max(...sameRow))<1
+          })
+        }))
         await page.locator('#head').getByRole('button',{name:'Tarieven instellen',exact:true}).click()
         await visible('#energyCalculator')
         assert.deepEqual(await page.locator('.settingsHeader').evaluate(el=>[getComputedStyle(el).paddingBlockStart,getComputedStyle(el).paddingBlockEnd,getComputedStyle(el.querySelector('h1')).fontSize]),sharedHeader)

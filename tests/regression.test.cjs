@@ -287,7 +287,7 @@ function tariffTestContext(){
   const localStorage={getItem:key=>key==='dashboard.energy.calculator.v1'?JSON.stringify({normal1Total:'0,2'}):null}
   const context=vm.createContext({Date,Intl,localStorage,energyDay:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'})})
   vm.runInContext(meter.slice(meter.indexOf('function energyDifference('),meter.indexOf('async function showAndStoreEnergy(')),context)
-  vm.runInContext(source.slice(0,source.indexOf('function renderEnergyTab(')),context)
+  vm.runInContext(source.slice(0,source.indexOf('function loadTariffForm(')),context)
   return context
 }
 test('dated tariffs inherit unchanged values, retain existing settings and apply a later tax change', () => {
@@ -356,4 +356,21 @@ test('energy ranges use midnight interpolation, never invent missing historical 
  assert.equal(missing.partial,true)
  assert.equal(missing.estimatedBoundary,false)
  assert.ok(Math.abs(missing.total-2)<1e-10)
+})
+
+test('normal and off-peak consumption use their own P1 registers and rates',()=>{
+ const c=tariffTestContext()
+ const sample=(at,t1,t2)=>({at:Date.parse(at),counters:{total_power_import_t1_kwh:t1,total_power_import_t2_kwh:t2,total_power_export_kwh:0,total_gas_m3:0}})
+ const first=sample('2027-01-01T22:00:00Z',100,200),last=sample('2027-01-02T00:00:00Z',103,207)
+ const values={normal1Total:'0,30',offPeak1Total:'0,10',gas1Total:'1'}
+ const cost=c.calculateMeasuredEnergy(values,first,last,false)
+ assert.ok(Math.abs(cost.electricity-(7*0.30+3*0.10))<1e-10)
+ const now=last.at,range=c.energyCalendarRanges(now).today
+ const costs=c.energyRangeCosts({baseline:values,periods:[]},[first,last],range)
+ assert.equal(costs.estimatedBoundary,true)
+ const markup=c.energyCostPeriodMarkup({baseline:values,periods:[]},[first,last],range,true,now)
+ assert.match(markup,/energyHeadline/)
+ assert.doesNotMatch(markup,/Verbruik bij|[0-9]{2}:[0-9]{2}|Onvolledige meetperiode/)
+ const incomplete=c.energyCostPeriodMarkup({baseline:values,periods:[]},[first,last],c.energyCalendarRanges(now).month,true,now)
+ assert.match(incomplete,/Onvolledige meetperiode/)
 })

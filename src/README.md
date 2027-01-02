@@ -23,3 +23,5 @@ Voeg geen lokale titelgroottes of header-padding toe aan een tab; wijzig de gede
 
 ## Energiekosten
 Vandaag begint om 00:00 in Europe/Amsterdam; deze maand begint op de eerste dag van de kalendermaand. De drie voorafgaande kalendermaanden worden afzonderlijk berekend. De berekening gebruikt opgeslagen P1-meterstanden en geldige tarieven per ingangsdatum; ontbrekende grenzen tussen twee metingen worden geïnterpoleerd. Zonder metingen aan een uiteinde wordt uitsluitend de beschikbare meetperiode getoond, niet geëxtrapoleerd. Er wordt geen historische informatie verzonnen. Vaste dagkosten worden naar meetduur berekend.
+
+De bovenste energiekaarten zijn per rij even hoog als de hoogste kaart in die rij. Normaalverbruik (T2) en dalverbruik (T1) worden afzonderlijk berekend met het bijbehorende tarief. De kostentitel geeft de periode aan; grensinterpolatie blijft onderdeel van de schatting zonder extra tekst op de kaart. Waarschuwingen bij ontbrekende gegevens blijven zichtbaar.
