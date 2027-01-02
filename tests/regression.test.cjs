@@ -238,7 +238,7 @@ test('feed-in badge shows on the first strong reading and tolerates temporary di
   const context=vm.createContext({document:{getElementById:()=>badge},energyReadingFormat:new Intl.NumberFormat('nl-NL')})
   const code=readFileSync(join(root,'energy-meter.js'),'utf8').split('function energyMeterAddress(')[0]
   vm.runInContext(code,context)
-  const update=(watts,t,ip='192.168.1.13')=>context.updateDashboardExport(ip,watts===null?null:{at:t,watts},t)
+  const update=(watts,t,ip='192.0.2.13')=>context.updateDashboardExport(ip,watts===null?null:{at:t,watts},t)
   update(-500,0)
   assert.equal(badge.hidden,false)
   assert.equal(reading.textContent,'500 W teruglevering')
@@ -262,7 +262,7 @@ test('feed-in badge shows on the first strong reading and tolerates temporary di
   update(null,101000)
   assert.equal(badge.hidden,true)
   update(-350,102000)
-  update(0,103000,'192.168.1.14')
+  update(0,103000,'192.0.2.14')
   assert.equal(badge.hidden,true)
   update(-350,104000)
   update(null,105000,'')
@@ -427,4 +427,72 @@ test('legacy organizations default to Bedrijf and categories preserve the compan
  assert.equal(view(context.normalizeContact({location:true,locationName:'Pakketpunt'})),'locations')
  assert.equal(view(context.normalizeContact({firstName:'Test'})),'contacts')
  assert.equal(context.normalizeContact({...legacy,companyCategory:'invalid'}).companyCategory,'company')
+})
+
+test('address sync compares content rather than metadata and retains real conflicts',async()=>{
+ const nodeCrypto=require('node:crypto').webcrypto
+ async function scenario({local,remote,base,version='2',legacy=false,busy=false}){
+  let rows=local,cloud=remote,cloudVersion=version
+  const actions=[],values=new Map([['thuis.addressbook.v1','local-original']])
+  const localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)}
+  const storage={
+   name:'Google Drive',active:()=>true,
+   find:async()=>({id:'address-file',version:cloudVersion}),
+   read:async()=>({format:'home-dashboard-addressbook',version:1,updatedAt:'2027-01-02T00:00:00Z',contacts:cloud}),
+   write:async(name,data)=>{actions.push('upload');cloud=data.contacts;cloudVersion=String(Number(cloudVersion)+1);return {id:'address-file',version:cloudVersion}}
+  }
+  const context=vm.createContext({
+   crypto:nodeCrypto,TextEncoder,btoa,Intl,Date,localStorage,base,
+   addressSyncStateKey:'address-state',addressSyncBackupKey:'address-backup',
+   automaticCloudSyncEnabled:()=>true,driveOn:true,oneDriveSession:()=>null,restoringBackup:false,oneDriveSyncPaused:false,
+   activeCloudStorage:async()=>storage,readAddressBook:async()=>rows,
+   storedAddressBook:()=>({v:2}),writeAddressBook:async records=>{actions.push('download');rows=records;values.set('thuis.addressbook.v1','local-changed')},
+   dashboard:{hidden:true},document:{hidden:false},busy:()=>busy,notice(){},cloudMessage:t=>actions.push('message:'+t),
+   confirm:t=>{actions.push('conflict');return false},
+   clearTimeout(){},setTimeout(){return 1}
+  })
+  vm.runInContext(functions('const addressKey=','async function addressKeyFromPin('),context)
+  vm.runInContext(functions('const addressSyncFile=','async function syncCloud('),context)
+  if(base){
+   const hash=await vm.runInContext(legacy
+    ?'addressContactsHash(normalizedAddressContacts(base).map(c=>{const x={...c};delete x.companyCategory;return x}))'
+    :'addressContactsHash(normalizedAddressContacts(base))',context)
+   values.set('address-state',JSON.stringify({id:'address-file',version:'1',hash,...(legacy?{}:{hashSchema:2})}))
+  }
+  await vm.runInContext('syncAddressBook()',context)
+  return {actions,cloud:()=>cloud,rows:()=>rows,state:()=>JSON.parse(values.get('address-state')||'null'),
+   async edit(localRows){rows=localRows;values.set('thuis.addressbook.v1','local-edit-'+Math.random());cloudVersion=String(Number(cloudVersion)+1);await vm.runInContext('syncAddressBook()',context)}}
+ }
+ const before=[{company:'Testbedrijf',address:'Oud adres'}]
+ const edited=[{...before[0],address:'Nieuw adres'}]
+ const other=[{...before[0],phone:'0612345678'}]
+ let s=await scenario({local:edited,remote:before,base:before})
+ assert.deepEqual(s.actions,['upload'])
+ assert.equal(s.cloud()[0].address,'Nieuw adres')
+ await s.edit([{...edited[0],notes:'Tweede wijziging'}])
+ assert.deepEqual(s.actions,['upload','upload'])
+ assert.equal(s.cloud()[0].notes,'Tweede wijziging')
+ assert.equal(s.state().hashSchema,2)
+ // Pre-category sync hash is equivalent only for default Bedrijf.
+ s=await scenario({local:edited,remote:before,base:before,legacy:true})
+ assert.deepEqual(s.actions,['upload'])
+ s=await scenario({local:edited,remote:[{...before[0],companyCategory:'care'}],base:before,legacy:true})
+ assert.equal(s.actions.filter(a=>a==='conflict').length,2)
+ assert.equal(s.actions.includes('upload'),false)
+ s=await scenario({local:before,remote:other,base:before})
+ assert.deepEqual(s.actions,['download'])
+ assert.equal(s.rows()[0].phone,'0612345678')
+ s=await scenario({local:before,remote:other,base:before,busy:true})
+ assert.equal(s.actions.some(a=>a.startsWith('message:')),true)
+ assert.equal(s.actions.includes('download'),false)
+ s=await scenario({local:edited,remote:other,base:before})
+ assert.equal(s.actions.filter(a=>a==='conflict').length,2)
+ assert.equal(s.actions.includes('upload')||s.actions.includes('download'),false)
+ s=await scenario({local:before,remote:before,base:null})
+ assert.deepEqual(s.actions,[])
+ assert.equal(s.state().hashSchema,2)
+ s=await scenario({local:edited,remote:other,base:null})
+ assert.equal(s.actions.filter(a=>a==='conflict').length,2)
+ s=await scenario({local:before,remote:[],base:before})
+ assert.equal(s.actions.filter(a=>a==='conflict').length,2)
 })

@@ -36,12 +36,12 @@ async function run() {
         return route.abort()
       })
       await context.addInitScript(() => {
-        localStorage.setItem('dashboard.energy.p1.v1','192.168.1.13')
+        localStorage.setItem('dashboard.energy.p1.v1','192.0.2.13')
         const originalFetch=window.fetch.bind(window)
         window.energyFixtureCalls=0
         window.energyFixtureWatts=-500
         window.fetch=(input,init)=>{
-          if(String(input)==='http://192.168.1.13/api/v1/data'){
+          if(String(input)==='http://192.0.2.13/api/v1/data'){
             window.energyFixtureCalls++
             return Promise.resolve(new Response(JSON.stringify({active_power_w:window.energyFixtureWatts,total_power_import_t1_kwh:1234.125,total_power_import_t2_kwh:2345.25,total_power_export_t1_kwh:100,total_power_export_t2_kwh:200,total_power_import_kwh:3579.375,total_power_export_kwh:300,total_gas_m3:42.5}),{status:200,headers:{'Content-Type':'application/json'}}))
           }
@@ -68,7 +68,7 @@ async function run() {
           for(const el of buttons){
             const style=getComputedStyle(el),b=el.getBoundingClientRect()
             const nav=el.matches('nav button:not(#connectAgain,#ahImport)')
-            const action=el.matches('button:is(.primary,.add,.border),.taskSections button,.addressViews button,.popupCloseBar button')
+            const action=el.matches('button:is(.primary,.add,.border),.taskSections button,.addressViews button,.addressLocationFilters button,.popupCloseBar button')
             if(!nav&&!action)continue
             if(action&&style.textAlign!=='center')continue // Explicit list-style controls.
             if(Math.abs(parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))>1)issues.push((el.id||el.textContent)+' uneven padding')
@@ -196,7 +196,7 @@ async function run() {
         await page.getByText('Testrecept', {exact:true}).waitFor({state:'visible'})
         await tab('addressTab', '.addressDirectory')
         assert.deepEqual(await headerMetrics(),sharedHeader)
-        assert.deepEqual(await page.locator('.addressViews button').allTextContents(),['Contacten','Bedrijf','Winkel','Zorg','Overig'])
+        assert.deepEqual(await page.locator('.addressViews button').allTextContents(),['Contacten','Locaties en openingstijden'])
         assert.ok(await page.locator('.addressViews').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
         await page.getByRole('button', {name:'+ Contact', exact:true}).click()
         await visible('#contactDialog[open]')
@@ -205,8 +205,12 @@ async function run() {
         await page.locator('#contactLastName').fill('Contact')
         await page.locator('#contactDialog button.primary').click()
         await page.getByText('Test Contact', {exact:true}).waitFor({state:'visible'})
-        await page.getByRole('button',{name:'Bedrijf',exact:true}).click()
-        await page.getByRole('button',{name:'+ Bedrijf',exact:true}).click()
+        await page.getByRole('button',{name:'Locaties en openingstijden',exact:true}).click()
+        await page.getByRole('button',{name:'Alle',exact:true,pressed:true}).waitFor()
+        assert.deepEqual(await page.locator('.addressLocationFilters button').allTextContents(),['Alle','Bedrijven','Winkels','Zorginstellingen','Overig'])
+        assert.ok(await page.locator('.addressLocationFilters').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+        await page.getByRole('button',{name:'Bedrijven',exact:true}).click()
+        await page.getByRole('button',{name:'+ Locatie',exact:true}).click()
         await visible('#contactDialog[open]')
         assert.equal(await page.locator('#contactCompanyCategory').inputValue(),'company')
         await page.locator('#contactCompany').fill('Testbedrijf')
@@ -288,7 +292,7 @@ async function run() {
         await (label==='mobile'?page.locator('#emergencyButton').tap():page.locator('#emergencyButton').click())
         await page.locator('#emergencyDialog .popupCloseBar button').click()
         await page.locator('#emergencyDialog').waitFor({state:'hidden'})
-        await page.getByRole('button',{name:'+ Bedrijf',exact:true}).click()
+        await page.getByRole('button',{name:'+ Locatie',exact:true}).click()
         await visible('#contactDialog[open]')
         await page.locator('#contactCompany').click()
         assert.equal(await page.locator('#contactDialog').isVisible(),true)
@@ -300,14 +304,14 @@ async function run() {
         await visible('#contactDialog[open]')
         await page.locator('#contactCompanyCategory').selectOption('care')
         await page.locator('#contactDialog button.primary').click()
-        await page.getByRole('button',{name:'Zorg',exact:true,pressed:true}).waitFor()
+        await page.getByRole('button',{name:'Zorginstellingen',exact:true,pressed:true}).waitFor()
         await page.locator('#board').getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
         assert.equal(await page.locator('#board').getByText('eerste@example.test',{exact:true}).count(),1)
         assert.equal(await page.locator('#board .contactCard .emergencyBadge').count(),1)
-        await page.getByRole('button',{name:'Bedrijf',exact:true}).click()
+        await page.getByRole('button',{name:'Bedrijven',exact:true}).click()
         await page.getByText('Voeg je eerste bedrijf toe.',{exact:true}).waitFor()
-        await page.getByRole('button',{name:'Winkel',exact:true}).click()
-        await page.getByRole('button',{name:'+ Winkel',exact:true}).click()
+        await page.getByRole('button',{name:'Winkels',exact:true}).click()
+        await page.getByRole('button',{name:'+ Locatie',exact:true}).click()
         await visible('#contactDialog[open]')
         assert.equal(await page.locator('#contactCompanyCategory').inputValue(),'shop')
         await page.locator('#contactCompany').fill('Testwinkel')
@@ -315,8 +319,13 @@ async function run() {
         await page.getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
         assert.equal(await page.locator('#board').getByText('Testbedrijf',{exact:true}).count(),0)
         await page.reload({waitUntil:'load'})
-        await page.getByRole('button',{name:'Winkel',exact:true,pressed:true}).waitFor()
+        await page.getByRole('button',{name:'Winkels',exact:true,pressed:true}).waitFor()
         await page.getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
+        await page.getByRole('button',{name:'Alle',exact:true}).click()
+        await page.locator('#board').getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
+        assert.equal(await page.locator('#board').getByText('Test Contact',{exact:true}).count(),0)
+
 
         // Legacy locations keep their saved type, but no longer show an editable type or badge.
         await page.evaluate(async()=>{
@@ -351,9 +360,15 @@ async function run() {
         assert.equal(await page.evaluate(async()=>(await readAddressBook()).find(c=>c.locationName==='Testlocatie A').locationType),'Oude soort')
         await page.getByRole('button',{name:'+ Locatie',exact:true}).click()
         await visible('#contactDialog[open]')
+        assert.equal(await page.locator('#contactType').inputValue(),'location')
         await page.locator('#contactLocationName').fill('Testlocatie C')
         await page.locator('#contactDialog button.primary').click()
         await page.getByText('Testlocatie C',{exact:true}).waitFor({state:'visible'})
+        await page.getByRole('button',{name:'Alle',exact:true}).click()
+        await page.locator('#board').getByText('Testlocatie C',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
+
         await tab('energyTab', '.energyPage')
         await page.locator('.energyLive summary').click()
         await visible('#energyRegisterReadings dl')
@@ -478,7 +493,8 @@ async function run() {
         await tab('addressTab', '.addressDirectory')
         await page.getByRole('button',{name:'Contacten',exact:true}).click()
         await page.getByText('Test Contact', {exact:true}).waitFor({state:'visible'})
-        await page.getByRole('button',{name:'Zorg',exact:true}).click()
+        await page.getByRole('button',{name:'Locaties en openingstijden',exact:true}).click()
+        await page.getByRole('button',{name:'Zorginstellingen',exact:true}).click()
         await page.locator('#board').getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
         await page.locator('#board').getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
         assert.deepEqual(errors, [], label + ' JavaScript errors')

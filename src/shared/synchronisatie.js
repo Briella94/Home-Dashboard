@@ -331,18 +331,30 @@ async function addressContactsHash(contacts){
  const bytes=new TextEncoder().encode(JSON.stringify(contacts))
  return bytesTo64(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
 }
+// Older sync baselines predate companyCategory. Only an implicit default
+// is equivalent to that legacy form; explicit Winkel/Zorg changes are real.
+async function addressMatchesBase(contacts,hash,state){
+ if(hash===state.hash)return true
+ if(state.hashSchema===2||contacts.some(contact=>contact.companyCategory&&contact.companyCategory!=='company'))return false
+ const legacy=contacts.map(contact=>{
+  const copy={...contact}
+  if(copy.companyCategory==='company')delete copy.companyCategory
+  return copy
+ })
+ return await addressContactsHash(legacy)===state.hash
+}
 function addressCloudData(contacts){return {format:'home-dashboard-addressbook',version:1,updatedAt:new Date().toISOString(),contacts}}
 function validAddressCloud(data){return data?.format==='home-dashboard-addressbook'&&data.version===1&&typeof data.updatedAt==='string'&&validContacts(data.contacts)}
 const storageStateKey=(key,storage)=>storage.name==='OneDrive'?key+'.onedrive':key
 function addressSyncState(storage){try{return JSON.parse(localStorage.getItem(storageStateKey(addressSyncStateKey,storage))||'null')}catch{return null}}
-function saveAddressSyncState(storage,file,hash){localStorage.setItem(storageStateKey(addressSyncStateKey,storage),JSON.stringify({id:file.id,version:file.version,hash}))}
+function saveAddressSyncState(storage,file,hash){localStorage.setItem(storageStateKey(addressSyncStateKey,storage),JSON.stringify({id:file.id,version:file.version,hash,hashSchema:2}))}
 function scheduleAddressSync(){
  if(!automaticCloudSyncEnabled()||(!driveOn&&!oneDriveSession())||addressSyncPaused)return
  clearTimeout(addressSyncTimer);addressSyncTimer=setTimeout(syncAddressBook,500)
 }
 async function uploadAddressCloud(storage,meta,contacts){
  const current=await storage.find(addressSyncFile)
- if(current?.id!==meta?.id||current?.version!==meta?.version){addressSyncAgain=true;return null}
+ if(current?.id!==meta?.id||String(current?.version)!==String(meta?.version)){addressSyncAgain=true;return null}
  return storage.write(addressSyncFile,addressCloudData(contacts),meta)
 }
 async function installAddressCloud(storage,file,contacts,hash){
@@ -374,39 +386,48 @@ async function syncAddressBook(){
   const localVersion=localStorage.getItem(addressKey)
   const savedContacts=await readAddressBook()
   if(savedContacts===null)return
-  const local=savedContacts.slice().sort(compareContacts)
+  const local=normalizedAddressContacts(savedContacts)
   const localHash=await addressContactsHash(local),state=addressSyncState(storage),meta=await storage.find(addressSyncFile)
-  if(!meta){
-   const saved=await uploadAddressCloud(storage,null,local)
+  const stillLocal=()=>{
+   if(!storage.active())return false
+   if(localStorage.getItem(addressKey)!==localVersion){addressSyncAgain=true;return false}
+   return true
+  }
+  if(!stillLocal())return
+  const uploadLocal=async()=>{
+   if(!stillLocal())return
+   const saved=await uploadAddressCloud(storage,meta,local)
    if(saved)saveAddressSyncState(storage,saved,localHash)
-   return
   }
+  if(!meta)return await uploadLocal()
   const known=state?.id===meta.id&&typeof state.hash==='string'
-  const localChanged=!known||localHash!==state.hash
-  const remoteChanged=!known||String(meta.version)!==String(state.version)
-  if(!remoteChanged){
-   if(localChanged){
-    const saved=await uploadAddressCloud(storage,meta,local)
-    if(saved)saveAddressSyncState(storage,saved,localHash)
-   }
-   return
-  }
+  const localMatches=known&&await addressMatchesBase(local,localHash,state)
+  // A file version is only a read optimization, not evidence of changed contents.
+  // Read the cloud copy before every local write, and once for legacy baselines.
+  if(known&&state.hashSchema===2&&localMatches&&meta.version!=null&&String(meta.version)===String(state.version))return
   const remoteData=await storage.read(meta.id)
   if(!validAddressCloud(remoteData))throw Error('invalid')
   const remote=normalizedAddressContacts(remoteData.contacts),remoteHash=await addressContactsHash(remote)
-  if(!storage.active())return
-  if(localStorage.getItem(addressKey)!==localVersion){addressSyncAgain=true;return}
+  if(!stillLocal())return
   if(localHash===remoteHash){saveAddressSyncState(storage,meta,localHash);return}
+  const remoteMatches=known&&await addressMatchesBase(remote,remoteHash,state)
+  if(!stillLocal())return
+  if(remoteMatches)return await uploadLocal()
+  const installRemote=async()=>{
+   if(!stillLocal())return
+   if(document.hidden||busy()){cloudMessage('Sluit het bewerkscherm om het adresboek te synchroniseren.');return}
+   await installAddressCloud(storage,meta,remote,remoteHash)
+  }
   if(!known){
-   if(!local.length&&remote.length)return installAddressCloud(storage,meta,remote,remoteHash)
-   if(local.length&&!remote.length){const saved=await uploadAddressCloud(storage,meta,local);if(saved)saveAddressSyncState(storage,saved,localHash);return}
-   return chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
+   if(!local.length&&remote.length)return await installRemote()
+   if(local.length&&!remote.length)return await uploadLocal()
+   return await chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
   }
-  if(!localChanged){
-   if(!remote.length&&local.length)return chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
-   return installAddressCloud(storage,meta,remote,remoteHash)
+  if(localMatches){
+   if(!remote.length&&local.length)return await chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
+   return await installRemote()
   }
-  return chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
+  return await chooseAddressVersion(storage,meta,local,localHash,remote,remoteHash)
  }catch{
   if(driveOn||oneDriveSession())cloudMessage('Adresboek synchroniseren is niet gelukt. Je lokale contacten blijven bewaard.')
  }finally{
