@@ -1102,29 +1102,34 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 #emergencyDialog{width:min(1050px,96vw)}
 #emergencyList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}
 #emergencyList .emergencyContact{border-color:#edc8cb;background:#fffafa;min-width:0}
-.emergencyContactTitle{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
-.emergencyContactTitle:has(.emergencyPhone){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.emergencyName{min-width:0}
-.emergencyName .openingStatus{margin-top:5px}
-#emergencyList .emergencyContactTitle h2{color:#7e1822;margin:0;font-size:19px;min-width:0;overflow-wrap:anywhere}
-#emergencyList .emergencyPhone{margin:0;color:#7e1822;font-size:clamp(19px,2.4vw,25px);line-height:1.25;font-weight:750;letter-spacing:0;text-align:right;min-width:0}
-.emergencyContact .emergencyPhone a{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:#7e1822;text-decoration:none;min-width:0}
-.emergencyContact .emergencyPhone a span{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.emergencyContact .emergencyPhone svg{width:18px;height:18px;flex:none}
-#emergencyList .emergencyNotes{margin:8px 0 10px;overflow-wrap:anywhere}
-.emergencyActions{display:flex;align-items:stretch;flex-wrap:wrap;gap:7px;margin:10px 0}
-#emergencyList .emergencyActions a{display:inline-grid;grid-template-columns:18px minmax(0,1fr) 18px;align-items:center;justify-items:center;text-align:center;gap:4px;min-height:44px;min-width:0;max-width:100%;padding:8px 10px;border-radius:10px;background:#edf3f7;color:#244b66;font-weight:650;line-height:1.25;text-decoration:none}
-.emergencyActions a::after{content:"";width:18px}
+#emergencyList .emergencyLayout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:14px}
+#emergencyList .hasEmergencyRight .emergencyLayout{grid-template-columns:repeat(2,minmax(0,1fr))}
+.emergencyLeft,.emergencyRight,.emergencyName{min-width:0}
+#emergencyList .emergencyName h2{color:#7e1822;margin:0 0 10px;font-size:19px;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+#emergencyList .emergencyRight{display:flex;flex-direction:column;align-items:stretch;text-align:right;gap:8px;min-width:0}
+#emergencyList .emergencyPhone{margin:0;color:#7e1822;font-size:clamp(19px,2.4vw,25px);line-height:1.25;font-weight:750;letter-spacing:0;text-align:right;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#emergencyList .emergencyPhone a{color:inherit;text-decoration:none}
+#emergencyList .emergencyNotes{margin:0;text-align:right;overflow-wrap:anywhere}
+.emergencyActions{display:flex;align-items:center;margin:10px 0 0}
+#emergencyList .emergencyActions a{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:44px;min-width:0;max-width:100%;padding:8px 12px;border-radius:10px;background:#edf3f7;color:#244b66;font-weight:650;line-height:1.25;text-decoration:none}
 .emergencyActions a span{min-width:0;overflow-wrap:anywhere}
-#emergencyList .openingHours h3{text-align:right}
-#emergencyList .openingHoursGrid{grid-template-columns:max-content minmax(0,max-content);justify-content:end;align-items:start}
-#emergencyList .openingHoursGrid dd{text-align:right}
 .emergencyActions svg{width:18px;height:18px;flex:none}
+#emergencyList .emergencyRight .openingHours{margin:6px 0 0;padding:0;border:0;text-align:right;min-width:0}
+.emergencyHoursHeading{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#emergencyList .emergencyHoursHeading h3{margin:0;text-align:right;font-size:14px}
+#emergencyList .openingHoursGrid{grid-template-columns:max-content minmax(0,max-content);justify-content:end;align-items:start;gap:4px 8px;margin:6px 0 0;font-size:14px}
+#emergencyList .openingHoursGrid dt{text-align:left}
+#emergencyList .openingHoursGrid dd{text-align:right}
+@media(max-width:680px){
+ #emergencyList .emergencyContact{padding:12px}
+ #emergencyList .emergencyLayout{gap:10px}
+ #emergencyList .emergencyName h2{font-size:17px}
+ #emergencyList .openingHoursGrid{font-size:12px;gap:3px 6px}
+}
 .openingStatus{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:750;line-height:1.2}
 .openingStatus[hidden]{display:none}
 .openingStatus[data-status=open]{color:#16613b;background:#d9f3e5}
 .openingStatus[data-status=closed]{color:#8f1e29;background:#ffe5e6}
-@media(max-width:850px){#emergencyList .contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}#emergencyList .contactCard.companyCard .openingHours{padding:10px 0 0;border-left:0;border-top:1px solid #edc8cb}}
 @media(max-width:680px){#emergencyList{grid-template-columns:1fr}#emergencyDialog{padding:14px}}
 .lucide{stroke-width:2}
 #contactError,#addressError{color:#8a2530;min-height:1.3em}
@@ -1415,6 +1420,13 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 :root nav #settingsTab{margin-top:0;order:5}
 :root nav #emergencyButton{flex-direction:column;text-align:center;gap:2px;min-height:44px}
 :root nav #emergencyButton svg{width:24px;height:24px;margin:0 auto 2px;display:block}
+/* Avoid a native touch highlight or transformed navigation layer over the modal backdrop. */
+:root nav #emergencyButton{ -webkit-tap-highlight-color:transparent;touch-action:manipulation;filter:none;transform:none;transition:none}
+:root nav #emergencyButton:active,:root nav #emergencyButton:hover{filter:none;transform:none}
+:root nav #emergencyButton:focus:not(:focus-visible){outline:none}
+:root nav #emergencyButton:focus-visible{outline:2px solid white;outline-offset:2px}
+:root body:has(#emergencyDialog[open]) nav #emergencyButton{outline:none;box-shadow:none}
+
 nav button[hidden]{display:none!important}
 #tabToggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px 12px;padding:8px 0}
 #tabToggles label{display:flex;align-items:center;gap:8px;min-height:36px}

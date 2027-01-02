@@ -32,10 +32,12 @@ Native dialogen krijgen centraal een sticky sluitbalk via `mountPopupCloseContro
 De noodcontactkaarten hergebruiken de adresboekstructuur, met rode accenten en een groot aanklikbaar telefoonnummer. Open/Gesloten is gebaseerd op vastgelegde reguliere Amsterdamse openingstijden (ook onderbroken diensten en tijden over middernacht); onbekende/ongeparseerde tijden krijgen geen badge. Er is geen live controle bij de zaak of automatische feestdagenafwijking.
 Bedrijven hebben eigen telefoon/e-mail en afzonderlijke `personPhone`/`personEmail` voor de eerste contactpersoon. Extra personen hebben optionele `phone`/`email` in `adults`. Bestaande records zonder deze velden blijven geldig.
 
-De noodcontacttitel en het algemene telefoonnummer staan naast elkaar in twee gelijke kolommen (titel mag afbreken). Notities staan direct onder de titelrij; de e-mailactie gebruikt een korte knoptekst. De invoer ‘Hele dag’ betekent 00:00 tot en met 23:59.
+De noodcontactkaart gebruikt twee onafhankelijke kolommen: naam, adres en compacte routeknop links; telefoonnummer (zonder icoon), rechts uitgelijnde notities en openingstijden rechts. Open/Gesloten staat naast de openingstijden. De algemene e-mailknop is verwijderd; alleen als e-mail de enige contactmogelijkheid is, blijft er een gewone tekstlink. De invoer ‘Hele dag’ betekent 00:00 tot en met 23:59.
 
 Een tik buiten de dialoog wordt afgehandeld bij pointerup, niet bij een eventueel later gegenereerde click. Dezelfde tik mag geen onderliggende navigatie activeren.
 
-Op de noodkaart staan de openingstijden rechts uitgelijnd met dezelfde kaartmarge als het adres links. Actieknoppen hebben een symmetrische icoonruimte zodat de tekst zelf in het midden staat.
+Op de noodkaart staan de openingstijden rechts uitgelijnd met dezelfde kaartmarge als het adres links. De routeknop centreert het icoon en de tekst samen en heeft aan beide kanten dezelfde padding.
 
-De pop-uptitel is ‘In geval van nood’; de korte navigatienaam blijft ‘I.g.v. nood’. De telefoon-, e-mail- en route-iconen worden rechtstreeks als SVG weergegeven, ook als de externe iconenbibliotheek niet beschikbaar is.
+De pop-uptitel is ‘In geval van nood’; de korte navigatienaam blijft ‘I.g.v. nood’. Het route-icoon wordt rechtstreeks als SVG weergegeven, ook als de externe iconenbibliotheek niet beschikbaar is.
+
+De noodnavigatieknop heeft geen native tap-highlight, filter of schaalanimatie; focus voor toetsenbordgebruik blijft beschikbaar. Hiermee wordt het kort oplichten van de knop rond het openen van de pop-up voorkomen.
