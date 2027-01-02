@@ -20,7 +20,7 @@ const server = http.createServer(async (req, res) => {
 async function run() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const origin = 'http://127.0.0.1:' + server.address().port
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless:true, executablePath:process.env.CHROMIUM_PATH||undefined, args:['--no-sandbox'] })
   try {
     for (const [label, viewport] of [['desktop', {width:1280,height:800}], ['mobile', {width:390,height:844}]]) {
       const context = await browser.newContext({ viewport, locale: 'nl-NL', timezoneId:'Europe/Amsterdam', isMobile:label==='mobile', hasTouch:label==='mobile' })
@@ -45,7 +45,7 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
-        assert.equal(await page.locator('#cleaningTab').isVisible(), false)
+        assert.equal(await page.locator('#cleaningTab').isVisible(), true)
         await tab('agenda', '#board.timeline')
         await page.getByRole('button', {name:'Week', exact:true}).click()
         await visible('#board.week')
@@ -67,12 +67,27 @@ async function run() {
         await page.locator('#contactDialog button.primary').click()
         await page.getByText('Test Contact', {exact:true}).waitFor({state:'visible'})
         await tab('energyTab', '.energyPage')
+        await page.reload({waitUntil:'load'})
+        await visible('.energyPage')
+        await tab('cleaningTab', '.generalTasks')
+        assert.equal(await page.getByRole('button',{name:'Schoonmaak',exact:true}).count(),0)
+        await page.locator('.taskAdd input[name=title]').fill('Algemene testtaak')
+        await page.locator('.taskAdd button').click()
+        await page.getByRole('checkbox',{name:'Vink af: Algemene testtaak'}).check()
+        await page.getByRole('checkbox',{name:'Heropen Algemene testtaak'}).waitFor()
+        await page.reload({waitUntil:'load'})
+        await visible('.generalTasks')
+        await page.getByRole('checkbox',{name:'Heropen Algemene testtaak'}).waitFor()
         await tab('settingsTab', '#namesDialog')
         await visible('#namesForm')
+        await page.locator('[data-tab-toggle=tasks]').uncheck()
+        assert.equal(await page.locator('#cleaningTab').isVisible(),false)
+        await page.locator('[data-tab-toggle=tasks]').check()
+        assert.equal(await page.locator('#cleaningTab').isVisible(),true)
         await tab('overview', '.todayHome')
         // Simulate the existing per-account Drive preference without using real credentials.
         await page.evaluate(async () => {
-          await syncCleaningPreference({name:'Google Drive',active:()=>true,find:async()=>({id:'fixture'}),read:async()=>({schoonmaakTonen:true})})
+          setCleaningVisibility(true)
           const serial=Date.parse(cleaningToday()+'T00:00:00Z')/86400000+25569
           const tasks=[
             {id:'sample',title:'Testtaak',room:'Keuken',type:'Periodiek',status:'Aan de beurt',lastDone:serial-7,archived:false},
@@ -92,7 +107,9 @@ async function run() {
             return {ok:true} // exercise compatibility with the deployed Worker
           }
         })
-        await tab('cleaningTab', '.cleaningView')
+        await tab('cleaningTab', '.generalTasks')
+        await page.getByRole('button',{name:'Schoonmaak',exact:true}).click()
+        await visible('.cleaningView')
         await page.getByText('Testtaak', {exact:true}).waitFor({state:'visible'})
         assert.equal(await page.getByText('Eerder afgerond',{exact:true}).count(),0)
         await page.getByRole('button',{name:'Eenmalige taak afvinken'}).click()
@@ -112,7 +129,9 @@ async function run() {
         // Check the task layout itself fits within its container on both viewports.
         assert.equal(await page.locator('.cleaningView').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
         await page.evaluate(() => clearCleaningAccess())
-        assert.equal(await page.locator('#cleaningTab').isVisible(),false)
+        assert.equal(await page.locator('#cleaningTab').isVisible(),true)
+        await visible('.generalTasks')
+        assert.equal(await page.getByRole('button',{name:'Schoonmaak',exact:true}).count(),0)
         await tab('overview', '.todayHome')
         await page.reload({waitUntil:'load'})
         await visible('.todayHome')

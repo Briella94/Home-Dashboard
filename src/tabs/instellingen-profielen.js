@@ -84,7 +84,7 @@ const isCareRoster=type=>type==='daycare'||type==='school'
 const agendaColumns=()=>people.flatMap((_,i)=>agendaProfiles[i]===false?[]:[i])
 let extras=people.map(()=>[])
 const hasChildProfiles=()=>childProfiles.some(Boolean)
-function updateChildNavigation(){document.getElementById('kidsTab').hidden=!childOptions}
+function updateChildNavigation(){applyTabVisibility()}
 function loadProfileOptions(saved){
  agendaProfiles=people.map((_,i)=>saved?.agendaProfiles?.[i]!==false)
  rosterTypes=people.map((_,i)=>{
@@ -394,7 +394,7 @@ function leaveSettings(action){
 }
 function cancelNames(){
  namesDialog.hidden=true;dashboard.hidden=false;settingsTab.className=''
- redraw()
+ if(!ensureVisibleView())redraw()
  if(oneDriveSession()){scheduleCloud();scheduleAddressSync()}
 }
 function editNames(i=0){
@@ -407,6 +407,7 @@ function editNames(i=0){
  commonRide.value=sharedRide||activityPaletteValues(activityColors[0])[1]
  setupTexture(commonPattern)
  commonPattern.updateTexture?.()
+ renderTabSettings()
  document.getElementById('showChildOptions').checked=childOptions
  document.getElementById('showTomorrowCard').checked=tomorrowCardEnabled()
  fillRows(currentRows())

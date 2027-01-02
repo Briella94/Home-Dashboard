@@ -70,7 +70,7 @@ function tomorrowPanel(){
  const rows=agendaReady?dashboardDayMarkup(dashboardAppointments(1),1):''
  const supper=readMeal(1)
  const meal=supper?'<button class="briefRow nextMeal" onclick="editMeal(1)"><span class="briefTime">Avondeten</span><strong>'+esc(supper.name)+'</strong></button>':''
- const empty=rows||meal?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken of avondeten gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
+ const empty=rows||meal?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
  return '<section class="tomorrowPanel"><div class="briefHead"><h2>Morgen</h2><button onclick="showDay(1)">'+fmt(1,{weekday:'long',day:'numeric',month:'long'})+' →</button></div>'+rows+meal+empty+'</section>'
 }
 function homeDinner(){

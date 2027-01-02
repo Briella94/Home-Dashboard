@@ -1,4 +1,4 @@
-function resumeDashboard(){if(!document.hidden){checkDay();if(isHome)renderWeather();syncCloud();syncAddressBook();resumeSync();checkUpdate()}}
+function resumeDashboard(){if(!document.hidden){checkDay();if(isHome)renderWeather();if(token)refreshCleaningAccess();syncCloud();syncAddressBook();resumeSync();checkUpdate()}}
 tick();setInterval(()=>{tick();checkDay()},10000)
 setInterval(()=>{resumeSync();checkUpdate()},300000)
 if(config)googleStatus(statusText)
@@ -7,7 +7,7 @@ window.addEventListener('online',resumeDashboard)
 function saveCurrentView(){
  try{
   sessionStorage.setItem(viewStorageKey,JSON.stringify({
-   offset,day:key(offset),week,isHome,extraTab,addressView,careModeDay,settings:!namesDialog.hidden
+   offset,day:key(offset),week,isHome,extraTab:cleaningRestorePending&&extraTab==='tasks'?'cleaning':extraTab,addressView,careModeDay,settings:!namesDialog.hidden
   }))
  }catch{}
 }
@@ -16,10 +16,15 @@ function readCurrentView(){
  catch{return null}
 }
 function restoreCurrentView(view){
+ const hashTab=/^#tab=(energy|tasks|cleaning)$/.exec(location.hash)?.[1]
+ const requested=hashTab||view?.extraTab
+ if(hashTab)view={...view,extraTab:hashTab}
  if(['contacts','companies','locations'].includes(view?.addressView))addressView=view.addressView
  if(childOptions&&view?.careModeDay===key(0))careModeDay=view.careModeDay
- if(['recipes','address','energy'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
-  openExtra(view.extraTab)
+ if(['recipes','address','energy','tasks','cleaning'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
+  const pendingCleaning=requested==='cleaning'&&!cleaningEnabled&&tabEnabled('tasks')
+  openExtra(pendingCleaning?'tasks':requested)
+  if(pendingCleaning){beginCleaningRestore();rememberExtraTab('cleaning');saveCurrentView()}
  }else if(view?.isHome===false&&!view.extraTab){
   const day=typeof view.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(view.day)?Date.parse(view.day+'T00:00:00Z'):NaN
   const days=(day-Date.parse(key(0)+'T00:00:00Z'))/86400000
@@ -33,9 +38,10 @@ if(initialUrl.searchParams.has('update')){
  initialUrl.searchParams.delete('update')
  history.replaceState(null,'',initialUrl)
 }
-updateChildNavigation()
+applyTabVisibility()
 const initialView=readCurrentView()
 restoreCurrentView(initialView)
+if(namesDialog.hidden)ensureVisibleView()
 window.addEventListener('pagehide',saveCurrentView)
 if(!receiveOneDrive()&&!receiveOutlook())receivePersistentGoogle()
 if(config&&!token&&persistentSession())refreshPersistentGoogle()

@@ -43,7 +43,7 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k.startsWith('thuis.cancelCare.v1.')||k===driveStorage||k===bookKey||k===addressKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.|sickEvents\.v1\.).+/.test(k)
+ return k===generalTasksKey||k.startsWith('thuis.cancelCare.v1.')||k===driveStorage||k===bookKey||k===addressKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.|sickEvents\.v1\.).+/.test(k)
 }
 function localData(includeGoogle=true){
  const data={calendar:includeGoogle?config?.calendar||'':'',categories:includeGoogle&&!!config?.categories}
@@ -63,6 +63,7 @@ function checkData(d){
   if(k===partnerKey)continue
   const p=JSON.parse(v)
   if(!p||typeof p!=='object')throw Error()
+  if(k===generalTasksKey&&!validGeneralTasks(p))throw Error()
   if(k.startsWith('thuis.cancelCare.v1.')&&Object.values(p).some(ids=>!Array.isArray(ids)||ids.some(id=>typeof id!=='string')))throw Error()
   if(k.startsWith('thuis.sickEvents.v1.')&&Object.entries(p).some(([id,value])=>!id.startsWith('id:')||value!==true))throw Error()
   if(k.startsWith('thuis.oppas.')){
@@ -425,7 +426,6 @@ async function syncCloud(){
   if(!storage)return
   const pause=()=>{if(storage.name==='Google Drive')driveOn=false;else oneDriveSyncPaused=true;cloudMessage('Synchronisatie gepauzeerd. Verbind opnieuw om te hervatten.')}
   const includeGoogle=storage.name==='Google Drive'
-  if(includeGoogle)await syncCleaningPreference(storage)
   const stateKey=storageStateKey(syncBase,storage)
   const file='home-dashboard-v1.json'
   const meta=await storage.find(file)

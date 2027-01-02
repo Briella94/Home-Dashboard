@@ -209,7 +209,8 @@ function emergencyContactHTML(contact){
 let emergencyButtonRevision=0
 function setEmergencyButton(contacts){
  emergencyButtonRevision++
- sidebarEmergencyButton.hidden=!contacts?.some(contact=>contact.emergency)
+ emergencyAvailable=!!contacts?.some(contact=>contact.emergency)
+ sidebarEmergencyButton.hidden=!emergencyAvailable||!tabEnabled('emergency')
 }
 async function refreshEmergencyButton(){
  const revision=++emergencyButtonRevision

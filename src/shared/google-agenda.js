@@ -123,6 +123,7 @@ function restoreUpdateAccess(update){
     typeof data.token!=='string'||!data.token||
     !['calendar','categories','cloud','write'].every(k=>config[k]===data.config?.[k]))return false
  token=data.token
+ refreshCleaningAccess(token)
  canWriteAgenda=config.write===true&&data.canWriteAgenda===true
  until=data.until
  calendarListAccess=data.calendarListAccess===true
@@ -320,6 +321,7 @@ function hasCalendarScope(value){
 function installGoogleAccess(response){
  const scopes=String(response.scope||'').split(/\s+/)
  token=response.access_token
+ refreshCleaningAccess(token)
  calendarListAccess=scopes.includes(calendarListScope)
  if(calendarListAccess)loadGoogleCalendars()
  else if(!namesDialog.hidden)renderCalendarChoices()

@@ -112,7 +112,7 @@ const isCareRoster=type=>type==='daycare'||type==='school'
 const agendaColumns=()=>people.flatMap((_,i)=>agendaProfiles[i]===false?[]:[i])
 let extras=people.map(()=>[])
 const hasChildProfiles=()=>childProfiles.some(Boolean)
-function updateChildNavigation(){document.getElementById('kidsTab').hidden=!childOptions}
+function updateChildNavigation(){applyTabVisibility()}
 function loadProfileOptions(saved){
  agendaProfiles=people.map((_,i)=>saved?.agendaProfiles?.[i]!==false)
  rosterTypes=people.map((_,i)=>{
@@ -422,7 +422,7 @@ function leaveSettings(action){
 }
 function cancelNames(){
  namesDialog.hidden=true;dashboard.hidden=false;settingsTab.className=''
- redraw()
+ if(!ensureVisibleView())redraw()
  if(oneDriveSession()){scheduleCloud();scheduleAddressSync()}
 }
 function editNames(i=0){
@@ -435,6 +435,7 @@ function editNames(i=0){
  commonRide.value=sharedRide||activityPaletteValues(activityColors[0])[1]
  setupTexture(commonPattern)
  commonPattern.updateTexture?.()
+ renderTabSettings()
  document.getElementById('showChildOptions').checked=childOptions
  document.getElementById('showTomorrowCard').checked=tomorrowCardEnabled()
  fillRows(currentRows())
@@ -923,6 +924,7 @@ function restoreUpdateAccess(update){
     typeof data.token!=='string'||!data.token||
     !['calendar','categories','cloud','write'].every(k=>config[k]===data.config?.[k]))return false
  token=data.token
+ refreshCleaningAccess(token)
  canWriteAgenda=config.write===true&&data.canWriteAgenda===true
  until=data.until
  calendarListAccess=data.calendarListAccess===true
@@ -1120,6 +1122,7 @@ function hasCalendarScope(value){
 function installGoogleAccess(response){
  const scopes=String(response.scope||'').split(/\s+/)
  token=response.access_token
+ refreshCleaningAccess(token)
  calendarListAccess=scopes.includes(calendarListScope)
  if(calendarListAccess)loadGoogleCalendars()
  else if(!namesDialog.hidden)renderCalendarChoices()
@@ -2131,7 +2134,7 @@ function currentReading(current){
  const iconHeight=code===3?18:code===45||code===48?20:24
  return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 '+iconHeight+'"><path d="'+path+'"/></svg><span><span class="srKind">Nu '+esc(name)+' </span><strong>'+Math.round(current.temperature_2m)+'°</strong></span></span>'
 }
-function weatherHTML(d,day){
+function weatherHTML(d,day,interactive=false){
  const i=d.time.indexOf(day)
  if(i<0)return ''
  const [code,lo,hi,rain]=['weather_code','temperature_2m_min','temperature_2m_max','precipitation_probability_max'].map(k=>d[k]?.[i])
@@ -2139,9 +2142,51 @@ function weatherHTML(d,day){
  const [name,path]=weatherSymbol(code)
  const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'
  const temperatures=svg(path)+'<span>'+Math.round(lo)+'° / '+Math.round(hi)+'°</span>'
- return '<span class="srKind">'+name+' </span><span class="rangeTemps">'+temperatures+'</span>'+(Number.isFinite(rain)?'<span class="rain">'+svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')+Math.round(rain)+'%</span>':'')
+ const rainIcon=svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')
+ const rainValue=Number.isFinite(rain)?rainIcon+Math.round(rain)+'%':''
+ const rainMarkup=!rainValue?'':interactive?'<button type="button" class="rain rainToggle" aria-label="Neerslag per uur, '+Math.round(rain)+' procent" aria-expanded="'+hourlyRainOpen+'" aria-controls="hourlyRain" onclick="toggleHourlyRain(this)">'+rainValue+'</button>':'<span class="rain">'+rainValue+'</span>'
+ return '<span class="srKind">'+name+' </span><span class="rangeTemps">'+temperatures+'</span>'+rainMarkup
 }
-let forecastCache,weekWeatherOpen=false
+let forecastCache,weekWeatherOpen=false,hourlyRainOpen=false
+function toggleWeekWeather(details){
+ weekWeatherOpen=details.open
+ if(details.open&&hourlyRainOpen){
+  hourlyRainOpen=false
+  const panel=document.getElementById('hourlyRain')
+  if(panel)panel.hidden=true
+  document.querySelector('.rainToggle')?.setAttribute('aria-expanded','false')
+ }
+}
+function toggleHourlyRain(button){
+ hourlyRainOpen=!hourlyRainOpen
+ const panel=document.getElementById('hourlyRain')
+ if(!panel)return
+ if(hourlyRainOpen){
+  const week=document.querySelector('.weekWeather')
+  if(week)week.open=false
+  weekWeatherOpen=false
+ }
+ panel.hidden=!hourlyRainOpen
+ button.setAttribute('aria-expanded',String(hourlyRainOpen))
+}
+function hourlyRainRows(hourly,day){
+ if(!Array.isArray(hourly?.time))return []
+ const next=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10)
+ return hourly.time.flatMap((time,i)=>{
+  if(typeof time!=='string')return []
+  const end=time===next+'T00:00'?24:time.startsWith(day+'T')?Number(time.slice(11,13)):0
+  if(!Number.isInteger(end)||end<1||end>24)return []
+  const chance=hourly.precipitation_probability?.[i],amount=hourly.precipitation?.[i]
+  if(!Number.isFinite(chance)&&!Number.isFinite(amount))return []
+  const probability=Number.isFinite(chance)?Math.max(0,Math.min(100,Math.round(chance))):null
+  return [{hour:String(end-1).padStart(2,'0')+':00',chance:probability,amount:Number.isFinite(amount)?Math.max(0,amount):null}]
+ })
+}
+function renderHourlyRain(hourly,day){
+ const rows=hourlyRainRows(hourly,day)
+ if(!rows.length)return '<p>Neerslagverwachting tijdelijk niet beschikbaar.</p>'
+ return '<h3>Neerslag per uur</h3><div class="rainHours" role="table" aria-label="Neerslag per uur"><div class="rainHour rainHourHead" role="row"><span role="columnheader">Vanaf</span><span role="columnheader">Kans</span><span role="columnheader">mm</span></div>'+rows.map(r=>'<div class="rainHour" role="row"><span role="cell">'+r.hour+'</span><span role="cell" class="rainChance"><span class="rainTrack"><span style="width:'+(r.chance??0)+'%"></span></span><strong>'+(r.chance===null?'—':r.chance+'%')+'</strong></span><span role="cell">'+(r.amount===null?'—':r.amount.toLocaleString('nl-NL',{maximumFractionDigits:1}))+'</span></div>').join('')+'</div>'
+}
 function renderWeekWeather(daily){
  const entries=Array.from({length:7},(_,i)=>{
   const weather=weatherHTML(daily,key(i))
@@ -2159,14 +2204,16 @@ async function renderWeather(){
  const weekTarget=document.getElementById('weekWeatherDays')
  try{
   if(!forecastCache||forecastCache.id!==id||Date.now()>=forecastCache.until){
-   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',current:'temperature_2m,weather_code,is_day',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max'})
+   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',current:'temperature_2m,weather_code,is_day',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max',hourly:'precipitation_probability,precipitation'})
    const result=fetch('https://api.open-meteo.com/v1/forecast?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
    forecastCache={id,result,until:Date.now()+900000}
   }
-  const {daily,current}=await forecastCache.result
+  const {daily,current,hourly}=await forecastCache.result
   if(!target.isConnected)return
   const range=target.querySelector('.dailyRange')
-  range.innerHTML=weatherHTML(daily,day)
+  range.innerHTML=weatherHTML(daily,day,true)
+  const hourlyPanel=target.querySelector('#hourlyRain')
+  if(hourlyPanel)hourlyPanel.innerHTML=renderHourlyRain(hourly,day)
   if(!range.innerHTML)throw Error()
   target.querySelector('.liveReading')?.remove()
   target.insertAdjacentHTML('afterbegin',currentReading(current))
@@ -2176,6 +2223,8 @@ async function renderWeather(){
   if(forecastCache?.id===id)forecastCache.until=Math.min(forecastCache.until,Date.now()+60000)
   if(!target.isConnected)return
   if(weekTarget)weekTarget.textContent='Weekverwachting tijdelijk niet beschikbaar.'
+  const hourlyPanel=target.querySelector('#hourlyRain')
+  if(hourlyPanel)hourlyPanel.textContent='Neerslagverwachting tijdelijk niet beschikbaar.'
   target.querySelector('.liveReading')?.remove()
   const range=target.querySelector('.dailyRange')
   range.textContent='Weer —';range.title='Weer tijdelijk niet beschikbaar'
@@ -2416,7 +2465,8 @@ function emergencyContactHTML(contact){
 let emergencyButtonRevision=0
 function setEmergencyButton(contacts){
  emergencyButtonRevision++
- sidebarEmergencyButton.hidden=!contacts?.some(contact=>contact.emergency)
+ emergencyAvailable=!!contacts?.some(contact=>contact.emergency)
+ sidebarEmergencyButton.hidden=!emergencyAvailable||!tabEnabled('emergency')
 }
 async function refreshEmergencyButton(){
  const revision=++emergencyButtonRevision
@@ -2581,17 +2631,27 @@ function writeBook(entries){
  localStorage.setItem(bookKey,JSON.stringify(entries))
  scheduleCloud()
 }
+function rememberExtraTab(tab){
+ try{
+  const url=new URL(location.href)
+  if(url.hash&&!/^#tab=(energy|tasks|cleaning)$/.test(url.hash))return
+  url.hash=['energy','tasks','cleaning'].includes(tab)?'tab='+tab:''
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+ }catch{}
+}
 function setExtra(tab){
+ cancelCleaningRestore()
+ rememberExtraTab(tab)
  closePlaceMenu()
  extraTab=tab
  kidsTab.className=tab==='kids'?'on':''
  recipesTab.className=tab==='recipes'?'on':''
  energyTab.className=tab==='energy'?'on':''
- cleaningTab.className=tab==='cleaning'?'on':''
+ cleaningTab.className=['tasks','cleaning'].includes(tab)?'on':''
  addressTab.className=tab==='address'?'on':''
 }
 function openExtra(tab){
- if(tab==='cleaning'&&!cleaningEnabled)return home()
+ if(tab==='cleaning'&&!cleaningEnabled)tab='tasks'
  if(tab==='kids'&&!childOptions)return showDay(0)
  isHome=false
  setExtra(tab)
@@ -2603,6 +2663,7 @@ function openExtra(tab){
  if(address){renderAddressBook();return}
  if(tab==='energy'){renderEnergyTab();return}
  if(tab==='cleaning'){renderCleaning();return}
+ if(tab==='tasks'){renderTasks();return}
  head.innerHTML='<div class="refreshTitle"><h1>'+(kids?'Kinderen':'Recepten')+'</h1>'+refreshIcon+'</div>'+(kids?careButton(0):'<button class="border" onclick="importAH()">AH-menu plakken</button>'+'<button class="primary" onclick="editBookmark()">+ Recept</button>')
  if(kids){
   syncCalendar()
@@ -2998,7 +3059,7 @@ function showDay(n,w=false){
 setExtra('')
 offset=n;week=w;isHome=false;saveCurrentView();syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-const mealControl=w?'':readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':mealPlus(n)
+const mealControl=!w&&readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':''
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
 head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button><time id="agendaTime">'+currentTime()+'</time></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(w?'':highlights(n,false,true))+refreshIcon+'</div></div><div class="row agendaActions">'+newEventButton(n)+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML=''
@@ -3101,7 +3162,7 @@ function tomorrowPanel(){
  const rows=agendaReady?dashboardDayMarkup(dashboardAppointments(1),1):''
  const supper=readMeal(1)
  const meal=supper?'<button class="briefRow nextMeal" onclick="editMeal(1)"><span class="briefTime">Avondeten</span><strong>'+esc(supper.name)+'</strong></button>':''
- const empty=rows||meal?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken of avondeten gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
+ const empty=rows||meal?'':'<p class="briefEmpty">'+(agendaReady?'Geen afspraken gepland.':'Agenda voor morgen nog niet geladen.')+'</p>'
  return '<section class="tomorrowPanel"><div class="briefHead"><h2>Morgen</h2><button onclick="showDay(1)">'+fmt(1,{weekday:'long',day:'numeric',month:'long'})+' →</button></div>'+rows+meal+empty+'</section>'
 }
 function homeDinner(){
@@ -3419,7 +3480,7 @@ function home(){
  const forecast=place?'<div class="todayForecast"><div class="weatherGroup">'+
   '<button type="button" id="dayWeather" aria-expanded="false" onclick="togglePlaces(this)">'+locationPicker(place)+'</button>'+
   '<div class="weatherTodayRow"><span class="dailyRange">Weer ophalen…</span>'+
-  '<details class="weekWeather" ontoggle="weekWeatherOpen=this.open"'+(weekWeatherOpen?' open':'')+'><summary aria-label="Weer komende 7 dagen">7 dagen</summary><div id="weekWeatherDays" aria-live="polite">Weer ophalen…</div></details>'+
+  '<details class="weekWeather" ontoggle="toggleWeekWeather(this)"'+(weekWeatherOpen?' open':'')+'><summary aria-label="Weer komende 7 dagen">7 dagen</summary><div id="weekWeatherDays" aria-live="polite">Weer ophalen…</div></details><div id="hourlyRain" aria-live="polite"'+(hourlyRainOpen?'':' hidden')+'>Neerslag ophalen…</div>'+
   '</div></div></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
  board.innerHTML='<section class="home todayHome"><div class="todayTop"><div class="homeClockGroup"><div class="homeClock"><time id="homeTime"></time><div class="homeDate">'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+holidays+'</div><div id="homeExport" class="homeExport" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12l3 9H1l3-9Zm6 0v9m-7.5-4.5h15M10 19v3m-4 0h8M20 11V2m-3 3 3-3 3 3"/></svg><span></span></div>'+forecast+'</div><div class="homeBrief"><div class="homeMain"><div id="homeSchedule"></div><div id="homeTomorrow" hidden></div></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+'<div id="liveRadio" role="region" aria-label="Radio"></div>'+(driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div></section>'
  board.querySelector('.homeClockGroup').lastHolidays=holidays
@@ -3607,7 +3668,7 @@ function scheduleCloud(){
  cloudTimer=setTimeout(syncCloud,500)
 }
 function sharedKey(k){
- return k.startsWith('thuis.cancelCare.v1.')||k===driveStorage||k===bookKey||k===addressKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.|sickEvents\.v1\.).+/.test(k)
+ return k===generalTasksKey||k.startsWith('thuis.cancelCare.v1.')||k===driveStorage||k===bookKey||k===addressKey||k===holidayKey||k===zoneKey||k===weatherKey||k===namesKey||k===partnerKey||k===careDefaultsKey||/^thuis\.(menu|oppas)\.v1\.\d{4}-\d\d-\d\d$/.test(k)||/^thuis\.(category\.|titles\.v1\.|sickEvents\.v1\.).+/.test(k)
 }
 function localData(includeGoogle=true){
  const data={calendar:includeGoogle?config?.calendar||'':'',categories:includeGoogle&&!!config?.categories}
@@ -3627,6 +3688,7 @@ function checkData(d){
   if(k===partnerKey)continue
   const p=JSON.parse(v)
   if(!p||typeof p!=='object')throw Error()
+  if(k===generalTasksKey&&!validGeneralTasks(p))throw Error()
   if(k.startsWith('thuis.cancelCare.v1.')&&Object.values(p).some(ids=>!Array.isArray(ids)||ids.some(id=>typeof id!=='string')))throw Error()
   if(k.startsWith('thuis.sickEvents.v1.')&&Object.entries(p).some(([id,value])=>!id.startsWith('id:')||value!==true))throw Error()
   if(k.startsWith('thuis.oppas.')){
@@ -3989,7 +4051,6 @@ async function syncCloud(){
   if(!storage)return
   const pause=()=>{if(storage.name==='Google Drive')driveOn=false;else oneDriveSyncPaused=true;cloudMessage('Synchronisatie gepauzeerd. Verbind opnieuw om te hervatten.')}
   const includeGoogle=storage.name==='Google Drive'
-  if(includeGoogle)await syncCleaningPreference(storage)
   const stateKey=storageStateKey(syncBase,storage)
   const file='home-dashboard-v1.json'
   const meta=await storage.find(file)
@@ -4049,7 +4110,7 @@ async function syncCloud(){
 setInterval(syncCloud,60000)
 setInterval(syncAddressBook,60000)
 
-function resumeDashboard(){if(!document.hidden){checkDay();if(isHome)renderWeather();syncCloud();syncAddressBook();resumeSync();checkUpdate()}}
+function resumeDashboard(){if(!document.hidden){checkDay();if(isHome)renderWeather();if(token)refreshCleaningAccess();syncCloud();syncAddressBook();resumeSync();checkUpdate()}}
 tick();setInterval(()=>{tick();checkDay()},10000)
 setInterval(()=>{resumeSync();checkUpdate()},300000)
 if(config)googleStatus(statusText)
@@ -4058,7 +4119,7 @@ window.addEventListener('online',resumeDashboard)
 function saveCurrentView(){
  try{
   sessionStorage.setItem(viewStorageKey,JSON.stringify({
-   offset,day:key(offset),week,isHome,extraTab,addressView,careModeDay,settings:!namesDialog.hidden
+   offset,day:key(offset),week,isHome,extraTab:cleaningRestorePending&&extraTab==='tasks'?'cleaning':extraTab,addressView,careModeDay,settings:!namesDialog.hidden
   }))
  }catch{}
 }
@@ -4067,10 +4128,15 @@ function readCurrentView(){
  catch{return null}
 }
 function restoreCurrentView(view){
+ const hashTab=/^#tab=(energy|tasks|cleaning)$/.exec(location.hash)?.[1]
+ const requested=hashTab||view?.extraTab
+ if(hashTab)view={...view,extraTab:hashTab}
  if(['contacts','companies','locations'].includes(view?.addressView))addressView=view.addressView
  if(childOptions&&view?.careModeDay===key(0))careModeDay=view.careModeDay
- if(['recipes','address','energy'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
-  openExtra(view.extraTab)
+ if(['recipes','address','energy','tasks','cleaning'].includes(view?.extraTab)||(view?.extraTab==='kids'&&childOptions)){
+  const pendingCleaning=requested==='cleaning'&&!cleaningEnabled&&tabEnabled('tasks')
+  openExtra(pendingCleaning?'tasks':requested)
+  if(pendingCleaning){beginCleaningRestore();rememberExtraTab('cleaning');saveCurrentView()}
  }else if(view?.isHome===false&&!view.extraTab){
   const day=typeof view.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(view.day)?Date.parse(view.day+'T00:00:00Z'):NaN
   const days=(day-Date.parse(key(0)+'T00:00:00Z'))/86400000
@@ -4084,9 +4150,10 @@ if(initialUrl.searchParams.has('update')){
  initialUrl.searchParams.delete('update')
  history.replaceState(null,'',initialUrl)
 }
-updateChildNavigation()
+applyTabVisibility()
 const initialView=readCurrentView()
 restoreCurrentView(initialView)
+if(namesDialog.hidden)ensureVisibleView()
 window.addEventListener('pagehide',saveCurrentView)
 if(!receiveOneDrive()&&!receiveOutlook())receivePersistentGoogle()
 if(config&&!token&&persistentSession())refreshPersistentGoogle()
