@@ -2663,6 +2663,7 @@ function addContactAdult(adult={}){
  const birthday=row.querySelector('.adultContactBirthday');birthday.value=adult.birthday||'';birthday.max=new Date().toISOString().slice(0,10)
  row.querySelector('button').onclick=()=>row.remove()
  contactAdults.appendChild(row)
+ if(contactDialog.open&&arguments.length===0)row.querySelector('.adultContactName').focus()
 }
 function setContactAdults(adults){
  contactAdults.replaceChildren()
@@ -2721,7 +2722,7 @@ function toggleFamilyFields(){
  const adultFields=contactAdults.closest('.familyAdults')
  adultFields.hidden=isLocation
  adultFields.querySelector('legend').textContent=isCompany?'Extra contactpersonen':family?'Volwassenen':'Extra volwassenen'
- adultFields.querySelector('button').textContent=isCompany?'＋ Contactpersoon toevoegen':'＋ Volwassene toevoegen'
+ adultFields.querySelector(':scope > button').textContent=isCompany?'＋ Contactpersoon toevoegen':'＋ Volwassene toevoegen'
  contactChildren.closest('.familyChildren').hidden=!family
  contactDogs.closest('.familyPets').hidden=type!=='contact'
 }
