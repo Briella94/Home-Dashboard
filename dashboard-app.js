@@ -4127,12 +4127,13 @@ async function syncCloud(){
 setInterval(syncCloud,60000)
 setInterval(syncAddressBook,60000)
 
-function resumeDashboard(){if(!document.hidden){checkDay();if(isHome)renderWeather();if(token)refreshCleaningAccess();syncCloud();syncAddressBook();resumeSync();checkUpdate()}}
+function resumeDashboard(){if(!document.hidden){checkDay();if(isHome){renderWeather();refreshEnergyCard()}if(token)refreshCleaningAccess();syncCloud();syncAddressBook();resumeSync();checkUpdate()}}
 tick();setInterval(()=>{tick();checkDay()},10000)
 setInterval(()=>{resumeSync();checkUpdate()},300000)
 if(config)googleStatus(statusText)
 document.addEventListener('visibilitychange',resumeDashboard)
 window.addEventListener('online',resumeDashboard)
+window.addEventListener('pageshow',event=>{if(event.persisted&&isHome)refreshEnergyCard()})
 function saveCurrentView(){
  try{
   sessionStorage.setItem(viewStorageKey,JSON.stringify({

@@ -1,19 +1,24 @@
 const energyMeterKey='dashboard.energy.p1.v1'
 let energyPending=false
-let exportStart=null
-let exportPrevious=null
-function updateDashboardExport(ip,sample){
+const exportThreshold=300
+const exportHoldMs=30000
+let exportState=null
+function updateDashboardExport(ip,sample,now=Date.now()){
  const badge=document.getElementById('homeExport')
- if(!sample||sample.watts>-300){
-  exportStart=exportPrevious=null
-  if(badge)badge.hidden=true
-  return
+ // Never keep a stale reading across a different meter or a long interruption.
+ if(!ip||exportState&&(exportState.ip!==ip||now-exportState.lastSeen>=exportHoldMs))exportState=null
+ if(ip&&sample&&sample.watts<=-exportThreshold){
+  exportState={ip,lastSeen:now,belowSince:null}
+ }else if(exportState){
+  if(sample)exportState.lastSeen=now
+  if(exportState.belowSince===null)exportState.belowSince=now
+  if(now-exportState.belowSince>=exportHoldMs)exportState=null
  }
- if(exportPrevious?.ip!==ip||sample.at-exportPrevious.at>25000)exportStart=sample.at
- exportPrevious={ip,at:sample.at}
  if(!badge)return
- badge.hidden=sample.at-exportStart<30000
- if(!badge.hidden)badge.querySelector('span').textContent=energyReadingFormat.format(Math.round(-sample.watts))+' W teruglevering'
+ badge.hidden=!exportState
+ if(!badge.hidden)badge.querySelector('span').textContent=sample&&sample.watts<0
+  ?energyReadingFormat.format(Math.round(-sample.watts))+' W teruglevering'
+  :'Teruglevering controleren…'
 }
 function energyMeterAddress(){
  try{return localStorage.getItem(energyMeterKey)||''}catch{return ''}
@@ -56,7 +61,7 @@ async function saveEnergyMeter(event){
   if(ip)localStorage.setItem(energyMeterKey,ip)
   else localStorage.removeItem(energyMeterKey)
  }catch{energyMeterStatus.textContent='Opslaan mislukt.';return}
- if(!ip){energyMeterStatus.textContent='Energiekaart uitgezet.';return}
+ if(!ip){updateDashboardExport('',null);energyMeterStatus.textContent='Energiekaart uitgezet.';return}
  energyMeterStatus.textContent='Meter testen…'
  try{
   const sample=await readEnergySample(ip)
@@ -194,3 +199,4 @@ async function showEnergyDays(ip){
   if(history?.isConnected)history.textContent='Meterhistorie opslaan of lezen is mislukt.'
  }
 }
+

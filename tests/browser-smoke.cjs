@@ -36,6 +36,17 @@ async function run() {
         return route.abort()
       })
       await context.addInitScript(() => {
+        localStorage.setItem('dashboard.energy.p1.v1','192.168.1.13')
+        const originalFetch=window.fetch.bind(window)
+        window.energyFixtureCalls=0
+        window.energyFixtureWatts=-500
+        window.fetch=(input,init)=>{
+          if(String(input)==='http://192.168.1.13/api/v1/data'){
+            window.energyFixtureCalls++
+            return Promise.resolve(new Response(JSON.stringify({active_power_w:window.energyFixtureWatts}),{status:200,headers:{'Content-Type':'application/json'}}))
+          }
+          return originalFetch(input,init)
+        }
         if(!localStorage.getItem('thuis.weather.v1'))localStorage.setItem('thuis.weather.v1',JSON.stringify({name:'Testplaats',lat:52,lon:5}))
         if(!localStorage.getItem('thuis.zone.v1'))localStorage.setItem('thuis.zone.v1',JSON.stringify({id:'Asia/Tokyo'}))
         if (!localStorage.getItem('thuis.columns.v2')) {
@@ -57,6 +68,12 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
+        await visible('#homeExport')
+        assert.match(await page.locator('#homeExport').innerText(),/500 W teruglevering/)
+        const beforeResume=await page.evaluate(()=>window.energyFixtureCalls)
+        await page.evaluate(()=>{window.energyFixtureWatts=50;document.dispatchEvent(new Event('visibilitychange'))})
+        await page.getByText('Teruglevering controleren…',{exact:true}).waitFor({state:'visible'})
+        assert.ok(await page.evaluate(()=>window.energyFixtureCalls)>beforeResume)
         await visible('#homeAwayTime')
         assert.match(await page.locator('#homeAwayTime').innerText(),/^Tokyo · [0-9]{2}:[0-9]{2}$/)
         assert.equal(await page.locator('#homeAwayTime').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<parseFloat(getComputedStyle(document.getElementById('homeTime')).fontSize)),true)
