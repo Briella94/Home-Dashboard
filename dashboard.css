@@ -1589,3 +1589,15 @@ button:is(.primary,.add,.border):has(>svg)>svg,.briefTags button>svg,.tomorrowPa
  #emergencyList .emergencyHoursHeading h3{font-size:12px}
  #emergencyList .emergencyHoursHeading .openingStatus{font-size:11px;padding:3px 6px}
 }
+
+
+/* Restore the sidebar spacing and center the navigation as a single group.
+   Safe centering falls back to the top when the available height is too small. */
+@media(min-width:681px){
+ :root nav{
+  gap:clamp(8px,1.8vh,22px);
+  justify-content:flex-start;
+  justify-content:safe center;
+ }
+ :root nav>button{flex-shrink:0}
+}

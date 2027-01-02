@@ -103,6 +103,44 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
+        // The entire sidebar is centered, with restored gaps and unchanged button padding.
+        const checkSidebar = async () => {
+          const layout=await page.locator('nav').evaluate(nav=>{
+            const style=getComputedStyle(nav),box=nav.getBoundingClientRect()
+            const buttons=[...nav.querySelectorAll('button')].filter(el=>el.getClientRects().length).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)
+            const rects=buttons.map(el=>el.getBoundingClientRect())
+            const first=rects[0],last=rects.at(-1)
+            const gap=parseFloat(style.rowGap)
+            const padding=buttons.filter(el=>!el.matches('#connectAgain,#ahImport')).map(el=>getComputedStyle(el).paddingTop)
+            return {direction:style.flexDirection,gap,center:Math.abs((first.top-box.top)-(box.bottom-last.bottom)),padding,
+              consistent:rects.slice(1).every((r,i)=>Math.abs(r.top-rects[i].bottom-gap)<1)}
+          })
+          if(label==='desktop'){
+            assert.equal(layout.direction,'column')
+            assert.ok(Math.abs(layout.gap-14.4)<0.2)
+            assert.ok(layout.center<2,'Sidebar group should be vertically centered')
+            assert.ok(layout.consistent)
+            assert.ok(layout.padding.every(p=>p==='4px'))
+          }else{
+            assert.equal(layout.direction,'row')
+            assert.ok(Math.abs(layout.gap-5.908)<0.2)
+          }
+        }
+        await checkSidebar()
+        if(label==='desktop'){
+          // When the sidebar cannot fit, safe centering must not hide the first button.
+          const overflow=await page.locator('nav').evaluate(nav=>{
+            nav.style.height='200px'
+            const buttons=[...nav.querySelectorAll('button')].filter(el=>el.getClientRects().length).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)
+            const first=buttons[0],last=buttons.at(-1)
+            const start=first.getBoundingClientRect().top>=nav.getBoundingClientRect().top
+            nav.scrollTop=nav.scrollHeight
+            const end=last.getBoundingClientRect().bottom<=nav.getBoundingClientRect().bottom+1
+            nav.style.removeProperty('height');nav.scrollTop=0
+            return {start,end}
+          })
+          assert.deepEqual(overflow,{start:true,end:true})
+        }
         assert.equal(await page.locator('#emergencyButton').getAttribute('aria-label'),'I.g.v. nood')
         assert.equal(await page.locator('#emergencyButton').evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),'rgba(0, 0, 0, 0)')
 
@@ -189,6 +227,7 @@ async function run() {
         assert.ok(await page.locator('.contactCard .contactDetails .locationServiceBadges').evaluate(el=>
           el.previousElementSibling.querySelector('a').href.includes('maps/search')&&el.querySelectorAll('.parcelBadge').length===2
         ))
+        await checkSidebar()
         await (label==='mobile'?page.locator('#emergencyButton').tap():page.locator('#emergencyButton').click())
         await visible('#emergencyDialog[open]')
         assert.equal(await page.locator('#emergencyList .openingStatus').textContent(),'Open')
