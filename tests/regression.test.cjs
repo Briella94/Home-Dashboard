@@ -387,6 +387,9 @@ test('emergency opening badge follows Dutch opening hours, split shifts and over
  assert.equal(context.openingStatusFor('Ma op afspraak',new Date('2027-01-04T10:00:00Z')),null)
  assert.equal(context.openingStatusFor('Ma 09:00-17:00',new Date('2027-01-02T10:00:00Z')),null)
  assert.equal(context.openingStatusFor('Ma 24/7',new Date('2027-01-04T10:00:00Z')),'open')
+ assert.equal(context.openingStatusFor('Ma Hele dag',new Date('2027-01-03T23:00:00Z')),'open')
+ assert.equal(context.openingStatusFor('Ma Hele dag',new Date('2027-01-04T22:59:59Z')),'open')
+ assert.equal(context.openingStatusFor('Ma Hele dag\nDi gesloten',new Date('2027-01-04T23:00:00Z')),'closed')
  assert.equal(context.openingStatusFor('Ma 09:00-17:00',new Date('2027-07-05T07:30:00Z')),'open')
 })
 test('company contact people preserve their own phone and email independently of company details',()=>{

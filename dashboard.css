@@ -1102,11 +1102,16 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 #emergencyDialog{width:min(1050px,96vw)}
 #emergencyList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}
 #emergencyList .emergencyContact{border-color:#edc8cb;background:#fffafa;min-width:0}
-.emergencyContactTitle{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.emergencyContactTitle{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
+.emergencyContactTitle:has(.emergencyPhone){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.emergencyName{min-width:0}
+.emergencyName .openingStatus{margin-top:5px}
 #emergencyList .emergencyContactTitle h2{color:#7e1822;margin:0;font-size:19px;min-width:0;overflow-wrap:anywhere}
-.emergencyContact .emergencyPhone{margin:9px 0;color:#7e1822;font-size:clamp(20px,4vw,27px);font-weight:750;letter-spacing:.02em}
-.emergencyContact .emergencyPhone a{display:flex;align-items:center;gap:8px;color:#7e1822;text-decoration:none}
-.emergencyContact .emergencyPhone svg{width:22px;height:22px;flex:none}
+#emergencyList .emergencyPhone{margin:0;color:#7e1822;font-size:clamp(19px,2.4vw,25px);line-height:1.25;font-weight:750;letter-spacing:0;text-align:right;min-width:0}
+.emergencyContact .emergencyPhone a{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:#7e1822;text-decoration:none;min-width:0}
+.emergencyContact .emergencyPhone a span{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.emergencyContact .emergencyPhone svg{width:18px;height:18px;flex:none}
+#emergencyList .emergencyNotes{margin:8px 0 10px;overflow-wrap:anywhere}
 .emergencyActions{display:flex;align-items:stretch;flex-wrap:wrap;gap:7px;margin:10px 0}
 #emergencyList .emergencyActions a{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:44px;min-width:0;max-width:100%;padding:8px 11px;border-radius:10px;background:#edf3f7;color:#244b66;font-weight:650;line-height:1.25;text-decoration:none}
 .emergencyActions a span{min-width:0;overflow-wrap:anywhere}
