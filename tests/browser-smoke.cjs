@@ -320,7 +320,7 @@ async function run() {
         // Legacy locations keep their saved type, but no longer show an editable type or badge.
         await page.evaluate(async()=>{
           await writeAddressBook([...await readAddressBook(),
-            {location:true,locationName:'Testlocatie A',locationType:'Oude soort',address:'Teststraat 2',parcelServices:['PostNL']},
+            {location:true,locationName:'Testlocatie A',locationType:'Oude soort',address:'Teststraat 2',parcelServices:['PostNL'],openingHours:'Ma 09:00 - 17:00'},
             {location:true,locationName:'Testlocatie B',locationType:'Andere oude soort',address:'Teststraat 3'}])
         })
         await page.getByRole('button',{name:'Overig',exact:true}).click()
@@ -328,6 +328,11 @@ async function run() {
         assert.equal(await page.locator('.addressBookLocations .locationBadge').count(),0)
         assert.equal(await page.getByText('Oude soort',{exact:true}).count(),0)
         assert.equal(await page.locator('.addressBookLocations .addressGroupCards').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),label==='desktop'?2:1)
+        assert.ok(await page.locator('.addressBookLocations .addressGroupCards').evaluate(grid=>{
+          const cards=[...grid.querySelectorAll('.contactCard')]
+          const starts=cards.map(card=>card.querySelector('.contactDetails > p').getBoundingClientRect().top-card.getBoundingClientRect().top)
+          return cards.length===2&&!!cards[0].querySelector('.openingHours')&&!cards[1].querySelector('.openingHours')&&Math.abs(starts[0]-starts[1])<1
+        }),'Address starts should match with and without opening hours')
         await page.getByRole('button',{name:'Wijzig Testlocatie A',exact:true}).click()
         await visible('#contactDialog[open]')
         assert.equal(await page.locator('#contactLocationType').count(),0)

@@ -52,3 +52,5 @@ Overige locaties gebruiken dezelfde kaartkolommen als Bedrijven (twee op brede s
 De kaart Meterstanden toont ieder beschikbaar P1-register op een eigen regel. Daghistorie ('Per dag') is het verschil tussen de eerste en laatste opgeslagen tellerstand van elke Amsterdamse kalenderdag. De meter wordt normaal elke 10 seconden uitgelezen zolang de pagina zichtbaar is en Instellingen gesloten is; de laatste opgeslagen stand wordt hoogstens eenmaal per minuut bijgewerkt. Dit garandeert geen meting om 00:00 of een volledige dag. De geschatte kosten zijn een afzonderlijke kalenderberekening met grensinterpolatie waar mogelijk.
 
 Bedrijven, winkels en zorglocaties behouden hetzelfde interne contacttype `company`. De optionele categorie `companyCategory` bepaalt het adresboek-tabblad (company, shop, care); bestaande bedrijven zonder categorie vallen onder Bedrijf. Contactgegevens, openingstijden, pakketdiensten en noodcontactstatus blijven behouden bij categoriewijziging. Overig behoudt het interne type location.
+
+Bedrijfs-, winkel-, zorg- en overige locatiekaarten gebruiken dezelfde verticale start voor de adreskolom, ongeacht of er openingstijden naast staan.
