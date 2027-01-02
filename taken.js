@@ -2,7 +2,7 @@ const generalTasksKey='thuis.tasks.v1'
 const tabsPreferenceKey='thuis.tabs.v1'
 const tabOptions=[
  ['overview','Overzicht','overview'],['agenda','Agenda','agenda'],['address','Adresboek','addressTab'],
- ['kids','Kinderen','kidsTab'],['recipes','Recepten','recipesTab'],['tasks','Taken','cleaningTab'],['energy','Energie','energyTab'],['emergency','Noodcontacten','emergencyButton']
+ ['kids','Kinderen','kidsTab'],['recipes','Recepten','recipesTab'],['tasks','Taken','cleaningTab'],['energy','Energie','energyTab'],['emergency','I.g.v. nood','emergencyButton']
 ]
 let emergencyAvailable=false
 function readTabsPreference(){

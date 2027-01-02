@@ -68,6 +68,9 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
+        assert.equal(await page.locator('#emergencyButton').getAttribute('aria-label'),'I.g.v. nood')
+        assert.equal(await page.locator('#emergencyButton span').textContent(),'I.g.v. nood')
+        assert.equal(await page.locator('#emergencyTitle').textContent(),'I.g.v. nood')
         await visible('#homeExport')
         assert.match(await page.locator('#homeExport').innerText(),/500 W teruglevering/)
         const beforeResume=await page.evaluate(()=>window.energyFixtureCalls)
