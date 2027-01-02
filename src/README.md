@@ -46,3 +46,5 @@ De noodnavigatieknop heeft geen native tap-highlight, filter of schaalanimatie; 
 Standaard actieknoppen gebruiken gecentreerde tekst en, waar een icoon aanwezig is, een gecentreerde flexgroep met vaste tussenruimte. Navigatieknoppen hebben een gecentreerde verticale icoon-/tekstgroep; mobiel verdelen de zichtbare tabknoppen de beschikbare breedte gelijkmatig. Agenda-items en datalijstknoppen behouden hun inhoudsuitlijning. Pakketdienstbadges staan direct onder het adres in de linker contactkolom.
 
 De verticale sidebar centreert alle zichtbare navigatieknoppen als groep met de oorspronkelijke responsieve tussenruimte (8–22 px), zonder de knopafmetingen of interne padding te vergroten. Bij onvoldoende hoogte begint de groep bovenaan en blijft de volledige sidebar scrollbaar. De horizontale mobiele balk behoudt zijn eigen tussenruimte.
+
+Overige locaties gebruiken dezelfde kaartkolommen als Bedrijven (twee op brede schermen, één op telefoons). Soort locatie is geen invoerveld of kaartbadge meer; bestaande `locationType`-waarden worden bij het wijzigen van een locatie bewaard voor compatibiliteit met opgeslagen adresboeken.

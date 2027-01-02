@@ -1020,7 +1020,7 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 .addressGroupHeader{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--ui-deep);font-size:18px;font-weight:800}
 .addressGroupHeader::after{content:"";height:1px;flex:1;background:var(--ui-line)}
 .addressGroupCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
-.addressBookCompanies .addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.addressBookCompanies .addressGroupCards,.addressBookLocations .addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .addressAlphabet{position:sticky;top:8px;z-index:2;align-self:start;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 2px;border:1px solid var(--ui-line);border-radius:14px;background:#fff;box-shadow:0 3px 12px #273b4a0b}
 .addressAlphabet button{width:28px;min-height:23px;padding:1px;border-radius:7px;color:var(--ui-deep);font-size:11px;font-weight:750}
 .addressAlphabet button:disabled{opacity:.25;cursor:default;filter:none;background:transparent}
@@ -1075,13 +1075,12 @@ nav button:hover,nav .on,.primary{background:var(--ui-accent);color:var(--ui-dee
 .contactCard .contactPets svg{width:18px;height:18px;flex:none;stroke-width:1.7}
 .contactCard .emergencyBadge{display:inline-flex;align-items:center;gap:5px;margin:2px 0 7px;padding:4px 8px;border-radius:999px;background:#ffe5e6;color:#9b1c28;font-size:13px;font-weight:700}
 .contactCard .emergencyBadge svg{width:16px;height:16px;stroke-width:2.2}
-.contactCard .locationBadge{display:inline-flex;align-items:center;margin:2px 0 7px;padding:4px 8px;border-radius:999px;background:#e5f0f8;color:#315a78;font-size:13px;font-weight:700}
 .locationServiceBadges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .parcelBadge{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:4px 9px;border-radius:8px;background:#e8eef2;color:#253f52;font-size:12px;font-weight:800;letter-spacing:.01em}
 .parcelBadge[data-service="PostNL"]{background:#f36c21;color:white}.parcelBadge[data-service="DHL"]{background:#ffdf00;color:#b50000}.parcelBadge[data-service="DPD"]{background:#dc0032;color:white}.parcelBadge[data-service="UPS"]{background:#351c15;color:#ffcc45}.parcelBadge[data-service="Budbee"]{background:#4b2382;color:white}.parcelBadge[data-service="Homerr"]{background:#087f72;color:white}.parcelBadge[data-service="GLS"]{background:#0b4d86;color:#ffd100}.parcelBadge[data-service="InPost"]{background:#ffda00;color:#171717}.parcelBadge[data-service="Mondial Relay"]{background:#ef4135;color:white}.parcelBadge[data-service="Vinted Go"]{background:#007782;color:white}.parcelBadge[data-service="De Buren"]{background:#ef5b2a;color:white}.parcelBadge[data-service="Amazon Hub"]{background:#232f3e;color:#ffb000}.parcelBadge[data-service="FedEx"]{background:#4d148c;color:#ff6600}
 #contactDialog .emergencyFlag{display:flex;align-items:center;gap:9px;width:max-content;margin:-2px 0 14px;padding:7px 10px;border-radius:10px;background:#fff0f1;color:#8f1e29;font-weight:700}
 #contactDialog .emergencyFlag input{width:20px;height:20px;margin:0;accent-color:#b42331}
-#contactDialog .locationFields{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+#contactDialog .locationFields{display:grid;grid-template-columns:1fr;gap:10px}
 #contactDialog .locationBadgeEditor{grid-column:1/-1;margin:0 0 14px;padding:11px;border:1px solid var(--ui-line);border-radius:12px}
 #contactDialog .locationBadgeEditor legend{padding:0 5px;font-weight:700}
 #contactDialog .locationBadgeChoices{display:flex;flex-wrap:wrap;gap:7px}
@@ -1134,7 +1133,7 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
 .lucide{stroke-width:2}
 #contactError,#addressError{color:#8a2530;min-height:1.3em}
 @media(max-width:900px){.addressGroupCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){#dashboard:has(.addressDirectory){height:calc(100dvh - 64px)}.addressDirectory{grid-template-columns:minmax(0,1fr) 29px;gap:6px}.addressGroupCards,.addressBookCompanies .addressGroupCards{grid-template-columns:1fr}.addressAlphabet{top:4px}.addressAlphabet button{width:24px;min-height:21px;font-size:10px}.contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}.contactCard.companyCard .openingHours{margin-top:0;padding:10px 0 0;border-left:0;border-top:1px solid var(--ui-line)}#contactDialog .contactNameRow,#contactDialog[data-contact-type=contact] .contactNameRow:has(#contactFamily:checked),#contactDialog .familyPets,#contactDialog .locationFields,#contactDialog .adultContactRow,#contactDialog .childContactRow,#contactDialog .openingHoursGrid,#driveEditor .driveLocationGrid{grid-template-columns:1fr}#contactDialog .adultContactRow button,#contactDialog .childContactRow button{justify-self:start}}
+@media(max-width:600px){#dashboard:has(.addressDirectory){height:calc(100dvh - 64px)}.addressDirectory{grid-template-columns:minmax(0,1fr) 29px;gap:6px}.addressGroupCards,.addressBookCompanies .addressGroupCards,.addressBookLocations .addressGroupCards{grid-template-columns:1fr}.addressAlphabet{top:4px}.addressAlphabet button{width:24px;min-height:21px;font-size:10px}.contactCard.companyCard .contactCardBody:has(.openingHours){grid-template-columns:1fr;gap:10px}.contactCard.companyCard .openingHours{margin-top:0;padding:10px 0 0;border-left:0;border-top:1px solid var(--ui-line)}#contactDialog .contactNameRow,#contactDialog[data-contact-type=contact] .contactNameRow:has(#contactFamily:checked),#contactDialog .familyPets,#contactDialog .locationFields,#contactDialog .adultContactRow,#contactDialog .childContactRow,#contactDialog .openingHoursGrid,#driveEditor .driveLocationGrid{grid-template-columns:1fr}#contactDialog .adultContactRow button,#contactDialog .childContactRow button{justify-self:start}}
 
 /* Keep the date and its holiday badges together in both agenda views. */
 :is(#board,.swipePreview).week:has(.weekDay>.holidayBadges){--week-date:156px;--week-date-extra:104px}
