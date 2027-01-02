@@ -199,3 +199,8 @@ body #dashboard:has(.energyMonitor){height:calc(100dvh - var(--phone-bottom));pa
  :root body nav button:not(#connectAgain,#ahImport){gap:2px;padding-block:2px}
  :root body nav button:not(#connectAgain,#ahImport)>svg{width:19px;height:19px}
 }
+
+/* The phone bar stays horizontal, including on landscape phones. */
+@media(min-width:681px){
+ :root body nav{justify-content:flex-start;gap:clamp(3px,.7vh,9px)}
+}
