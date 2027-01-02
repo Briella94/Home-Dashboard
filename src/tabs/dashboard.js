@@ -88,10 +88,21 @@ function renderHomeSchedule(now){
   dashboardDayMarkup(rows,0,m,reminders)+
   (rows.length?'':'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
+function homeZoneTime(now,zone=selectedZone()){
+ if(!zone)return ''
+ const time=new Intl.DateTimeFormat('nl-NL',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)
+ return zoneCity(zone)+' · '+time
+}
 function updateToday(now,force=false){
  if(force&&isHome)saveCurrentView()
  const time=document.getElementById('homeTime'),profiles=document.getElementById('homeSchedule')
  if(!time||!profiles)return
+ const away=document.getElementById('homeAwayTime')
+ if(away){
+  const label=homeZoneTime(now)
+  if(away.textContent!==label)away.textContent=label
+  away.hidden=!label
+ }
  const value=now.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})
  if(!force&&time.textContent===value)return
  time.textContent=value

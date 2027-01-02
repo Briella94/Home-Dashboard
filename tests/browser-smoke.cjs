@@ -37,6 +37,7 @@ async function run() {
       })
       await context.addInitScript(() => {
         if(!localStorage.getItem('thuis.weather.v1'))localStorage.setItem('thuis.weather.v1',JSON.stringify({name:'Testplaats',lat:52,lon:5}))
+        if(!localStorage.getItem('thuis.zone.v1'))localStorage.setItem('thuis.zone.v1',JSON.stringify({id:'Asia/Tokyo'}))
         if (!localStorage.getItem('thuis.columns.v2')) {
           localStorage.setItem('thuis.columns.v2', JSON.stringify({
             names:['Mama','Papa','Kind'],childProfiles:[false,false,true],childOptions:true
@@ -56,6 +57,9 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
+        await visible('#homeAwayTime')
+        assert.match(await page.locator('#homeAwayTime').innerText(),/^Tokyo · [0-9]{2}:[0-9]{2}$/)
+        assert.equal(await page.locator('#homeAwayTime').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<parseFloat(getComputedStyle(document.getElementById('homeTime')).fontSize)),true)
         await page.locator('.rainToggle').click()
         await visible('#hourlyRain')
         assert.equal(await page.locator('#hourlyRain .rainHour').count(),25)

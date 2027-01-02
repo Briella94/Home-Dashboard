@@ -1443,3 +1443,5 @@ nav button[hidden]{display:none!important}
 
 #hourlyRain .rainHourHead{position:sticky;top:0;z-index:2;background:white;box-shadow:0 1px 0 var(--ui-line);padding-block:8px}
 #hourlyRain .rainDay{display:block;font-size:10px;font-weight:650;line-height:1.2;color:var(--ui-deep)}
+
+#homeAwayTime{font-size:clamp(11px,1.3vw,14px);line-height:1.3;margin-top:3px;font-weight:500;opacity:.88;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}

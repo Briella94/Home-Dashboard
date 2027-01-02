@@ -68,7 +68,7 @@
 <p><label><input id="outlookWrite" type="checkbox" onchange="disableOutlookWrite()"> Afspraken toevoegen vanuit Thuis</label><small>Verbind opnieuw om schrijven in te schakelen.</small></p>
 <div class="row"><button id="outlookConnect" type="button" class="border" onclick="connectOutlook()">Verbinden met Outlook</button><button id="outlookDisconnect" type="button" class="border" onclick="disconnectOutlook()" hidden>Outlook loskoppelen</button></div>
 </details><details class="settingsBox" id="zonePanel"><summary>Extra tijdzone</summary>
-<p>Toon links in de dagweergave de tijd op een andere plek. Kies een stad in dezelfde tijdzone als je bestemming.</p>
+<p>Toon de tijd op een andere plek onder de dashboardklok en links in de dagweergave. Kies een stad in dezelfde tijdzone als je bestemming.</p>
 <div class="row"><input type="search" id="zoneFilter" aria-label="Zoek een stad" placeholder="Zoek een stad" oninput="zoneOptions()">
 <select id="zoneChoice" aria-label="Extra tijdzone" onchange="saveZone(this.value)"></select>
 <button type="button" class="border" onclick="saveZone('')">Uitzetten</button></div>

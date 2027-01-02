@@ -220,3 +220,14 @@ test('rolling rain forecast begins with the Amsterdam current hour and crosses m
   assert.equal(midnight[0].hour,'00:00')
   assert.equal(midnight.length,24)
 })
+
+
+test('home alternate clock follows the selected zone and is empty when switched off', () => {
+  const context=vm.createContext({Date,Intl})
+  vm.runInContext(functions('function zoneCity(', 'function zoneOptions('),context)
+  vm.runInContext(functions('function homeZoneTime(', 'function updateToday('),context)
+  const instant=new Date('2027-01-02T22:42:00Z')
+  assert.equal(context.homeZoneTime(instant,'Asia/Tokyo'),'Tokyo · 07:42')
+  assert.equal(context.homeZoneTime(instant,'America/New_York'),'New York · 17:42')
+  assert.equal(context.homeZoneTime(instant,''),'')
+})

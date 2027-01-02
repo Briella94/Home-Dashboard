@@ -3186,10 +3186,21 @@ function renderHomeSchedule(now){
   dashboardDayMarkup(rows,0,m,reminders)+
   (rows.length?'':'<p class="briefEmpty">'+(config&&!token?'Verbind met Google om je afspraken te zien.':pending?'Agenda ophalen…':'Geen afspraken meer gepland.')+'</p>')
 }
+function homeZoneTime(now,zone=selectedZone()){
+ if(!zone)return ''
+ const time=new Intl.DateTimeFormat('nl-NL',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)
+ return zoneCity(zone)+' · '+time
+}
 function updateToday(now,force=false){
  if(force&&isHome)saveCurrentView()
  const time=document.getElementById('homeTime'),profiles=document.getElementById('homeSchedule')
  if(!time||!profiles)return
+ const away=document.getElementById('homeAwayTime')
+ if(away){
+  const label=homeZoneTime(now)
+  if(away.textContent!==label)away.textContent=label
+  away.hidden=!label
+ }
  const value=now.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})
  if(!force&&time.textContent===value)return
  time.textContent=value
@@ -3488,7 +3499,7 @@ function home(){
   '<div class="weatherTodayRow"><span class="dailyRange">Weer ophalen…</span>'+
   '<details class="weekWeather" ontoggle="toggleWeekWeather(this)"'+(weekWeatherOpen?' open':'')+'><summary aria-label="Weer komende 7 dagen">7 dagen</summary><div id="weekWeatherDays" aria-live="polite">Weer ophalen…</div></details><div id="hourlyRain" aria-live="polite"'+(hourlyRainOpen?'':' hidden')+'>Neerslag ophalen…</div>'+
   '</div></div></div>':'<button class="border" onclick="editNames();weatherPanel.open=true;weatherQuery.focus()">Kies een weerlocatie</button>'
- board.innerHTML='<section class="home todayHome"><div class="todayTop"><div class="homeClockGroup"><div class="homeClock"><time id="homeTime"></time><div class="homeDate">'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'+holidays+'</div><div id="homeExport" class="homeExport" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12l3 9H1l3-9Zm6 0v9m-7.5-4.5h15M10 19v3m-4 0h8M20 11V2m-3 3 3-3 3 3"/></svg><span></span></div>'+forecast+'</div><div class="homeBrief"><div class="homeMain"><div id="homeSchedule"></div><div id="homeTomorrow" hidden></div></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+'<div id="liveRadio" role="region" aria-label="Radio"></div>'+(driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div></section>'
+ board.innerHTML='<section class="home todayHome"><div class="todayTop"><div class="homeClockGroup"><div class="homeClock"><time id="homeTime"></time><div class="homeDate">'+fmt(0,{weekday:'long',day:'numeric',month:'long'})+'</div><div id="homeAwayTime" hidden></div></div>'+holidays+'</div><div id="homeExport" class="homeExport" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12l3 9H1l3-9Zm6 0v9m-7.5-4.5h15M10 19v3m-4 0h8M20 11V2m-3 3 3-3 3 3"/></svg><span></span></div>'+forecast+'</div><div class="homeBrief"><div class="homeMain"><div id="homeSchedule"></div><div id="homeTomorrow" hidden></div></div><div class="homeSide"><div id="weatherAlerts" aria-live="polite"></div>'+homeDinner()+'<div id="liveRadio" role="region" aria-label="Radio"></div>'+(driveWeekday(date(0))?'<div id="driveSlot"></div>':'')+'</div></div></section>'
  board.querySelector('.homeClockGroup').lastHolidays=holidays
  placeSizer?.disconnect()
  const placeBox=board.querySelector('.forecastPlace')
