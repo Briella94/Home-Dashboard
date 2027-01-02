@@ -279,3 +279,49 @@ test('dashboard checks the configured energy meter immediately when resuming', (
   context.resumeDashboard()
   assert.equal(calls,1)
 })
+
+
+function tariffTestContext(){
+  const source=readFileSync(join(root,'energy-calculator.js'),'utf8')
+  const meter=readFileSync(join(root,'energy-meter.js'),'utf8')
+  const localStorage={getItem:key=>key==='dashboard.energy.calculator.v1'?JSON.stringify({normal1Total:'0,2'}):null}
+  const context=vm.createContext({Date,Intl,localStorage,energyDay:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'})})
+  vm.runInContext(meter.slice(meter.indexOf('function energyDifference('),meter.indexOf('async function showAndStoreEnergy(')),context)
+  vm.runInContext(source.slice(0,source.indexOf('function renderEnergyTab(')),context)
+  return context
+}
+test('dated tariffs inherit unchanged values, retain existing settings and apply a later tax change', () => {
+  const c=tariffTestContext()
+  assert.equal(c.energyTariffHistory().baseline.normal1Total,'0,2')
+  const migrated=c.tariffHistoryWithDate(c.energyTariffHistory(),'2027-01-01',{normal1Total:'0,2'})
+  assert.equal(migrated.periods[0].from,'2027-01-01')
+  assert.equal(Object.keys(migrated.periods[0].values).length,0)
+  const baseline={normal1Total:'0,25',normal1Supply:'0,15',normal1Tax:'0,10',offPeak1Total:'0,23',gas1Total:'1'}
+  let history={baseline,periods:[]}
+  history=c.tariffHistoryWithDate(history,'2027-02-01',{...baseline,normal1Tax:'0,12'})
+  assert.equal(c.tariffsAt(history,'2027-01-31').normal1Tax,'0,10')
+  assert.equal(c.tariffsAt(history,'2027-02-01').normal1Tax,'0,12')
+  assert.equal(c.tariffsAt(history,'2027-03-01').gas1Total,'1')
+  assert.equal(Object.keys(history.periods[0].values).join(','),'normal1Tax')
+  assert.ok(Math.abs(c.energyRate(c.tariffsAt(history,'2027-02-01'),'normal1').total-0.27)<1e-10)
+  history=c.tariffHistoryWithDate(history,'2027-01-15',{...baseline,gas1Total:'1,10'})
+  assert.equal(c.tariffsAt(history,'2027-02-01').gas1Total,'1,10')
+  assert.equal(c.tariffsAt(history,'2027-01-14').gas1Total,'1')
+  assert.throws(()=>c.tariffHistoryWithDate(history,'2027-02-30',baseline),/geldige ingangsdatum/)
+})
+test('costs split at Dutch midnight using exact readings or a marked interpolation', () => {
+  const c=tariffTestContext()
+  assert.equal(c.tariffMidnight('2027-01-02'),Date.parse('2027-01-01T23:00:00Z'))
+  assert.equal(c.tariffMidnight('2027-07-02'),Date.parse('2027-07-01T22:00:00Z'))
+  const history={baseline:{normal1Total:'0,2',offPeak1Total:'0,2',gas1Total:'1',electricFixed:'1'},periods:[{from:'2027-01-02',values:{normal1Total:'0,4',electricFixed:'2'}}]}
+  const sample=(at,kwh)=>({at:Date.parse(at),counters:{total_power_import_t1_kwh:0,total_power_import_t2_kwh:kwh,total_power_export_kwh:0,total_gas_m3:0}})
+  const first=sample('2027-01-01T22:00:00Z',0),last=sample('2027-01-02T00:00:00Z',20)
+  const estimate=c.calculateDatedEnergy(history,[first,last])
+  assert.equal(estimate.estimatedBoundary,true)
+  assert.equal(estimate.periodCount,2)
+  assert.ok(Math.abs(estimate.electricity-6)<1e-10)
+  assert.ok(Math.abs(estimate.fixed-0.125)<1e-10)
+  const actual=c.calculateDatedEnergy(history,[first,sample('2027-01-01T23:00:00Z',4),last])
+  assert.equal(actual.estimatedBoundary,false)
+  assert.ok(Math.abs(actual.electricity-7.2)<1e-10)
+})
