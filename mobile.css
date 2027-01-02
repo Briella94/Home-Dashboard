@@ -114,14 +114,14 @@ dialog :is(input,textarea,select):not([type=checkbox],[type=radio],[type=color])
 #namesDialog .activityPalette > div { max-width: 100% }
 #namesDialog .commonTravel { flex-wrap: wrap }
 #namesDialog #weatherQuery { flex: 1 1 160px }
-body dialog:is(#careView, [id]) {
-  margin: 0;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  border-radius: 0;
-  padding: max(16px, var(--phone-top)) var(--phone-right) max(16px,env(safe-area-inset-bottom,0px)) var(--phone-left);
+body dialog[id] {
+  margin: auto;
+  width: calc(100% - 24px);
+  max-width: calc(100% - 24px);
+  height: auto;
+  max-height: calc(100dvh - max(24px,env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px) + 16px));
+  border-radius: 18px;
+  padding: 14px;
   overflow: auto;
   overscroll-behavior: contain;
 }

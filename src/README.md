@@ -25,3 +25,9 @@ Voeg geen lokale titelgroottes of header-padding toe aan een tab; wijzig de gede
 Vandaag begint om 00:00 in Europe/Amsterdam; deze maand begint op de eerste dag van de kalendermaand. De drie voorafgaande kalendermaanden worden afzonderlijk berekend. De berekening gebruikt opgeslagen P1-meterstanden en geldige tarieven per ingangsdatum; ontbrekende grenzen tussen twee metingen worden geïnterpoleerd. Zonder metingen aan een uiteinde wordt uitsluitend de beschikbare meetperiode getoond, niet geëxtrapoleerd. Er wordt geen historische informatie verzonnen. Vaste dagkosten worden naar meetduur berekend.
 
 De bovenste energiekaarten zijn per rij even hoog als de hoogste kaart in die rij. Normaalverbruik (T2) en dalverbruik (T1) worden afzonderlijk berekend met het bijbehorende tarief. De kostentitel geeft de periode aan; grensinterpolatie blijft onderdeel van de schatting zonder extra tekst op de kaart. Waarschuwingen bij ontbrekende gegevens blijven zichtbaar.
+
+
+## Pop-ups en noodcontacten
+Native dialogen krijgen centraal een sticky sluitbalk via `mountPopupCloseControls` in `src/shared/schermweergave.js`. Buiten de dialoog tikken sluit via dezelfde cancel-route als Escape; als een dialoog het cancel-event tegenhoudt (bijv. tijdens opslaan), blijft hij open. Op mobiel blijft een kleine rand buiten de dialoog vrij. De instellingenpagina is geen dialoog.
+De noodcontactkaarten hergebruiken de adresboekstructuur, met rode accenten en een groot aanklikbaar telefoonnummer. Open/Gesloten is gebaseerd op vastgelegde reguliere Amsterdamse openingstijden (ook onderbroken diensten en tijden over middernacht); onbekende/ongeparseerde tijden krijgen geen badge. Er is geen live controle bij de zaak of automatische feestdagenafwijking.
+Bedrijven hebben eigen telefoon/e-mail en afzonderlijke `personPhone`/`personEmail` voor de eerste contactpersoon. Extra personen hebben optionele `phone`/`email` in `adults`. Bestaande records zonder deze velden blijven geldig.

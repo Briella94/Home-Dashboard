@@ -1,5 +1,6 @@
 function tick(){
  checkDrives()
+ refreshEmergencyOpeningStatus()
  if(isHome){updateToday(new Date());window.dashboardAlerts?.()}
  markTime();const time=document.getElementById('agendaTime');if(time)time.textContent=currentTime()}
 const appVersion=document.querySelector('meta[name="thuis-version"]')?.content||''

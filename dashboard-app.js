@@ -2170,6 +2170,14 @@ function toggleHourlyRain(button){
  panel.hidden=!hourlyRainOpen
  button.setAttribute('aria-expanded',String(hourlyRainOpen))
 }
+document.addEventListener('pointerdown',event=>{
+ const week=document.querySelector('.weekWeather')
+ if(week?.open&&!week.contains(event.target))week.open=false
+ const panel=document.getElementById('hourlyRain'),button=document.querySelector('.rainToggle')
+ if(hourlyRainOpen&&panel&&!panel.contains(event.target)&&!button?.contains(event.target)){
+  hourlyRainOpen=false;panel.hidden=true;button?.setAttribute('aria-expanded','false')
+ }
+})
 function hourlyRainRows(hourly,now=new Date()){
  if(!Array.isArray(hourly?.time))return []
  const parts=Object.fromEntries(new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]))
@@ -2260,6 +2268,41 @@ function fitWeek(target=board){
 }
 if(window.ResizeObserver)new ResizeObserver(()=>fitWeek()).observe(board.parentElement)
 const refreshIcon='<button class="refreshIcon" type="button" aria-label="Verversen" title="Verversen" onclick="checkUpdate(true)">'+uiIcon('refresh-cw')+'</button>'
+
+// A shared close control and light-dismiss behavior for native modal pop-ups.
+function requestPopupClose(dialog){
+ if(!dialog?.open)return
+ if(typeof dialog.requestClose==='function')dialog.requestClose()
+ else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true}))&&dialog.open)dialog.close()
+}
+function popupBackdropHit(event){
+ const dialog=event.target
+ if(!(dialog instanceof HTMLDialogElement)||!dialog.open)return null
+ const bounds=dialog.getBoundingClientRect()
+ return event.clientX<bounds.left||event.clientX>=bounds.right||event.clientY<bounds.top||event.clientY>=bounds.bottom?dialog:null
+}
+function mountPopupCloseControls(){
+ for(const dialog of document.querySelectorAll('dialog')){
+  if(dialog.querySelector(':scope > .popupCloseBar'))continue
+  const bar=document.createElement('div')
+  bar.className='popupCloseBar'
+  const button=document.createElement('button')
+  button.type='button';button.className='border';button.textContent='Sluiten'
+  button.onclick=()=>requestPopupClose(dialog)
+  bar.append(button);dialog.append(bar)
+ }
+}
+let backdropPointerDialog=null
+document.addEventListener('pointerdown',event=>{
+ backdropPointerDialog=event.button===0?popupBackdropHit(event):null
+},true)
+document.addEventListener('pointercancel',()=>{backdropPointerDialog=null},true)
+document.addEventListener('click',event=>{
+ const dialog=popupBackdropHit(event),startedOutside=backdropPointerDialog===dialog
+ backdropPointerDialog=null
+ if(dialog&&startedOutside){event.preventDefault();requestPopupClose(dialog)}
+},true)
+mountPopupCloseControls()
 const addressKey='thuis.addressbook.v1'
 let addressContacts=[],addressIndex=-1,addressView='contacts'
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
@@ -2268,8 +2311,8 @@ const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost
 const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf',view:'companies'},location:{name:'Locatie',view:'locations'}}
 const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
 const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
-const contactFields={company:120,locationName:120,locationType:80,firstName:60,prefix:30,lastName:80,familyMembers:250,dogs:160,cats:160,address:300,phone:40,email:120,openingHours:700,notes:500}
-const validContactAdults=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(adult=>typeof adult==='string'&&adult.length<=60||adult&&typeof adult.name==='string'&&adult.name.length<=60&&(adult.prefix==null||typeof adult.prefix==='string'&&adult.prefix.length<=30)&&(adult.lastName==null||typeof adult.lastName==='string'&&adult.lastName.length<=80)&&typeof adult.birthday==='string'&&(adult.birthday===''||/^\d{4}-\d\d-\d\d$/.test(adult.birthday)))
+const contactFields={company:120,locationName:120,locationType:80,firstName:60,prefix:30,lastName:80,familyMembers:250,dogs:160,cats:160,address:300,phone:40,email:120,personPhone:40,personEmail:120,openingHours:700,notes:500}
+const validContactAdults=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(adult=>typeof adult==='string'&&adult.length<=60||adult&&typeof adult.name==='string'&&adult.name.length<=60&&(adult.prefix==null||typeof adult.prefix==='string'&&adult.prefix.length<=30)&&(adult.lastName==null||typeof adult.lastName==='string'&&adult.lastName.length<=80)&&typeof adult.birthday==='string'&&(adult.birthday===''||/^\d{4}-\d\d-\d\d$/.test(adult.birthday))&&(adult.phone==null||typeof adult.phone==='string'&&adult.phone.length<=40)&&(adult.email==null||typeof adult.email==='string'&&adult.email.length<=120))
 const validContactChildren=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(child=>child&&typeof child.name==='string'&&child.name.length<=60&&typeof child.birthday==='string'&&(child.birthday===''||/^\d{4}-\d\d-\d\d$/.test(child.birthday)))
 function validContacts(value){
  return Array.isArray(value)&&value.length<=500&&value.every(contact=>contact&&Object.entries(contactFields).every(([key,max])=>contact[key]==null||typeof contact[key]==='string'&&contact[key].length<=max)&&validContactAdults(contact.adults)&&validContactChildren(contact.children)&&(contact.parcelServices==null||Array.isArray(contact.parcelServices)&&contact.parcelServices.length<=parcelServices.length&&contact.parcelServices.every(service=>parcelServices.includes(service)))&&(contact.family==null||typeof contact.family==='boolean')&&(contact.emergency==null||typeof contact.emergency==='boolean')&&(contact.location==null||typeof contact.location==='boolean')&&(contact.type==null||Object.hasOwn(contactTypes,contact.type))&&(contact.name==null||typeof contact.name==='string'&&contact.name.length<=80))
@@ -2278,7 +2321,7 @@ function normalizeContact(contact={}){
  const type=contactTypeOf(contact),location=type==='location'
  const explicitType=type===inferredContactType({location,company:contact.company})?{}:{type}
  const legacyAdults=typeof contact.familyMembers==='string'?contact.familyMembers.split(/\s*(?:,|&)\s*/).filter(Boolean):[]
- const adults=(Array.isArray(contact.adults)?contact.adults:legacyAdults).slice(0,20).map(adult=>({name:typeof adult==='string'?adult.trim().slice(0,60):typeof adult?.name==='string'?adult.name.trim().slice(0,60):'',prefix:typeof adult==='object'&&typeof adult?.prefix==='string'?adult.prefix.trim().slice(0,30):'',lastName:typeof adult==='object'&&typeof adult?.lastName==='string'?adult.lastName.trim().slice(0,80):'',birthday:typeof adult==='object'&&typeof adult?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(adult.birthday)?adult.birthday:''})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday)
+ const adults=(Array.isArray(contact.adults)?contact.adults:legacyAdults).slice(0,20).map(adult=>({name:typeof adult==='string'?adult.trim().slice(0,60):typeof adult?.name==='string'?adult.name.trim().slice(0,60):'',prefix:typeof adult==='object'&&typeof adult?.prefix==='string'?adult.prefix.trim().slice(0,30):'',lastName:typeof adult==='object'&&typeof adult?.lastName==='string'?adult.lastName.trim().slice(0,80):'',birthday:typeof adult==='object'&&typeof adult?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(adult.birthday)?adult.birthday:'',phone:typeof adult?.phone==='string'?adult.phone.trim().slice(0,40):'',email:typeof adult?.email==='string'?adult.email.trim().slice(0,120):''})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday||adult.phone||adult.email)
  const children=Array.isArray(contact.children)?contact.children.slice(0,20).map(child=>({name:typeof child?.name==='string'?child.name.trim().slice(0,60):'',birthday:typeof child?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(child.birthday)?child.birthday:''})).filter(child=>child.name||child.birthday):[]
  const services=Array.isArray(contact.parcelServices)?parcelServices.filter(service=>contact.parcelServices.includes(service)):[]
  return {...Object.fromEntries(Object.keys(contactFields).map(key=>[key,key==='familyMembers'?'':typeof contact[key]==='string'?contact[key].trim():key==='lastName'&&typeof contact.name==='string'?contact.name.trim():'' ])),adults,children,parcelServices:services,family:contact.family===true,emergency:contact.emergency===true,location,...explicitType}
@@ -2423,6 +2466,54 @@ function parseOpeningHours(value=''){
  }
  return {days,extra:extra.join(' / ')}
 }
+// Opening status is based on the saved weekly schedule, not live business data.
+function openingIntervals(value){
+ const text=String(value||'').trim().toLowerCase()
+ if(!text)return null
+ if(/^(gesloten|dicht|niet open)$/.test(text))return []
+ if(/^(24\s*\/\s*7|24\s*(?:uur|u)(?:\s*open)?|dag en nacht|doorlopend|altijd open)$/.test(text))return [[0,1440]]
+ const intervals=[]
+ for(const segment of text.split(/\s*(?:[,;/]|\ben\b)\s*/)){
+  const match=segment.trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(?:uur|u)?\s*(?:[-–—]|tot)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:uur|u)?$/)
+  if(!match)return null
+  const toMinutes=(h,m)=>Number(h)*60+Number(m||0)
+  const start=toMinutes(match[1],match[2]),end=toMinutes(match[3],match[4])
+  if(start>=1440||end>1440||Number(match[2]||0)>=60||Number(match[4]||0)>=60||start===end)return null
+  intervals.push([start,end<start?end+1440:end])
+ }
+ return intervals
+}
+function openingStatusFor(value,now=new Date()){
+ const parsed=parseOpeningHours(value)
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]))
+ const day=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(parts.weekday)
+ const minute=Number(parts.hour)*60+Number(parts.minute)
+ const today=openingIntervals(parsed.days[day]),previous=openingIntervals(parsed.days[(day+6)%7])
+ if(previous?.some(([start,end])=>end>1440&&minute<end-1440))return 'open'
+ if(today===null)return null
+ return today.some(([start,end])=>minute>=start&&minute<end)?'open':'closed'
+}
+function openingStatusHTML(value,now=new Date()){
+ if(!value)return ''
+ const status=openingStatusFor(value,now)
+ return '<span class="openingStatus" data-opening-hours="'+encodeURIComponent(value)+'" data-status="'+(status||'')+'" title="Volgens de opgeslagen reguliere openingstijden"'+(status?'':' hidden')+'>'+(status==='open'?'Open':status==='closed'?'Gesloten':'')+'</span>'
+}
+function refreshEmergencyOpeningStatus(now=new Date()){
+ if(!emergencyDialog.open)return
+ emergencyList.querySelectorAll('[data-opening-hours]').forEach(badge=>{
+  const status=openingStatusFor(decodeURIComponent(badge.dataset.openingHours),now)
+  badge.dataset.status=status||''
+  badge.textContent=status==='open'?'Open':status==='closed'?'Gesloten':''
+  badge.hidden=!status
+ })
+}
+function companyPeople(contact){
+ return [{name:personName(contact),phone:contact.personPhone,email:contact.personEmail},...(contact.adults||[]).map(adult=>({name:adultContactName(adult),phone:adult.phone,email:adult.email}))].filter(person=>person.name||person.phone||person.email)
+}
+function companyPeopleHTML(contact){
+ const people=companyPeople(contact)
+ return people.length?'<div class="companyPeople"><h3>Contactpersonen</h3>'+people.map(person=>'<div class="companyPerson">'+(person.name?'<strong>'+esc(person.name)+'</strong>':'')+addressLink('Telefoon',person.phone,'phone',true)+addressLink('E-mail',person.email,'email',true)+'</div>').join('')+'</div>':''
+}
 function setContactOpeningHours(value){
  const parsed=parseOpeningHours(value)
  contactOpeningHours.querySelectorAll('[data-opening-day]').forEach((input,index)=>input.value=parsed.days[index]||'')
@@ -2444,13 +2535,18 @@ function contactCardHTML({contact,index}){
  const title=contactTitleText(contact),person=contactPersonLine(contact)
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
  const details=addressLink('Adres',contact.address,'address',true)+addressLink('Telefoon',contact.phone,'phone',true)+addressLink('E-mail',contact.email,'email',true)
- return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.locationType?'<span class="locationBadge">'+esc(contact.locationType)+'</span>':'')+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+parcelBadgesHTML(contact.parcelServices)+(person?'<p class="contactPerson">'+(contactTypeOf(contact)==='company'?'Contactpersoon: ':'')+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+'</section>'
+ return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.locationType?'<span class="locationBadge">'+esc(contact.locationType)+'</span>':'')+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+parcelBadgesHTML(contact.parcelServices)+(person&&contactTypeOf(contact)!=='company'?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+(contactTypeOf(contact)==='company'?companyPeopleHTML(contact):'')+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+'</section>'
 }
 
 const emergencyFlag=document.createElement('label')
 emergencyFlag.className='emergencyFlag'
 emergencyFlag.innerHTML='<input id="contactEmergency" type="checkbox">Noodcontact'
 contactDialog.querySelector('.contactNameRow').after(emergencyFlag)
+const companyPersonFields=document.createElement('div')
+companyPersonFields.className='companyPersonFields'
+companyPersonFields.hidden=true
+companyPersonFields.innerHTML='<label>Telefoon contactpersoon<input id="contactPersonPhone" type="tel" maxlength="40"></label><label>E-mail contactpersoon<input id="contactPersonEmail" type="email" maxlength="120"></label>'
+emergencyFlag.before(companyPersonFields)
 const locationFields=document.createElement('div')
 locationFields.className='locationFields'
 locationFields.hidden=true
@@ -2462,11 +2558,15 @@ parcelEditor.innerHTML='<legend>Pakketdiensten</legend><div class="locationBadge
 contactCompany.closest('label').before(locationFields)
 contactDialog.querySelector('.contactNameRow').after(parcelEditor)
 function emergencyContactHTML(contact){
- const title=contactTitleText(contact),person=contactPersonLine(contact)
+ const title=contactTitleText(contact),person=contactPersonLine(contact),company=contactTypeOf(contact)==='company'
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
- const phone=contact.phone?'<p class="emergencyPhone">'+uiIcon('phone')+'<span>'+esc(contact.phone)+'</span></p>':''
- const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+esc(contact.email)+'</a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'Route</a>':''].filter(Boolean).join('')
- return '<section class="emergencyContact"><h3>'+esc(title)+'</h3>'+(person?'<p>'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+phone+(contact.address?'<p>'+esc(contact.address)+'</p>':'')+(actions?'<div class="emergencyActions">'+actions+'</div>':'')+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+(!contact.phone&&!contact.email&&!contact.address?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</section>'
+ const phone=contact.phone?'<p class="emergencyPhone"><a href="tel:'+encodeURIComponent(contact.phone)+'">'+uiIcon('phone')+'<span>'+esc(contact.phone)+'</span></a></p>':''
+ const actions=[contact.email?'<a href="mailto:'+encodeURIComponent(contact.email)+'">'+uiIcon('mail')+'<span>'+esc(contact.email)+'</span></a>':'',contact.address?'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(contact.address)+'" target="_blank" rel="noopener noreferrer">'+uiIcon('map-pin')+'<span>Route</span></a>':''].filter(Boolean).join('')
+ return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+'"><div class="emergencyContactTitle"><h2>'+esc(title)+'</h2>'+openingStatusHTML(contact.openingHours)+'</div>'+
+  (person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+phone+
+  '<div class="contactCardBody"><div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+(actions?'<div class="emergencyActions">'+actions+'</div>':'')+(company?companyPeopleHTML(contact):'')+'</div>'+
+  (contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+
+  (!contact.phone&&!contact.email&&!contact.address&&(!company||!companyPeople(contact).some(p=>p.phone||p.email))?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</section>'
 }
 let emergencyButtonRevision=0
 function setEmergencyButton(contacts){
@@ -2528,10 +2628,13 @@ function addContactAdult(adult={}){
  if(typeof adult==='string')adult={name:adult,prefix:'',lastName:'',birthday:''}
  const row=document.createElement('div')
  row.className='adultContactRow'
- row.innerHTML='<label>Voornaam<input maxlength="60" class="adultContactName"></label><label>Voorvoegsel<input maxlength="30" class="adultContactPrefix" placeholder="van, de, van der"></label><label>Achternaam<input maxlength="80" class="adultContactLastName"></label><label>Geboortedatum<input type="date" class="adultContactBirthday"></label><button type="button" aria-label="Volwassene verwijderen">Verwijder</button>'
+ row.innerHTML='<label>Voornaam<input maxlength="60" class="adultContactName"></label><label>Voorvoegsel<input maxlength="30" class="adultContactPrefix" placeholder="van, de, van der"></label><label>Achternaam<input maxlength="80" class="adultContactLastName"></label><label>Geboortedatum<input type="date" class="adultContactBirthday"></label><label class="companyAdultField">Telefoon<input type="tel" maxlength="40" class="adultContactPhone"></label><label class="companyAdultField">E-mail<input type="email" maxlength="120" class="adultContactEmail"></label><button type="button" aria-label="Volwassene verwijderen">Verwijder</button>'
  row.querySelector('.adultContactName').value=adult.name||''
  row.querySelector('.adultContactPrefix').value=adult.prefix||''
  row.querySelector('.adultContactLastName').value=adult.lastName||''
+ row.querySelector('.adultContactPhone').value=adult.phone||''
+ row.querySelector('.adultContactEmail').value=adult.email||''
+ row.querySelectorAll('.companyAdultField input').forEach(input=>input.disabled=contactType.value!=='company')
  const birthday=row.querySelector('.adultContactBirthday');birthday.value=adult.birthday||'';birthday.max=new Date().toISOString().slice(0,10)
  row.querySelector('button').onclick=()=>row.remove()
  contactAdults.appendChild(row)
@@ -2541,7 +2644,7 @@ function setContactAdults(adults){
  for(const name of adults||[])addContactAdult(name)
 }
 function readContactAdults(){
- return Array.from(contactAdults.querySelectorAll('.adultContactRow'),row=>({name:row.querySelector('.adultContactName').value.trim(),prefix:row.querySelector('.adultContactPrefix').value.trim(),lastName:row.querySelector('.adultContactLastName').value.trim(),birthday:row.querySelector('.adultContactBirthday').value})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday)
+ return Array.from(contactAdults.querySelectorAll('.adultContactRow'),row=>({name:row.querySelector('.adultContactName').value.trim(),prefix:row.querySelector('.adultContactPrefix').value.trim(),lastName:row.querySelector('.adultContactLastName').value.trim(),birthday:row.querySelector('.adultContactBirthday').value,phone:row.querySelector('.adultContactPhone').value.trim(),email:row.querySelector('.adultContactEmail').value.trim()})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday||adult.phone||adult.email)
 }
 function addContactChild(child={}){
  if(contactChildren.children.length>=20)return
@@ -2579,6 +2682,11 @@ function toggleFamilyFields(){
  parcelEditor.hidden=type==='contact'
  contactCompany.closest('label').hidden=!isCompany
  contactPersonHeading.hidden=!isCompany
+ companyPersonFields.hidden=!isCompany
+ contactPersonPhone.disabled=contactPersonEmail.disabled=!isCompany
+ contactPhone.closest('label').firstChild.textContent=isCompany?'Telefoon bedrijf':'Telefoon'
+ contactEmail.closest('label').firstChild.textContent=isCompany?'E-mail bedrijf':'E-mail'
+ contactAdults.querySelectorAll('.companyAdultField input').forEach(input=>input.disabled=!isCompany)
  contactOpeningHours.closest('fieldset').hidden=type==='contact'
  contactDialog.querySelector('.contactNameRow').hidden=isLocation
  contactFamily.closest('label').hidden=type!=='contact'
@@ -2597,7 +2705,7 @@ function editContact(index=-1){
  const saved=addressContacts[index]
  const contact=saved||normalizeContact()
  contactType.value=saved?contactTypeOf(saved):addressView==='companies'?'company':addressView==='locations'?'location':'contact'
- contactLocationName.value=contact.locationName;contactLocationType.value=contact.locationType;contactCompany.value=contact.company;parcelEditor.querySelectorAll('input').forEach(input=>input.checked=contact.parcelServices.includes(input.value));contactFamily.checked=contact.family;contactEmergency.checked=contact.emergency;setContactAdults(contact.adults);setContactChildren(contact.children);contactDogs.value=contact.dogs;contactCats.value=contact.cats;contactFirstName.value=contact.firstName;contactPrefix.value=contact.prefix;contactLastName.value=contact.lastName;contactAddress.value=contact.address;contactPhone.value=contact.phone;contactEmail.value=contact.email;setContactOpeningHours(contact.openingHours);contactNotes.value=contact.notes;toggleFamilyFields()
+ contactLocationName.value=contact.locationName;contactLocationType.value=contact.locationType;contactCompany.value=contact.company;parcelEditor.querySelectorAll('input').forEach(input=>input.checked=contact.parcelServices.includes(input.value));contactFamily.checked=contact.family;contactEmergency.checked=contact.emergency;setContactAdults(contact.adults);setContactChildren(contact.children);contactDogs.value=contact.dogs;contactCats.value=contact.cats;contactFirstName.value=contact.firstName;contactPrefix.value=contact.prefix;contactLastName.value=contact.lastName;contactPersonPhone.value=contact.personPhone;contactPersonEmail.value=contact.personEmail;contactAddress.value=contact.address;contactPhone.value=contact.phone;contactEmail.value=contact.email;setContactOpeningHours(contact.openingHours);contactNotes.value=contact.notes;toggleFamilyFields()
  removeContact.hidden=index<0;contactError.textContent='';contactDialog.showModal()
  const firstField=contactType.value==='location'?contactLocationName:contactType.value==='company'?contactCompany:contactFamily.checked?contactLastName:contactFirstName
  firstField.focus()
@@ -2614,7 +2722,7 @@ async function saveContact(remove=false){
   adults:isLocation?[]:readContactAdults(),children:family||sameCompany?readContactChildren():[],
   dogs:type==='contact'||sameCompany?contactDogs.value:'',cats:type==='contact'||sameCompany?contactCats.value:'',
   firstName:isLocation||family?'':contactFirstName.value,prefix:isLocation?'':contactPrefix.value,lastName:isLocation?'':contactLastName.value,
-  address:contactAddress.value,phone:contactPhone.value,email:contactEmail.value,openingHours:type==='contact'?(previous?.openingHours||''):readContactOpeningHours(),notes:contactNotes.value
+  address:contactAddress.value,phone:contactPhone.value,email:contactEmail.value,personPhone:contactPersonPhone.value,personEmail:contactPersonEmail.value,openingHours:type==='contact'?(previous?.openingHours||''):readContactOpeningHours(),notes:contactNotes.value
  })
  if(remove&&!confirm(contact.location?'Deze locatie verwijderen?':isCompany?'Dit bedrijf verwijderen?':'Dit contact verwijderen?'))return
  const next=addressContacts.slice()
@@ -3562,6 +3670,7 @@ scheduleCloud(); ahDialog.close();showDay(chosen[0].n,chosen.length>1)
 }
 function tick(){
  checkDrives()
+ refreshEmergencyOpeningStatus()
  if(isHome){updateToday(new Date());window.dashboardAlerts?.()}
  markTime();const time=document.getElementById('agendaTime');if(time)time.textContent=currentTime()}
 const appVersion=document.querySelector('meta[name="thuis-version"]')?.content||''
