@@ -59,7 +59,42 @@ async function run() {
       const errors = []
       page.on('pageerror', err => errors.push(err.message))
       page.on('dialog', dialog => dialog.dismiss())
-      const visible = async selector => page.locator(selector).waitFor({state:'visible', timeout:10000})
+      const alignment = async selector => {
+        const result = await page.evaluate(() => {
+          const modal=document.querySelector('dialog[open]')
+          const visible=el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&(!modal||modal.contains(el))
+          const buttons=[...document.querySelectorAll('button')].filter(visible)
+          const issues=[]
+          for(const el of buttons){
+            const style=getComputedStyle(el),b=el.getBoundingClientRect()
+            const nav=el.matches('nav button:not(#connectAgain,#ahImport)')
+            const action=el.matches('button:is(.primary,.add,.border),.taskSections button,.addressViews button,.popupCloseBar button')
+            if(!nav&&!action)continue
+            if(action&&style.textAlign!=='center')continue // Explicit list-style controls.
+            if(Math.abs(parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))>1)issues.push((el.id||el.textContent)+' uneven padding')
+            if(nav){
+              const icon=el.querySelector('svg')
+              if(icon){const r=icon.getBoundingClientRect();if(Math.abs((r.left+r.right-b.left-b.right)/2)>2)issues.push(el.id+' icon off center')}
+              if(style.justifyContent!=='center'||style.alignItems!=='center')issues.push(el.id+' group off center')
+            }
+            if(action&&style.textAlign==='center'&&!el.querySelector('svg')){
+              const range=document.createRange();range.selectNodeContents(el)
+              const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0)
+              if(rects.length){
+                const l=Math.min(...rects.map(r=>r.left)),r=Math.max(...rects.map(r=>r.right))
+                if(Math.abs((l+r-b.left-b.right)/2)>3)issues.push(el.textContent+' label off center')
+              }
+            }
+          }
+          return {count:buttons.length,issues}
+        })
+        console.log(label+' button audit '+selector+': '+result.count+' visible buttons')
+        assert.deepEqual(result.issues,[],label+' '+selector+' button alignment')
+      }
+      const visible = async selector => {
+        await page.locator(selector).waitFor({state:'visible', timeout:10000})
+        await alignment(selector)
+      }
       const tab = async (id, selector) => {
         await page.locator('#' + id).click()
         await visible(selector)
@@ -140,6 +175,8 @@ async function run() {
         await page.locator('#contactAddress').fill('Teststraat 1\n1234 AB Teststad')
         await page.locator('#contactNotes').fill('Bel eerst indien mogelijk.')
         await page.locator('#contactEmergency').check()
+        await page.locator('.locationBadgeChoices label').filter({hasText:'PostNL'}).click()
+        await page.locator('.locationBadgeChoices label').filter({hasText:'DHL'}).click()
         await page.getByRole('button',{name:'＋ Contactpersoon toevoegen',exact:true}).click()
         await page.locator('.adultContactName').fill('Tweede')
         await page.locator('.adultContactPhone').fill('0622222222')
@@ -149,6 +186,9 @@ async function run() {
         await page.getByText('Testbedrijf',{exact:true}).waitFor({state:'visible'})
         await page.getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
         await page.getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
+        assert.ok(await page.locator('.contactCard .contactDetails .locationServiceBadges').evaluate(el=>
+          el.previousElementSibling.querySelector('a').href.includes('maps/search')&&el.querySelectorAll('.parcelBadge').length===2
+        ))
         await (label==='mobile'?page.locator('#emergencyButton').tap():page.locator('#emergencyButton').click())
         await visible('#emergencyDialog[open]')
         assert.equal(await page.locator('#emergencyList .openingStatus').textContent(),'Open')
@@ -156,6 +196,11 @@ async function run() {
         assert.equal(await page.locator('#emergencyList .emergencyActions a[href^="mailto:"]').count(),0)
         assert.equal(await page.locator('#emergencyList .emergencyPhone svg').count(),0)
         assert.equal(await page.locator('#emergencyList .emergencyHoursHeading .openingStatus').textContent(),'Open')
+        assert.ok(await page.locator('#emergencyList .emergencyHoursHeading').evaluate(el=>{
+          const badge=el.querySelector('.openingStatus'),heading=el.querySelector('h3'),b=badge.getBoundingClientRect(),h=heading.getBoundingClientRect()
+          return el.firstElementChild===badge&&(b.right<=h.left+1||b.bottom<=h.top+1)
+        }))
+        assert.equal(await page.locator('#emergencyList .contactDetails .locationServiceBadges .parcelBadge').count(),2)
         assert.ok(await page.locator('#emergencyList .emergencyActions a').evaluateAll(links=>links.every(link=>{
           const svg=link.querySelector('svg'),bounds=svg?.getBoundingClientRect(),box=link.getBoundingClientRect(),label=link.querySelector('span').getBoundingClientRect()
           return bounds?.width>=16&&bounds.height>=16&&getComputedStyle(svg).stroke!=='none'&&Math.abs((bounds.left-box.left)-(box.right-label.right))<2

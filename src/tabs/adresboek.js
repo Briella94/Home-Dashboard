@@ -221,7 +221,7 @@ function readContactOpeningHours(){
 }
 function openingHoursHTML(value,withStatus=false){
  const parsed=parseOpeningHours(value),rows=parsed.days.map((hours,index)=>hours?'<dt>'+openingDays[index][0]+'</dt><dd>'+esc(hours)+'</dd>':'').join('')+(parsed.extra?'<dt>Info</dt><dd>'+esc(parsed.extra)+'</dd>':'')
- return '<div class="openingHours">'+(withStatus?'<div class="emergencyHoursHeading"><h3>Openingstijden</h3>'+openingStatusHTML(value)+'</div>':'<h3>Openingstijden</h3>')+'<dl class="openingHoursGrid">'+rows+'</dl></div>'
+ return '<div class="openingHours">'+(withStatus?'<div class="emergencyHoursHeading">'+openingStatusHTML(value)+'<h3>Openingstijden</h3></div>':'<h3>Openingstijden</h3>')+'<dl class="openingHoursGrid">'+rows+'</dl></div>'
 }
 const dogContactIcon=uiIcon('dog')
 const catContactIcon=uiIcon('cat')
@@ -229,8 +229,8 @@ const parcelBadgesHTML=services=>services?.length?'<div class="locationServiceBa
 function contactCardHTML({contact,index}){
  const title=contactTitleText(contact),person=contactPersonLine(contact)
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
- const details=addressLink('Adres',contact.address,'address',true)+addressLink('Telefoon',contact.phone,'phone',true)+addressLink('E-mail',contact.email,'email',true)
- return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.locationType?'<span class="locationBadge">'+esc(contact.locationType)+'</span>':'')+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+parcelBadgesHTML(contact.parcelServices)+(person&&contactTypeOf(contact)!=='company'?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+(contactTypeOf(contact)==='company'?companyPeopleHTML(contact):'')+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+'</section>'
+ const details=addressLink('Adres',contact.address,'address',true)+parcelBadgesHTML(contact.parcelServices)+addressLink('Telefoon',contact.phone,'phone',true)+addressLink('E-mail',contact.email,'email',true)
+ return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.locationType?'<span class="locationBadge">'+esc(contact.locationType)+'</span>':'')+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+(person&&contactTypeOf(contact)!=='company'?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+(contactTypeOf(contact)==='company'?companyPeopleHTML(contact):'')+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+'</section>'
 }
 
 const emergencyFlag=document.createElement('label')
@@ -263,7 +263,7 @@ function emergencyContactHTML(contact){
  const right=phone+(contact.notes?'<p class="emergencyNotes">'+esc(contact.notes)+'</p>':'')+hours
  return '<section class="contactCard emergencyContact'+(company?' companyCard':'')+(contact.family?' familyCard':'')+(right?' hasEmergencyRight':'')+'"><div class="emergencyLayout"><div class="emergencyLeft"><div class="emergencyName"><h2>'+esc(title)+'</h2></div>'+
   (person&&!company?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+
-  '<div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+route+(emailOnly?addressLink('E-mail',contact.email,'email',true):'')+(company?companyPeopleHTML(contact):'')+'</div>'+
+  '<div class="contactDetails">'+addressLink('Adres',contact.address,'address',true)+parcelBadgesHTML(contact.parcelServices)+route+(emailOnly?addressLink('E-mail',contact.email,'email',true):'')+(company?companyPeopleHTML(contact):'')+'</div>'+
   (!contact.phone&&!contact.email&&!contact.address&&!companyContacts.some(p=>p.phone||p.email)?'<p>Geen telefoonnummer, e-mailadres of adres ingevuld.</p>':'')+'</div>'+
   (right?'<div class="emergencyRight">'+right+'</div>':'')+'</div></section>'
 }

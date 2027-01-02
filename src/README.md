@@ -32,7 +32,7 @@ Native dialogen krijgen centraal een sticky sluitbalk via `mountPopupCloseContro
 De noodcontactkaarten hergebruiken de adresboekstructuur, met rode accenten en een groot aanklikbaar telefoonnummer. Open/Gesloten is gebaseerd op vastgelegde reguliere Amsterdamse openingstijden (ook onderbroken diensten en tijden over middernacht); onbekende/ongeparseerde tijden krijgen geen badge. Er is geen live controle bij de zaak of automatische feestdagenafwijking.
 Bedrijven hebben eigen telefoon/e-mail en afzonderlijke `personPhone`/`personEmail` voor de eerste contactpersoon. Extra personen hebben optionele `phone`/`email` in `adults`. Bestaande records zonder deze velden blijven geldig.
 
-De noodcontactkaart gebruikt twee onafhankelijke kolommen: naam, adres en compacte routeknop links; telefoonnummer (zonder icoon), rechts uitgelijnde notities en openingstijden rechts. Open/Gesloten staat naast de openingstijden. De algemene e-mailknop is verwijderd; alleen als e-mail de enige contactmogelijkheid is, blijft er een gewone tekstlink. De invoer ‘Hele dag’ betekent 00:00 tot en met 23:59.
+De noodcontactkaart gebruikt twee onafhankelijke kolommen: naam, adres en compacte routeknop links; telefoonnummer (zonder icoon), rechts uitgelijnde notities en openingstijden rechts. Open/Gesloten staat links vóór het kopje Openingstijden (op zeer smalle kaarten eventueel op de regel erboven). De algemene e-mailknop is verwijderd; alleen als e-mail de enige contactmogelijkheid is, blijft er een gewone tekstlink. De invoer ‘Hele dag’ betekent 00:00 tot en met 23:59.
 
 Een tik buiten de dialoog wordt afgehandeld bij pointerup, niet bij een eventueel later gegenereerde click. Dezelfde tik mag geen onderliggende navigatie activeren.
 
@@ -41,3 +41,6 @@ Op de noodkaart staan de openingstijden rechts uitgelijnd met dezelfde kaartmarg
 De pop-uptitel is ‘In geval van nood’; de korte navigatienaam blijft ‘I.g.v. nood’. Het route-icoon wordt rechtstreeks als SVG weergegeven, ook als de externe iconenbibliotheek niet beschikbaar is.
 
 De noodnavigatieknop heeft geen native tap-highlight, filter of schaalanimatie; focus voor toetsenbordgebruik blijft beschikbaar. Hiermee wordt het kort oplichten van de knop rond het openen van de pop-up voorkomen.
+
+## Knopuitlijning
+Standaard actieknoppen gebruiken gecentreerde tekst en, waar een icoon aanwezig is, een gecentreerde flexgroep met vaste tussenruimte. Navigatieknoppen hebben een gecentreerde verticale icoon-/tekstgroep; mobiel verdelen de zichtbare tabknoppen de beschikbare breedte gelijkmatig. Agenda-items en datalijstknoppen behouden hun inhoudsuitlijning. Pakketdienstbadges staan direct onder het adres in de linker contactkolom.
