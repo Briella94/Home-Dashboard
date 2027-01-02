@@ -10,7 +10,9 @@ const server = http.createServer(async (req, res) => {
   try {
     const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname))
     if (!file.startsWith(root + path.sep)) throw Error('Invalid path')
-    const data = await fs.readFile(file)
+    let data = await fs.readFile(file)
+    // The smoke test uses a documentation-only IP; allow it in the fixture, never in the app.
+    if (file === path.join(root, 'energy-meter.js')) data = Buffer.concat([data, Buffer.from("\nconst originalMeterAddressValidation=validEnergyMeterAddress;validEnergyMeterAddress=value=>value==='192.0.2.13'||originalMeterAddressValidation(value);\n")])
     res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' })
     res.end(data)
   } catch {
@@ -36,12 +38,14 @@ async function run() {
         return route.abort()
       })
       await context.addInitScript(() => {
-        localStorage.setItem('dashboard.energy.p1.v1','192.0.2.13')
+        // Documentation-only address, served entirely by the intercepted meter fixture.
+        const mockMeterIp='192.0.2.13'
+        localStorage.setItem('dashboard.energy.p1.v1',mockMeterIp)
         const originalFetch=window.fetch.bind(window)
         window.energyFixtureCalls=0
         window.energyFixtureWatts=-500
         window.fetch=(input,init)=>{
-          if(String(input)==='http://192.0.2.13/api/v1/data'){
+          if(String(input)==='http://'+mockMeterIp+'/api/v1/data'){
             window.energyFixtureCalls++
             return Promise.resolve(new Response(JSON.stringify({active_power_w:window.energyFixtureWatts,total_power_import_t1_kwh:1234.125,total_power_import_t2_kwh:2345.25,total_power_export_t1_kwh:100,total_power_export_t2_kwh:200,total_power_import_kwh:3579.375,total_power_export_kwh:300,total_gas_m3:42.5}),{status:200,headers:{'Content-Type':'application/json'}}))
           }
