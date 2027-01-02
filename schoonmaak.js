@@ -1,21 +1,8 @@
 let cleaningEnabled = false
 let cleaningRestorePending=false
-let cleaningRestoreTimer
-function cancelCleaningRestore(){
- clearTimeout(cleaningRestoreTimer)
- cleaningRestorePending=false
-}
-function beginCleaningRestore(){
- cancelCleaningRestore()
- cleaningRestorePending=true
- cleaningRestoreTimer=setTimeout(()=>{
-  if(cleaningRestorePending&&extraTab==='cleaning'){
-   board.innerHTML='<p role="status">Schoonmaak wacht op Google Drive. Controleer je verbinding in Instellingen.</p>'
-  }
- },15000)
-}
+function cancelCleaningRestore(){cleaningRestorePending=false}
+function beginCleaningRestore(){cleaningRestorePending=true}
 let cleaningPreferenceRequest = 0
-const cleaningPreferenceFile = 'thuis-cleaning-preference-v1.json'
 let cleaningView = 'priority'
 
 async function cleaningRequest(action, values = {}, access = token) {
@@ -28,48 +15,27 @@ async function cleaningRequest(action, values = {}, access = token) {
  return response.json()
 }
 function setCleaningVisibility(enabled){
- const restoring=cleaningRestorePending&&extraTab==='cleaning'
- cancelCleaningRestore()
+ const changed=cleaningEnabled!==(enabled===true)
  cleaningEnabled=enabled===true
- document.getElementById('cleaningTab').hidden=!cleaningEnabled
- document.getElementById('cleaningPreferenceToggle').checked=cleaningEnabled
- if(restoring&&cleaningEnabled&&namesDialog.hidden)openExtra('cleaning')
- if(!cleaningEnabled&&extraTab==='cleaning'&&namesDialog.hidden)home()
+ if(!namesDialog.hidden)return
+ if(cleaningRestorePending&&cleaningEnabled&&extraTab==='tasks'&&tabEnabled('tasks')){cancelCleaningRestore();openExtra('cleaning');return}
+ if(!changed)return
+ if(!cleaningEnabled&&extraTab==='cleaning')openExtra('tasks')
+ else if(extraTab==='tasks')head.innerHTML=taskPageHeader('tasks')
 }
 function clearCleaningAccess(){
  cleaningPreferenceRequest++
+ cancelCleaningRestore()
  setCleaningVisibility(false)
 }
-async function syncCleaningPreference(storage){
- if(storage?.name!=='Google Drive'||!storage.active())return
- const revision=cleaningPreferenceRequest
- try{
-  const file=await storage.find(cleaningPreferenceFile)
-  const preference=file?await storage.read(file.id):null
-  if(storage.active()&&revision===cleaningPreferenceRequest&&!document.getElementById('cleaningPreferenceToggle').disabled)setCleaningVisibility(preference?.schoonmaakTonen===true)
- }catch{}
-}
-async function saveCleaningPreference(input){
- const enabled=input.checked
- const status=document.getElementById('cleaningPreferenceStatus')
+async function refreshCleaningAccess(access=token){
  const revision=++cleaningPreferenceRequest
- input.disabled=true
- status.textContent='Opslaan…'
+ if(!access){setCleaningVisibility(false);return}
  try{
-  const storage=await activeCloudStorage(true)
-  if(storage?.name!=='Google Drive'||!storage.active())throw Error('Verbind met Google en zet Google Drive-synchronisatie aan.')
-  const file=await storage.find(cleaningPreferenceFile)
-  if(revision!==cleaningPreferenceRequest)return
-  await storage.write(cleaningPreferenceFile,{schoonmaakTonen:enabled},file)
-  if(revision!==cleaningPreferenceRequest||!storage.active())return
-  setCleaningVisibility(enabled)
-  status.textContent='Opgeslagen in Google Drive.'
- }catch(error){
-  if(revision===cleaningPreferenceRequest)status.textContent=error.message||'Opslaan mislukt.'
- }finally{
-  input.checked=cleaningEnabled
-  input.disabled=false
-  if(revision!==cleaningPreferenceRequest)status.textContent=''
+  const result=await cleaningRequest('status',{},access)
+  if(revision===cleaningPreferenceRequest&&access===token){if(!result.enabled&&cleaningRestorePending){cancelCleaningRestore();rememberExtraTab(extraTab);saveCurrentView()}setCleaningVisibility(result.enabled===true)}
+ }catch{
+  if(revision===cleaningPreferenceRequest&&access===token)setCleaningVisibility(false)
  }
 }
 function cleaningDate(value){
@@ -120,7 +86,8 @@ function cleaningDateLabel(value){
  return iso?iso.split('-').reverse().join('-'):'Nog niet uitgevoerd'
 }
 function renderCleaning(){
- head.innerHTML='<div class="refreshTitle"><h1>Schoonmaak</h1></div>'
+ if(!cleaningEnabled)return openExtra('tasks')
+ head.innerHTML=taskPageHeader('cleaning')
  board.innerHTML=`<section class="cleaningView"><style>
   .cleaningView{margin:auto;max-width:980px;color:var(--ui-deep);padding:0 4px 16px}
   .cleaningView header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
@@ -233,7 +200,7 @@ function renderCleaning(){
    const result=await cleaningRequest(action,values)
    if(!result.ok)throw Error('Wijziging kon niet worden opgeslagen.')
    // Older Worker versions save the date but do not archive in the same request.
-   if(action==='done'&&cleaningIsOnce(task)&&result.archived!==true){
+   if(['done','doneOn'].includes(action)&&cleaningIsOnce(task)&&result.archived!==true){
     const archived=await cleaningRequest('archive',{id:values.id,archived:true})
     if(!archived.ok)throw Error('Taak is afgerond, maar archiveren is mislukt.')
    }

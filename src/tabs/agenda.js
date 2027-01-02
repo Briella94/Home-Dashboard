@@ -4,7 +4,7 @@ function showDay(n,w=false){
 setExtra('')
 offset=n;week=w;isHome=false;saveCurrentView();syncCalendar();agenda.className='on';overview.className=''
 let mon=n-(date(n).getDay()+6)%7,short={day:'numeric',month:'short'}
-const mealControl=w?'':readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':mealPlus(n)
+const mealControl=!w&&readMeal(n)?'<div class="dailyMeal">'+meal(n)+'</div>':''
 const todayButton='<button class="border" onclick="showDay(0,week)">Vandaag</button>'
 head.innerHTML='<div class="row dateNav">'+todayButton+'<button class="border" aria-label="Vorige" onclick="showDay(offset-(week?7:1),week)">‹</button><button class="border" aria-label="Volgende" onclick="showDay(offset+(week?7:1),week)">›</button><time id="agendaTime">'+currentTime()+'</time></div><div class="dateInfo"><div class="refreshTitle"><h1>'+(w?fmt(mon,short)+' – '+fmt(mon+6,short):fmt(n,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+(w?'':highlights(n,false,true))+refreshIcon+'</div></div><div class="row agendaActions">'+newEventButton(n)+mealControl+(w?'':careButton(n))+'<div class="switch"><button class="'+(!w?'on':'')+'" onclick="showDay(offset)">Dag</button><button class="'+(w?'on':'')+'" onclick="showDay(offset,true)">Week</button></div></div>'
 dinner.innerHTML=''

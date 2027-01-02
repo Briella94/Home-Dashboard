@@ -1399,3 +1399,44 @@ nav #emergencyButton svg{display:block;flex:none;width:15px;height:15px;margin:0
   font: inherit;
 }
 #firstSetupStatus:empty { display: none }
+
+
+/* Compact navigation and task views. Settings always remains reachable. */
+:root nav{gap:clamp(3px,.7vh,9px);padding-block:8px}
+:root nav button{min-height:44px}
+:root nav #settingsTab{margin-top:0;order:5}
+:root nav #emergencyButton{flex-direction:column;text-align:center;gap:2px;min-height:44px}
+:root nav #emergencyButton svg{width:24px;height:24px;margin:0 auto 2px;display:block}
+nav button[hidden]{display:none!important}
+#tabToggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px 12px;padding:8px 0}
+#tabToggles label{display:flex;align-items:center;gap:8px;min-height:36px}
+#tabToggles input{width:20px;height:20px;accent-color:var(--ui-deep)}
+.taskSections{display:flex;gap:4px;flex-wrap:wrap}
+.taskSections button{font-size:.875rem;min-height:40px;padding:8px 14px}
+.generalTasks{max-width:980px;margin:auto;color:var(--ui-ink);padding:4px 4px 18px;min-height:0}
+.taskAdd{display:flex;align-items:end;gap:10px;flex-wrap:wrap;background:white;border:1px solid var(--ui-line);border-radius:16px;padding:14px}
+.taskAdd label{display:grid;gap:5px;font-size:13px;font-weight:650;flex:1;min-width:125px}
+.taskAdd label:first-child{flex:2;min-width:190px}
+.taskAdd input{width:100%;min-width:0;border:1px solid var(--ui-line);border-radius:10px;padding:9px;font-size:16px;min-height:44px}
+.generalTasks h2{font-size:16px;margin:18px 0 7px}
+.generalTasks ul{list-style:none;padding:0;margin:0;border:1px solid var(--ui-line);border-radius:16px;background:white;overflow:hidden}
+.generalTasks li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;min-height:56px;padding:6px;border-bottom:1px solid var(--ui-line)}
+.generalTasks li:last-child{border-bottom:0}
+.generalTasks li input{width:24px;height:24px;accent-color:var(--ui-deep);justify-self:center;cursor:pointer}
+.generalTasks li strong{display:block;overflow-wrap:anywhere}
+.generalTasks li small{display:block;color:#526b7e;font-weight:400}
+.generalTasks li small:empty,.generalTasks [data-task-message]:empty{display:none}
+.taskRemove{font-size:24px;color:var(--ui-deep);padding:0}
+.taskEmpty{font-size:14px;color:#526b7e}
+.todayTop .liveReading{gap:calc(clamp(3px,.55cqw,7px) + 4px)}
+.weatherTodayRow{position:relative}
+#weekWeatherDays,#hourlyRain{position:absolute;z-index:6;right:0;top:calc(100% + 2px);width:min(360px,100%);max-height:min(65vh,360px);overflow:auto;padding:8px 12px;border:1px solid var(--ui-line);border-radius:12px;background:white;color:var(--ui-ink);box-shadow:0 8px 24px #273b4a30}
+#hourlyRain[hidden]{display:none}
+.todayTop .weatherTodayRow .rainToggle{border:1px solid #ffffff63;border-radius:20px;padding:4px 7px;min-height:32px;background:#ffffff13;color:inherit;font-weight:650;cursor:pointer}
+.rainToggle[aria-expanded=true]{background:#ffffff35!important}
+#hourlyRain h3{margin:4px 0 8px;font-size:14px}
+.rainHour{display:grid;grid-template-columns:48px minmax(0,1fr) 35px;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ui-line);font-size:12px;font-variant-numeric:tabular-nums}
+.rainHourHead{font-weight:650;border:0}
+.rainChance{display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center;gap:5px}
+.rainTrack{height:6px;border-radius:8px;background:var(--ui-soft);overflow:hidden}
+.rainTrack>span{display:block;height:100%;background:var(--ui-main)}

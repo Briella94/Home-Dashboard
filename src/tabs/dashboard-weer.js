@@ -150,7 +150,7 @@ function currentReading(current){
  const iconHeight=code===3?18:code===45||code===48?20:24
  return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 '+iconHeight+'"><path d="'+path+'"/></svg><span><span class="srKind">Nu '+esc(name)+' </span><strong>'+Math.round(current.temperature_2m)+'°</strong></span></span>'
 }
-function weatherHTML(d,day){
+function weatherHTML(d,day,interactive=false){
  const i=d.time.indexOf(day)
  if(i<0)return ''
  const [code,lo,hi,rain]=['weather_code','temperature_2m_min','temperature_2m_max','precipitation_probability_max'].map(k=>d[k]?.[i])
@@ -158,9 +158,51 @@ function weatherHTML(d,day){
  const [name,path]=weatherSymbol(code)
  const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'
  const temperatures=svg(path)+'<span>'+Math.round(lo)+'° / '+Math.round(hi)+'°</span>'
- return '<span class="srKind">'+name+' </span><span class="rangeTemps">'+temperatures+'</span>'+(Number.isFinite(rain)?'<span class="rain">'+svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')+Math.round(rain)+'%</span>':'')
+ const rainIcon=svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')
+ const rainValue=Number.isFinite(rain)?rainIcon+Math.round(rain)+'%':''
+ const rainMarkup=!rainValue?'':interactive?'<button type="button" class="rain rainToggle" aria-label="Neerslag per uur, '+Math.round(rain)+' procent" aria-expanded="'+hourlyRainOpen+'" aria-controls="hourlyRain" onclick="toggleHourlyRain(this)">'+rainValue+'</button>':'<span class="rain">'+rainValue+'</span>'
+ return '<span class="srKind">'+name+' </span><span class="rangeTemps">'+temperatures+'</span>'+rainMarkup
 }
-let forecastCache,weekWeatherOpen=false
+let forecastCache,weekWeatherOpen=false,hourlyRainOpen=false
+function toggleWeekWeather(details){
+ weekWeatherOpen=details.open
+ if(details.open&&hourlyRainOpen){
+  hourlyRainOpen=false
+  const panel=document.getElementById('hourlyRain')
+  if(panel)panel.hidden=true
+  document.querySelector('.rainToggle')?.setAttribute('aria-expanded','false')
+ }
+}
+function toggleHourlyRain(button){
+ hourlyRainOpen=!hourlyRainOpen
+ const panel=document.getElementById('hourlyRain')
+ if(!panel)return
+ if(hourlyRainOpen){
+  const week=document.querySelector('.weekWeather')
+  if(week)week.open=false
+  weekWeatherOpen=false
+ }
+ panel.hidden=!hourlyRainOpen
+ button.setAttribute('aria-expanded',String(hourlyRainOpen))
+}
+function hourlyRainRows(hourly,day){
+ if(!Array.isArray(hourly?.time))return []
+ const next=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10)
+ return hourly.time.flatMap((time,i)=>{
+  if(typeof time!=='string')return []
+  const end=time===next+'T00:00'?24:time.startsWith(day+'T')?Number(time.slice(11,13)):0
+  if(!Number.isInteger(end)||end<1||end>24)return []
+  const chance=hourly.precipitation_probability?.[i],amount=hourly.precipitation?.[i]
+  if(!Number.isFinite(chance)&&!Number.isFinite(amount))return []
+  const probability=Number.isFinite(chance)?Math.max(0,Math.min(100,Math.round(chance))):null
+  return [{hour:String(end-1).padStart(2,'0')+':00',chance:probability,amount:Number.isFinite(amount)?Math.max(0,amount):null}]
+ })
+}
+function renderHourlyRain(hourly,day){
+ const rows=hourlyRainRows(hourly,day)
+ if(!rows.length)return '<p>Neerslagverwachting tijdelijk niet beschikbaar.</p>'
+ return '<h3>Neerslag per uur</h3><div class="rainHours" role="table" aria-label="Neerslag per uur"><div class="rainHour rainHourHead" role="row"><span role="columnheader">Vanaf</span><span role="columnheader">Kans</span><span role="columnheader">mm</span></div>'+rows.map(r=>'<div class="rainHour" role="row"><span role="cell">'+r.hour+'</span><span role="cell" class="rainChance"><span class="rainTrack"><span style="width:'+(r.chance??0)+'%"></span></span><strong>'+(r.chance===null?'—':r.chance+'%')+'</strong></span><span role="cell">'+(r.amount===null?'—':r.amount.toLocaleString('nl-NL',{maximumFractionDigits:1}))+'</span></div>').join('')+'</div>'
+}
 function renderWeekWeather(daily){
  const entries=Array.from({length:7},(_,i)=>{
   const weather=weatherHTML(daily,key(i))
@@ -178,14 +220,16 @@ async function renderWeather(){
  const weekTarget=document.getElementById('weekWeatherDays')
  try{
   if(!forecastCache||forecastCache.id!==id||Date.now()>=forecastCache.until){
-   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',current:'temperature_2m,weather_code,is_day',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max'})
+   const params=new URLSearchParams({latitude:p.lat,longitude:p.lon,timezone:'Europe/Amsterdam',forecast_days:'8',current:'temperature_2m,weather_code,is_day',daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max',hourly:'precipitation_probability,precipitation'})
    const result=fetch('https://api.open-meteo.com/v1/forecast?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
    forecastCache={id,result,until:Date.now()+900000}
   }
-  const {daily,current}=await forecastCache.result
+  const {daily,current,hourly}=await forecastCache.result
   if(!target.isConnected)return
   const range=target.querySelector('.dailyRange')
-  range.innerHTML=weatherHTML(daily,day)
+  range.innerHTML=weatherHTML(daily,day,true)
+  const hourlyPanel=target.querySelector('#hourlyRain')
+  if(hourlyPanel)hourlyPanel.innerHTML=renderHourlyRain(hourly,day)
   if(!range.innerHTML)throw Error()
   target.querySelector('.liveReading')?.remove()
   target.insertAdjacentHTML('afterbegin',currentReading(current))
@@ -195,6 +239,8 @@ async function renderWeather(){
   if(forecastCache?.id===id)forecastCache.until=Math.min(forecastCache.until,Date.now()+60000)
   if(!target.isConnected)return
   if(weekTarget)weekTarget.textContent='Weekverwachting tijdelijk niet beschikbaar.'
+  const hourlyPanel=target.querySelector('#hourlyRain')
+  if(hourlyPanel)hourlyPanel.textContent='Neerslagverwachting tijdelijk niet beschikbaar.'
   target.querySelector('.liveReading')?.remove()
   const range=target.querySelector('.dailyRange')
   range.textContent='Weer —';range.title='Weer tijdelijk niet beschikbaar'

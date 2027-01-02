@@ -1,14 +1,24 @@
+function rememberExtraTab(tab){
+ try{
+  const url=new URL(location.href)
+  if(url.hash&&!/^#tab=(energy|tasks|cleaning)$/.test(url.hash))return
+  url.hash=['energy','tasks','cleaning'].includes(tab)?'tab='+tab:''
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+ }catch{}
+}
 function setExtra(tab){
+ cancelCleaningRestore()
+ rememberExtraTab(tab)
  closePlaceMenu()
  extraTab=tab
  kidsTab.className=tab==='kids'?'on':''
  recipesTab.className=tab==='recipes'?'on':''
  energyTab.className=tab==='energy'?'on':''
- cleaningTab.className=tab==='cleaning'?'on':''
+ cleaningTab.className=['tasks','cleaning'].includes(tab)?'on':''
  addressTab.className=tab==='address'?'on':''
 }
 function openExtra(tab){
- if(tab==='cleaning'&&!cleaningEnabled)return home()
+ if(tab==='cleaning'&&!cleaningEnabled)tab='tasks'
  if(tab==='kids'&&!childOptions)return showDay(0)
  isHome=false
  setExtra(tab)
@@ -20,6 +30,7 @@ function openExtra(tab){
  if(address){renderAddressBook();return}
  if(tab==='energy'){renderEnergyTab();return}
  if(tab==='cleaning'){renderCleaning();return}
+ if(tab==='tasks'){renderTasks();return}
  head.innerHTML='<div class="refreshTitle"><h1>'+(kids?'Kinderen':'Recepten')+'</h1>'+refreshIcon+'</div>'+(kids?careButton(0):'<button class="border" onclick="importAH()">AH-menu plakken</button>'+'<button class="primary" onclick="editBookmark()">+ Recept</button>')
  if(kids){
   syncCalendar()
