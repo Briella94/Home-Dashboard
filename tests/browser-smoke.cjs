@@ -285,7 +285,11 @@ async function run() {
         await tab('recipesTab', '.bookHeading')
         await page.getByText('Testrecept', {exact:true}).waitFor({state:'visible'})
         await tab('addressTab', '.addressDirectory')
+        await page.getByRole('button',{name:'Contacten',exact:true}).click()
         await page.getByText('Test Contact', {exact:true}).waitFor({state:'visible'})
+        await page.getByRole('button',{name:'Bedrijven',exact:true}).click()
+        await page.getByText('eerste@example.test',{exact:true}).waitFor({state:'visible'})
+        await page.getByText('tweede@example.test',{exact:true}).waitFor({state:'visible'})
         assert.deepEqual(errors, [], label + ' JavaScript errors')
         console.log(label + ': all tab and persistence checks passed')
       } finally {
