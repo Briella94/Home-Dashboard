@@ -43,10 +43,16 @@ De pop-uptitel is ‘In geval van nood’; de korte navigatienaam blijft ‘I.g.
 De noodnavigatieknop heeft geen native tap-highlight, filter of schaalanimatie; focus voor toetsenbordgebruik blijft beschikbaar. Hiermee wordt het kort oplichten van de knop rond het openen van de pop-up voorkomen.
 
 ## Knopuitlijning
-Standaard actieknoppen gebruiken gecentreerde tekst en, waar een icoon aanwezig is, een gecentreerde flexgroep met vaste tussenruimte. Navigatieknoppen hebben een gecentreerde verticale icoon-/tekstgroep; mobiel verdelen de zichtbare tabknoppen de beschikbare breedte gelijkmatig. Agenda-items en datalijstknoppen behouden hun inhoudsuitlijning. Pakketdienstbadges staan direct onder het adres in de linker contactkolom.
+Standaard actieknoppen gebruiken gecentreerde tekst en, waar een icoon aanwezig is, een gecentreerde flexgroep met vaste tussenruimte. Navigatieknoppen hebben een gecentreerde verticale icoon-/tekstgroep; mobiel verdelen de zichtbare tabknoppen de beschikbare breedte gelijkmatig. Agenda-items en datalijstknoppen behouden hun inhoudsuitlijning. Pakketdienstbadges staan onderaan in de linker contactkolom, met de eventuele notitie direct erboven.
 
 De verticale sidebar centreert alle zichtbare navigatieknoppen als groep met de oorspronkelijke responsieve tussenruimte (8–22 px), zonder de knopafmetingen of interne padding te vergroten. Bij onvoldoende hoogte begint de groep bovenaan en blijft de volledige sidebar scrollbaar. De horizontale mobiele balk behoudt zijn eigen tussenruimte.
 
 Overige locaties gebruiken dezelfde kaartkolommen als Bedrijven (twee op brede schermen, één op telefoons). Soort locatie is geen invoerveld of kaartbadge meer; bestaande `locationType`-waarden worden bij het wijzigen van een locatie bewaard voor compatibiliteit met opgeslagen adresboeken.
 
 De kaart Meterstanden toont ieder beschikbaar P1-register op een eigen regel. Daghistorie ('Per dag') is het verschil tussen de eerste en laatste opgeslagen tellerstand van elke Amsterdamse kalenderdag. De meter wordt normaal elke 10 seconden uitgelezen zolang de pagina zichtbaar is en Instellingen gesloten is; de laatste opgeslagen stand wordt hoogstens eenmaal per minuut bijgewerkt. Dit garandeert geen meting om 00:00 of een volledige dag. De geschatte kosten zijn een afzonderlijke kalenderberekening met grensinterpolatie waar mogelijk.
+
+Bedrijven, winkels en zorglocaties behouden hetzelfde interne contacttype `company`. De optionele categorie `companyCategory` bepaalt het adresboek-tabblad (company, shop, care); bestaande bedrijven zonder categorie vallen onder Bedrijf. Contactgegevens, openingstijden, pakketdiensten en noodcontactstatus blijven behouden bij categoriewijziging. Overig behoudt het interne type location.
+
+Bedrijfs-, winkel-, zorg- en overige locatiekaarten gebruiken dezelfde verticale start voor de adreskolom, ongeacht of er openingstijden naast staan.
+
+Bij normale organisatie- en locatiekaarten rekt de linker adreskolom mee met de openingstijden en houdt de notitie/pakketdiensten onderaan. Op smalle telefoons staat de openingstijdenkolom onder de adreskolom. De aparte indeling van noodcontacten blijft behouden.

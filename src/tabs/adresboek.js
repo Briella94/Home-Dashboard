@@ -3,9 +3,13 @@ let addressContacts=[],addressIndex=-1,addressView='contacts'
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
 const bytesFrom64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0))
 const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost','Mondial Relay','Vinted Go','De Buren','Amazon Hub','FedEx']
-const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf of winkel',view:'companies'},location:{name:'Locatie',view:'locations'}}
+const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf / winkel / zorg',view:'companies'},location:{name:'Locatie',view:'locations'}}
+const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorg',view:'care'}}
+const addressTabs={contacts:{label:'Contacten',add:'Contact',singular:'contact',type:'contact'},companies:{label:'Bedrijf',add:'Bedrijf',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkel',add:'Winkel',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorg',add:'Zorglocatie',singular:'zorglocatie',type:'company',category:'care'},locations:{label:'Overig',add:'Locatie',singular:'locatie',type:'location'}}
 const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
 const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
+const companyCategoryOf=contact=>typeof contact.companyCategory==='string'&&Object.hasOwn(companyCategories,contact.companyCategory)?contact.companyCategory:'company'
+const contactViewOf=contact=>contactTypeOf(contact)==='company'?companyCategories[companyCategoryOf(contact)].view:contactTypes[contactTypeOf(contact)].view
 const contactFields={company:120,locationName:120,locationType:80,firstName:60,prefix:30,lastName:80,familyMembers:250,dogs:160,cats:160,address:300,phone:40,email:120,personPhone:40,personEmail:120,openingHours:700,notes:500}
 const validContactAdults=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(adult=>typeof adult==='string'&&adult.length<=60||adult&&typeof adult.name==='string'&&adult.name.length<=60&&(adult.prefix==null||typeof adult.prefix==='string'&&adult.prefix.length<=30)&&(adult.lastName==null||typeof adult.lastName==='string'&&adult.lastName.length<=80)&&typeof adult.birthday==='string'&&(adult.birthday===''||/^\d{4}-\d\d-\d\d$/.test(adult.birthday))&&(adult.phone==null||typeof adult.phone==='string'&&adult.phone.length<=40)&&(adult.email==null||typeof adult.email==='string'&&adult.email.length<=120))
 const validContactChildren=value=>value==null||Array.isArray(value)&&value.length<=20&&value.every(child=>child&&typeof child.name==='string'&&child.name.length<=60&&typeof child.birthday==='string'&&(child.birthday===''||/^\d{4}-\d\d-\d\d$/.test(child.birthday)))
@@ -19,7 +23,7 @@ function normalizeContact(contact={}){
  const adults=(Array.isArray(contact.adults)?contact.adults:legacyAdults).slice(0,20).map(adult=>({name:typeof adult==='string'?adult.trim().slice(0,60):typeof adult?.name==='string'?adult.name.trim().slice(0,60):'',prefix:typeof adult==='object'&&typeof adult?.prefix==='string'?adult.prefix.trim().slice(0,30):'',lastName:typeof adult==='object'&&typeof adult?.lastName==='string'?adult.lastName.trim().slice(0,80):'',birthday:typeof adult==='object'&&typeof adult?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(adult.birthday)?adult.birthday:'',phone:typeof adult?.phone==='string'?adult.phone.trim().slice(0,40):'',email:typeof adult?.email==='string'?adult.email.trim().slice(0,120):''})).filter(adult=>adult.name||adult.prefix||adult.lastName||adult.birthday||adult.phone||adult.email)
  const children=Array.isArray(contact.children)?contact.children.slice(0,20).map(child=>({name:typeof child?.name==='string'?child.name.trim().slice(0,60):'',birthday:typeof child?.birthday==='string'&&/^\d{4}-\d\d-\d\d$/.test(child.birthday)?child.birthday:''})).filter(child=>child.name||child.birthday):[]
  const services=Array.isArray(contact.parcelServices)?parcelServices.filter(service=>contact.parcelServices.includes(service)):[]
- return {...Object.fromEntries(Object.keys(contactFields).map(key=>[key,key==='familyMembers'?'':typeof contact[key]==='string'?contact[key].trim():key==='lastName'&&typeof contact.name==='string'?contact.name.trim():'' ])),adults,children,parcelServices:services,family:contact.family===true,emergency:contact.emergency===true,location,...explicitType}
+ return {...Object.fromEntries(Object.keys(contactFields).map(key=>[key,key==='familyMembers'?'':typeof contact[key]==='string'?contact[key].trim():key==='lastName'&&typeof contact.name==='string'?contact.name.trim():'' ])),adults,children,parcelServices:services,family:contact.family===true,emergency:contact.emergency===true,location,...(type==='company'?{companyCategory:companyCategoryOf(contact)}:{}),...explicitType}
 }
 const contactCollator=new Intl.Collator('nl-NL',{sensitivity:'base',numeric:true})
 const personName=contact=>[contact.firstName,contact.prefix,contact.lastName].filter(Boolean).join(' ')
@@ -229,8 +233,12 @@ const parcelBadgesHTML=services=>services?.length?'<div class="locationServiceBa
 function contactCardHTML({contact,index}){
  const title=contactTitleText(contact),person=contactPersonLine(contact)
  const pets=[contact.dogs?'<span aria-label="Hond">'+dogContactIcon+esc(contact.dogs)+'</span>':'',contact.cats?'<span aria-label="Kat">'+catContactIcon+esc(contact.cats)+'</span>':''].filter(Boolean).join('')
- const details=addressLink('Adres',contact.address,'address',true)+parcelBadgesHTML(contact.parcelServices)+addressLink('Telefoon',contact.phone,'phone',true)+addressLink('E-mail',contact.email,'email',true)
- return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+(person&&contactTypeOf(contact)!=='company'?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+(contactTypeOf(contact)==='company'?companyPeopleHTML(contact):'')+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(contact.notes?'<p>'+esc(contact.notes)+'</p>':'')+'</section>'
+ const organization=contactTypeOf(contact)!=='contact'
+ const notes=contact.notes?'<p class="contactNotes">'+esc(contact.notes)+'</p>':''
+ const badges=parcelBadgesHTML(contact.parcelServices)
+ const footer=organization&&(notes||badges)?'<div class="contactDetailsFooter">'+notes+badges+'</div>':''
+ const details=addressLink('Adres',contact.address,'address',true)+addressLink('Telefoon',contact.phone,'phone',true)+addressLink('E-mail',contact.email,'email',true)
+ return '<section class="contactCard'+(contactTypeOf(contact)!=='contact'?' companyCard':'')+(contact.family?' familyCard':'')+'"><button class="editContact" aria-label="Wijzig '+esc(title).replaceAll('"','&quot;')+'" onclick="editContact('+index+')">Wijzig</button><h2>'+esc(title)+'</h2>'+(contact.emergency?'<span class="emergencyBadge">'+uiIcon('triangle-alert')+'Noodcontact</span>':'')+(person&&contactTypeOf(contact)!=='company'?'<p class="contactPerson">'+esc(person)+'</p>':'')+(pets?'<p class="contactPets">'+pets+'</p>':'')+'<div class="contactCardBody"><div class="contactDetails">'+details+(contactTypeOf(contact)==='company'?companyPeopleHTML(contact):'')+footer+'</div>'+(contactTypeOf(contact)!=='contact'&&contact.openingHours?openingHoursHTML(contact.openingHours):'')+'</div>'+(!organization?notes+badges:'')+'</section>'
 }
 
 const emergencyFlag=document.createElement('label')
@@ -251,6 +259,13 @@ parcelEditor.className='locationBadgeEditor'
 parcelEditor.hidden=true
 parcelEditor.innerHTML='<legend>Pakketdiensten</legend><div class="locationBadgeChoices">'+parcelServices.map(service=>'<label><input type="checkbox" value="'+service+'"><span class="parcelBadge" data-service="'+service+'">'+service+'</span></label>').join('')+'</div>'
 contactCompany.closest('label').before(locationFields)
+const companyCategoryField=document.createElement('label')
+companyCategoryField.className='companyCategoryField'
+companyCategoryField.hidden=true
+companyCategoryField.innerHTML='Categorie<select id="contactCompanyCategory">'+Object.entries(companyCategories).map(([key,category])=>'<option value="'+key+'">'+category.name+'</option>').join('')+'</select>'
+contactCompany.closest('label').after(companyCategoryField)
+const companyCategorySelect=companyCategoryField.querySelector('select')
+companyCategorySelect.addEventListener('change',()=>{if(contactType.value==='company')contactTitle.textContent=companyCategories[companyCategorySelect.value].name+(addressIndex<0?' toevoegen':' wijzigen')})
 contactDialog.querySelector('.contactNameRow').after(parcelEditor)
 function emergencyContactHTML(contact){
  const title=contactTitleText(contact),person=contactPersonLine(contact),company=contactTypeOf(contact)==='company'
@@ -301,23 +316,24 @@ function addressDirectoryHTML(rows,emptyText){
  return '<div class="addressDirectory"><div class="addressGroups">'+content+'</div><div class="addressAlphabet" role="navigation" aria-label="Alfabetische index">'+index+'</div></div>'
 }
 async function renderAddressBook(query='',view=addressView){
- addressView=view
+ addressView=Object.hasOwn(addressTabs,view)?view:'contacts'
  if(extraTab==='address')saveCurrentView()
- board.className=addressView==='companies'?'addressBookCompanies':addressView==='locations'?'addressBookLocations':''
+ board.className=addressTabs[addressView].type==='company'?'addressBookCompanies':addressView==='locations'?'addressBookLocations':''
  try{addressContacts=await readAddressBook()}catch{board.textContent='Het adresboek kon niet worden geladen.';return}
  if(addressContacts===null){addressGate();return}
- const addLabel=addressView==='locations'?'Locatie':addressView==='companies'?'Bedrijf of winkel toevoegen':'Contact'
+ const addLabel=addressTabs[addressView].add
  head.innerHTML='<div class="refreshTitle"><h1>Adresboek</h1>'+refreshIcon+'</div><button class="primary" onclick="editContact()">+ '+addLabel+'</button>'
- board.innerHTML='<div class="addressTools"><div class="addressViews"><button class="'+(addressView==='contacts'?'on':'')+'" onclick="renderAddressBook(\'\',\'contacts\')">Contacten</button><button class="'+(addressView==='companies'?'on':'')+'" onclick="renderAddressBook(\'\',\'companies\')">Bedrijven en winkels</button><button class="'+(addressView==='locations'?'on':'')+'" onclick="renderAddressBook(\'\',\'locations\')">Overige locaties</button></div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
+ const addressNavigation=Object.entries(addressTabs).map(([key,tab])=>'<button class="'+(addressView===key?'on':'')+'" aria-pressed="'+(addressView===key)+'" onclick="renderAddressBook(\'\',\''+key+'\')">'+tab.label+'</button>').join('')
+ board.innerHTML='<div class="addressTools"><div class="addressViews">'+addressNavigation+'</div><input type="search" aria-label="Zoek in adresboek" placeholder="Zoek naam, adres of telefoon" value="'+esc(query).replaceAll('"','&quot;')+'" oninput="filterAddressBook(this.value)"></div><div class="addressResults"></div>'
  filterAddressBook(query)
 }
 function filterAddressBook(query){
  const results=board.querySelector('.addressResults')
  if(!results)return
  const term=query.trim().toLocaleLowerCase('nl-NL')
- const inView=contact=>contactTypes[contactTypeOf(contact)].view===addressView
- const rows=addressContacts.map((contact,index)=>({contact,index})).filter(({contact})=>inView(contact)&&(!term||[contactTitleText(contact),...Object.entries(contact).filter(([field])=>field!=='type'&&field!=='locationType').map(([,value])=>value)].flatMap(value=>Array.isArray(value)?value.flatMap(item=>typeof item==='string'?item:Object.values(item)):value).some(v=>typeof v==='string'&&v.toLocaleLowerCase('nl-NL').includes(term)))).sort((a,b)=>compareContacts(a.contact,b.contact))
- const singular=addressView==='locations'?'locatie':addressView==='companies'?'bedrijf':'contact'
+ const inView=contact=>contactViewOf(contact)===addressView
+ const rows=addressContacts.map((contact,index)=>({contact,index})).filter(({contact})=>inView(contact)&&(!term||[contactTitleText(contact),...Object.entries(contact).filter(([field])=>!['type','locationType','companyCategory'].includes(field)).map(([,value])=>value)].flatMap(value=>Array.isArray(value)?value.flatMap(item=>typeof item==='string'?item:Object.values(item)):value).some(v=>typeof v==='string'&&v.toLocaleLowerCase('nl-NL').includes(term)))).sort((a,b)=>compareContacts(a.contact,b.contact))
+ const singular=addressTabs[addressView].singular
  const emptyText=term?'Geen resultaten gevonden.':'Voeg je eerste '+singular+' toe.'
  results.innerHTML=addressDirectoryHTML(rows,emptyText)
 }
@@ -377,10 +393,12 @@ function toggleFamilyFields(){
  const type=contactType.value,isLocation=type==='location',isCompany=type==='company'
  const family=type==='contact'&&contactFamily.checked
  contactDialog.dataset.contactType=type
- contactTitle.textContent=contactTypes[type].name+(addressIndex<0?' toevoegen':' wijzigen')
+ contactTitle.textContent=(isCompany?companyCategories[companyCategorySelect.value].name:contactTypes[type].name)+(addressIndex<0?' toevoegen':' wijzigen')
  locationFields.hidden=!isLocation
  parcelEditor.hidden=type==='contact'
  contactCompany.closest('label').hidden=!isCompany
+ companyCategoryField.hidden=!isCompany
+ companyCategorySelect.disabled=!isCompany
  contactPersonHeading.hidden=!isCompany
  companyPersonFields.hidden=!isCompany
  contactPersonPhone.disabled=contactPersonEmail.disabled=!isCompany
@@ -404,7 +422,8 @@ function editContact(index=-1){
  addressIndex=index
  const saved=addressContacts[index]
  const contact=saved||normalizeContact()
- contactType.value=saved?contactTypeOf(saved):addressView==='companies'?'company':addressView==='locations'?'location':'contact'
+ contactType.value=saved?contactTypeOf(saved):addressTabs[addressView].type
+ companyCategorySelect.value=saved?companyCategoryOf(saved):(addressTabs[addressView].category||'company')
  contactLocationName.value=contact.locationName;contactCompany.value=contact.company;parcelEditor.querySelectorAll('input').forEach(input=>input.checked=contact.parcelServices.includes(input.value));contactFamily.checked=contact.family;contactEmergency.checked=contact.emergency;setContactAdults(contact.adults);setContactChildren(contact.children);contactDogs.value=contact.dogs;contactCats.value=contact.cats;contactFirstName.value=contact.firstName;contactPrefix.value=contact.prefix;contactLastName.value=contact.lastName;contactPersonPhone.value=contact.personPhone;contactPersonEmail.value=contact.personEmail;contactAddress.value=contact.address;contactPhone.value=contact.phone;contactEmail.value=contact.email;setContactOpeningHours(contact.openingHours);contactNotes.value=contact.notes;toggleFamilyFields()
  removeContact.hidden=index<0;contactError.textContent='';contactDialog.showModal()
  const firstField=contactType.value==='location'?contactLocationName:contactType.value==='company'?contactCompany:contactFamily.checked?contactLastName:contactFirstName
@@ -417,7 +436,7 @@ async function saveContact(remove=false){
  const previous=addressContacts[addressIndex],sameCompany=isCompany&&previous&&contactTypeOf(previous)==='company'
  const selectedServices=type==='contact'?[]:Array.from(parcelEditor.querySelectorAll('input:checked'),input=>input.value)
  const contact=normalizeContact({
-  type,locationName:isLocation?contactLocationName.value:'',locationType:isLocation?(previous?.locationType||''):'',
+  type,companyCategory:isCompany?companyCategorySelect.value:undefined,locationName:isLocation?contactLocationName.value:'',locationType:isLocation?(previous?.locationType||''):'',
   parcelServices:selectedServices,company:isCompany?contactCompany.value:'',family,emergency:!isLocation&&contactEmergency.checked,
   adults:isLocation?[]:readContactAdults(),children:family||sameCompany?readContactChildren():[],
   dogs:type==='contact'||sameCompany?contactDogs.value:'',cats:type==='contact'||sameCompany?contactCats.value:'',
@@ -430,8 +449,8 @@ async function saveContact(remove=false){
  next.sort(compareContacts)
  try{
   await writeAddressBook(next);scheduleAddressSync();contactDialog.close()
-  if(!remove)addressView=contactTypes[type].view
+  if(!remove)addressView=contactViewOf(contact)
   await renderAddressBook()
-  if(!remove&&previous&&contactTypeOf(previous)!==type)scrollAddressGroup(addressGroupKey(contact))
+  if(!remove&&previous&&contactViewOf(previous)!==contactViewOf(contact))scrollAddressGroup(addressGroupKey(contact))
  }catch{contactError.textContent='Opslaan is niet gelukt.'}
 }

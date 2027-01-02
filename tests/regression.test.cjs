@@ -406,3 +406,25 @@ test('company contact people preserve their own phone and email independently of
  assert.equal(context.validContacts([{...record,adults:[{...record.adults[0],phone:'x'.repeat(41)}]}]),false)
  assert.equal(context.normalizeContact({company:'Oud bedrijf',adults:['Naam']}).adults[0].email,'')
 })
+
+test('legacy organizations default to Bedrijf and categories preserve the company record',()=>{
+ const context=vm.createContext({Intl})
+ vm.runInContext(functions('const addressKey=', 'const contactCollator='),context)
+ const legacy={company:'Oude winkel',emergency:true,openingHours:'Ma Hele dag',parcelServices:['PostNL']}
+ const record=context.normalizeContact(legacy)
+ assert.equal(record.companyCategory,'company')
+ const view=contact=>{context.record=contact;return vm.runInContext('contactViewOf(record)',context)}
+ assert.equal(view(record),'companies')
+ for(const [category,tab] of [['shop','shops'],['care','care'],['company','companies']]){
+  const edited=context.normalizeContact({...record,companyCategory:category})
+  assert.equal(edited.companyCategory,category)
+  assert.equal(view(edited),tab)
+  assert.equal(edited.emergency,true)
+  assert.equal(edited.openingHours,legacy.openingHours)
+  assert.equal(edited.parcelServices[0],'PostNL')
+  assert.equal(context.validContacts([edited]),true)
+ }
+ assert.equal(view(context.normalizeContact({location:true,locationName:'Pakketpunt'})),'locations')
+ assert.equal(view(context.normalizeContact({firstName:'Test'})),'contacts')
+ assert.equal(context.normalizeContact({...legacy,companyCategory:'invalid'}).companyCategory,'company')
+})
