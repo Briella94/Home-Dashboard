@@ -24,8 +24,19 @@ async function run() {
   try {
     for (const [label, viewport] of [['desktop', {width:1280,height:800}], ['mobile', {width:390,height:844}]]) {
       const context = await browser.newContext({ viewport, locale: 'nl-NL', timezoneId:'Europe/Amsterdam', isMobile:label==='mobile', hasTouch:label==='mobile' })
-      await context.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort())
+      await context.route('**/*', route => {
+        const url=route.request().url()
+        if(url.startsWith(origin+'/'))return route.continue()
+        if(url.startsWith('https://api.open-meteo.com/v1/forecast?')){
+          const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+          const days=Array.from({length:8},(_,i)=>new Date(Date.parse(today+'T00:00:00Z')+i*86400000).toISOString().slice(0,10))
+          const hours=days.flatMap(day=>Array.from({length:24},(_,i)=>day+'T'+String(i).padStart(2,'0')+':00'))
+          return route.fulfill({json:{current:{temperature_2m:5,weather_code:3,is_day:1},daily:{time:days,weather_code:days.map(()=>3),temperature_2m_min:days.map(()=>2),temperature_2m_max:days.map(()=>7),precipitation_probability_max:days.map(()=>60)},hourly:{time:hours,precipitation_probability:hours.map(()=>60),precipitation:hours.map(()=>0.5)}}})
+        }
+        return route.abort()
+      })
       await context.addInitScript(() => {
+        if(!localStorage.getItem('thuis.weather.v1'))localStorage.setItem('thuis.weather.v1',JSON.stringify({name:'Testplaats',lat:52,lon:5}))
         if (!localStorage.getItem('thuis.columns.v2')) {
           localStorage.setItem('thuis.columns.v2', JSON.stringify({
             names:['Mama','Papa','Kind'],childProfiles:[false,false,true],childOptions:true
@@ -45,10 +56,19 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
+        await page.locator('.rainToggle').click()
+        await visible('#hourlyRain')
+        assert.equal(await page.locator('#hourlyRain .rainHour').count(),25)
+        await page.locator('.weekWeather summary').click()
+        await visible('#weekWeatherDays')
+        assert.equal(await page.locator('#hourlyRain').isVisible(),false)
+        await page.locator('.weekWeather summary').click()
         assert.equal(await page.locator('#cleaningTab').isVisible(), true)
         await tab('agenda', '#board.timeline')
+        assert.equal(await page.locator('.mealPlus').count(),0)
         await page.getByRole('button', {name:'Week', exact:true}).click()
         await visible('#board.week')
+        assert.ok(await page.locator('.mealPlus').count()>0)
         await page.getByRole('button', {name:'Dag', exact:true}).click()
         await visible('#board.timeline')
         await tab('kidsTab', '.childHeading')
@@ -73,19 +93,20 @@ async function run() {
         assert.equal(await page.getByRole('button',{name:'Schoonmaak',exact:true}).count(),0)
         await page.locator('.taskAdd input[name=title]').fill('Algemene testtaak')
         await page.locator('.taskAdd button').click()
-        await page.getByRole('checkbox',{name:'Vink af: Algemene testtaak'}).check()
+        await page.getByRole('checkbox',{name:'Vink af: Algemene testtaak'}).click()
         await page.getByRole('checkbox',{name:'Heropen Algemene testtaak'}).waitFor()
         await page.reload({waitUntil:'load'})
         await visible('.generalTasks')
         await page.getByRole('checkbox',{name:'Heropen Algemene testtaak'}).waitFor()
         await tab('settingsTab', '#namesDialog')
         await visible('#namesForm')
+        await page.locator('#tabSettings summary').click()
         await page.locator('[data-tab-toggle=tasks]').uncheck()
         assert.equal(await page.locator('#cleaningTab').isVisible(),false)
         await page.locator('[data-tab-toggle=tasks]').check()
         assert.equal(await page.locator('#cleaningTab').isVisible(),true)
         await tab('overview', '.todayHome')
-        // Simulate the existing per-account Drive preference without using real credentials.
+        // Simulate server-authorized cleaning access without using real credentials.
         await page.evaluate(async () => {
           setCleaningVisibility(true)
           const serial=Date.parse(cleaningToday()+'T00:00:00Z')/86400000+25569
