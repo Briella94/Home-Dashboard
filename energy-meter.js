@@ -154,8 +154,18 @@ function energyDifference(first,last,keys){
 async function showAndStoreEnergy(ip,sample){
  const readings=document.getElementById('energyRegisterReadings')
  if(readings){
-  readings.textContent=energyRegisters.filter(([key])=>sample.counters[key]!==null)
-   .map(([key,label,unit])=>label+': '+energyReadingFormat.format(sample.counters[key])+' '+unit).join(' · ')||'Geen meterstanden beschikbaar.'
+  const registers=energyRegisters.filter(([key])=>Number.isFinite(sample.counters[key]))
+  if(!registers.length)readings.textContent='Geen meterstanden beschikbaar.'
+  else{
+   const list=document.createElement('dl')
+   registers.forEach(([key,label,unit])=>{
+    const term=document.createElement('dt'),value=document.createElement('dd')
+    term.textContent=label
+    value.textContent=energyReadingFormat.format(sample.counters[key])+' '+unit
+    list.append(term,value)
+   })
+   readings.replaceChildren(list)
+  }
  }
  try{
   await recordEnergyDay(ip,sample)

@@ -43,7 +43,7 @@ async function run() {
         window.fetch=(input,init)=>{
           if(String(input)==='http://192.168.1.13/api/v1/data'){
             window.energyFixtureCalls++
-            return Promise.resolve(new Response(JSON.stringify({active_power_w:window.energyFixtureWatts}),{status:200,headers:{'Content-Type':'application/json'}}))
+            return Promise.resolve(new Response(JSON.stringify({active_power_w:window.energyFixtureWatts,total_power_import_t1_kwh:1234.125,total_power_import_t2_kwh:2345.25,total_power_export_t1_kwh:100,total_power_export_t2_kwh:200,total_power_import_kwh:3579.375,total_power_export_kwh:300,total_gas_m3:42.5}),{status:200,headers:{'Content-Type':'application/json'}}))
           }
           return originalFetch(input,init)
         }
@@ -314,6 +314,17 @@ async function run() {
         await page.locator('#contactDialog button.primary').click()
         await page.getByText('Testlocatie C',{exact:true}).waitFor({state:'visible'})
         await tab('energyTab', '.energyPage')
+        await page.locator('.energyLive summary').click()
+        await visible('#energyRegisterReadings dl')
+        const registers=page.locator('#energyRegisterReadings')
+        assert.deepEqual(await registers.locator('dt').allTextContents(),['Afname T1','Afname T2','Teruglevering T1','Teruglevering T2','Totale afname','Totale teruglevering','Gas'])
+        assert.equal(await registers.locator('dd').count(),7)
+        assert.match(await registers.locator('dd').last().textContent(),/42,5 m³/)
+        assert.ok(await registers.evaluate(el=>{
+          const terms=[...el.querySelectorAll('dt')],values=[...el.querySelectorAll('dd')]
+          return terms.every((term,i)=>{const a=term.getBoundingClientRect(),b=values[i].getBoundingClientRect();return Math.abs(a.top-b.top)<1&&(i===0||a.top>terms[i-1].getBoundingClientRect().top)})
+        }))
+        await page.locator('.energyLive summary').click()
         assert.deepEqual(await headerMetrics(),sharedHeader)
         await visible('#energyMeasuredCosts')
         await visible('#energyMonthCosts')
