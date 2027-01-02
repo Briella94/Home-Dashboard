@@ -49,7 +49,7 @@ function tariffHistoryWithDate(history,from,values){
   if(next!==old)changes[key]=String(values[key]??'').trim()
  }
  const periods=history.periods.filter(p=>p.from!==from)
- if(Object.keys(changes).length)periods.push({from,values:changes})
+ periods.push({from,values:changes})
  return {baseline:history.baseline,periods:periods.sort((a,b)=>a.from.localeCompare(b.from))}
 }
 function energyNumber(value){
@@ -119,7 +119,7 @@ function calculateDatedEnergy(history,samples){
  const ordered=[...samples].sort((a,b)=>a.at-b.at)
  const first=ordered[0],last=ordered.at(-1)
  if(!first||!last||first.at===last.at)throw Error('Er zijn nog te weinig metingen voor deze maand.')
- const changes=[...new Set([...history.periods.map(p=>p.from),'2027-01-01'])].map(tariffMidnight).filter(t=>t>first.at&&t<last.at).sort((a,b)=>a-b)
+ const changes=[...new Set([...history.periods.filter(p=>Object.keys(p.values).length).map(p=>p.from),'2027-01-01'])].map(tariffMidnight).filter(t=>t>first.at&&t<last.at).sort((a,b)=>a-b)
  const points=[{sample:first,estimated:false},...changes.map(at=>energySampleAt(ordered,at)),{sample:last,estimated:false}]
  const total={electricity:0,gas:null,fixed:0,exportCost:0,discount:0,discountMissing:false,total:0,estimatedBoundary:points.some(p=>p.estimated),periodCount:points.length-1}
  // Keep the existing monthly proportional saldering estimate across rate changes before 2027.

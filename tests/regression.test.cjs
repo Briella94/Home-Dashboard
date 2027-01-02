@@ -293,6 +293,9 @@ function tariffTestContext(){
 test('dated tariffs inherit unchanged values, retain existing settings and apply a later tax change', () => {
   const c=tariffTestContext()
   assert.equal(c.energyTariffHistory().baseline.normal1Total,'0,2')
+  const migrated=c.tariffHistoryWithDate(c.energyTariffHistory(),'2027-01-01',{normal1Total:'0,2'})
+  assert.equal(migrated.periods[0].from,'2027-01-01')
+  assert.equal(Object.keys(migrated.periods[0].values).length,0)
   const baseline={normal1Total:'0,25',normal1Supply:'0,15',normal1Tax:'0,10',offPeak1Total:'0,23',gas1Total:'1'}
   let history={baseline,periods:[]}
   history=c.tariffHistoryWithDate(history,'2027-02-01',{...baseline,normal1Tax:'0,12'})
