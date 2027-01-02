@@ -159,8 +159,8 @@ function weatherHTML(d,day,interactive=false){
  const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'
  const temperatures=svg(path)+'<span>'+Math.round(lo)+'° / '+Math.round(hi)+'°</span>'
  const rainIcon=svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')
- const rainValue=Number.isFinite(rain)?rainIcon+Math.round(rain)+'%':''
- const rainMarkup=!rainValue?'':interactive?'<button type="button" class="rain rainToggle" aria-label="Neerslag per uur, '+Math.round(rain)+' procent" aria-expanded="'+hourlyRainOpen+'" aria-controls="hourlyRain" onclick="toggleHourlyRain(this)">'+rainValue+'</button>':'<span class="rain">'+rainValue+'</span>'
+ const rainValue=Number.isFinite(rain)?rainIcon+Math.round(rain)+'%':interactive?rainIcon+'—':''
+ const rainMarkup=!rainValue?'':interactive?'<button type="button" class="rain rainToggle" aria-label="Neerslagkans vandaag'+(Number.isFinite(rain)?', '+Math.round(rain)+' procent':'')+'; bekijk komende 24 uur" aria-expanded="'+hourlyRainOpen+'" aria-controls="hourlyRain" onclick="toggleHourlyRain(this)">'+rainValue+'</button>':'<span class="rain">'+rainValue+'</span>'
  return '<span class="srKind">'+name+' </span><span class="rangeTemps">'+temperatures+'</span>'+rainMarkup
 }
 let forecastCache,weekWeatherOpen=false,hourlyRainOpen=false
@@ -181,27 +181,32 @@ function toggleHourlyRain(button){
   const week=document.querySelector('.weekWeather')
   if(week)week.open=false
   weekWeatherOpen=false
+  renderWeather()
  }
  panel.hidden=!hourlyRainOpen
  button.setAttribute('aria-expanded',String(hourlyRainOpen))
 }
-function hourlyRainRows(hourly,day){
+function hourlyRainRows(hourly,now=new Date()){
  if(!Array.isArray(hourly?.time))return []
- const next=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10)
- return hourly.time.flatMap((time,i)=>{
-  if(typeof time!=='string')return []
-  const end=time===next+'T00:00'?24:time.startsWith(day+'T')?Number(time.slice(11,13)):0
-  if(!Number.isInteger(end)||end<1||end>24)return []
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]))
+ const start=parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':00'
+ const first=hourly.time.indexOf(start)
+ if(first<0)return []
+ // Open-Meteo precipitation values describe the hour preceding their timestamp.
+ return hourly.time.slice(first,first+24).flatMap((time,offset)=>{
+  const i=first+offset+1
+  if(typeof time!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:00$/.test(time)||i>=hourly.time.length)return []
   const chance=hourly.precipitation_probability?.[i],amount=hourly.precipitation?.[i]
-  if(!Number.isFinite(chance)&&!Number.isFinite(amount))return []
   const probability=Number.isFinite(chance)?Math.max(0,Math.min(100,Math.round(chance))):null
-  return [{hour:String(end-1).padStart(2,'0')+':00',chance:probability,amount:Number.isFinite(amount)?Math.max(0,amount):null}]
+  return [{date:time.slice(0,10),hour:time.slice(11,16),chance:probability,amount:Number.isFinite(amount)?Math.max(0,amount):null}]
  })
 }
-function renderHourlyRain(hourly,day){
- const rows=hourlyRainRows(hourly,day)
+function renderHourlyRain(rows){
  if(!rows.length)return '<p>Neerslagverwachting tijdelijk niet beschikbaar.</p>'
- return '<h3>Neerslag per uur</h3><div class="rainHours" role="table" aria-label="Neerslag per uur"><div class="rainHour rainHourHead" role="row"><span role="columnheader">Vanaf</span><span role="columnheader">Kans</span><span role="columnheader">mm</span></div>'+rows.map(r=>'<div class="rainHour" role="row"><span role="cell">'+r.hour+'</span><span role="cell" class="rainChance"><span class="rainTrack"><span style="width:'+(r.chance??0)+'%"></span></span><strong>'+(r.chance===null?'—':r.chance+'%')+'</strong></span><span role="cell">'+(r.amount===null?'—':r.amount.toLocaleString('nl-NL',{maximumFractionDigits:1}))+'</span></div>').join('')+'</div>'
+ return '<h3>Komende 24 uur</h3><div class="rainHours" role="table" aria-label="Neerslag komende 24 uur"><div class="rainHour rainHourHead" role="row"><span role="columnheader">Vanaf</span><span role="columnheader">Kans</span><span role="columnheader">mm</span></div>'+rows.map((r,i)=>{
+  const dayLabel=i===0?'Vandaag':r.date!==rows[i-1].date?'Morgen':''
+  return '<div class="rainHour" role="row"><span role="cell">'+(dayLabel?'<small class="rainDay">'+dayLabel+'</small>':'')+r.hour+'</span><span role="cell" class="rainChance"><span class="rainTrack"><span style="width:'+(r.chance??0)+'%"></span></span><strong>'+(r.chance===null?'—':r.chance+'%')+'</strong></span><span role="cell">'+(r.amount===null?'—':r.amount.toLocaleString('nl-NL',{maximumFractionDigits:1}))+'</span></div>'
+ }).join('')+'</div>'
 }
 function renderWeekWeather(daily){
  const entries=Array.from({length:7},(_,i)=>{
@@ -227,14 +232,15 @@ async function renderWeather(){
   const {daily,current,hourly}=await forecastCache.result
   if(!target.isConnected)return
   const range=target.querySelector('.dailyRange')
+  const rainRows=hourlyRainRows(hourly)
   range.innerHTML=weatherHTML(daily,day,true)
   const hourlyPanel=target.querySelector('#hourlyRain')
-  if(hourlyPanel)hourlyPanel.innerHTML=renderHourlyRain(hourly,day)
+  if(hourlyPanel)hourlyPanel.innerHTML=renderHourlyRain(rainRows)
   if(!range.innerHTML)throw Error()
   target.querySelector('.liveReading')?.remove()
   target.insertAdjacentHTML('afterbegin',currentReading(current))
   if(weekTarget)weekTarget.innerHTML=renderWeekWeather(daily)
-  range.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur'
+  range.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur vandaag; klik voor de komende 24 uur'
  }catch{
   if(forecastCache?.id===id)forecastCache.until=Math.min(forecastCache.until,Date.now()+60000)
   if(!target.isConnected)return

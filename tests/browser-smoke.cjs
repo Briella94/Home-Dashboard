@@ -31,12 +31,13 @@ async function run() {
           const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
           const days=Array.from({length:8},(_,i)=>new Date(Date.parse(today+'T00:00:00Z')+i*86400000).toISOString().slice(0,10))
           const hours=days.flatMap(day=>Array.from({length:24},(_,i)=>day+'T'+String(i).padStart(2,'0')+':00'))
-          return route.fulfill({json:{current:{temperature_2m:5,weather_code:3,is_day:1},daily:{time:days,weather_code:days.map(()=>3),temperature_2m_min:days.map(()=>2),temperature_2m_max:days.map(()=>7),precipitation_probability_max:days.map(()=>60)},hourly:{time:hours,precipitation_probability:hours.map(()=>60),precipitation:hours.map(()=>0.5)}}})
+          return route.fulfill({json:{current:{temperature_2m:5,weather_code:3,is_day:1},daily:{time:days,weather_code:days.map(()=>3),temperature_2m_min:days.map(()=>2),temperature_2m_max:days.map(()=>7),precipitation_probability_max:days.map(()=>5)},hourly:{time:hours,precipitation_probability:hours.map(()=>60),precipitation:hours.map(()=>0.5)}}})
         }
         return route.abort()
       })
       await context.addInitScript(() => {
         if(!localStorage.getItem('thuis.weather.v1'))localStorage.setItem('thuis.weather.v1',JSON.stringify({name:'Testplaats',lat:52,lon:5}))
+        if(!localStorage.getItem('thuis.zone.v1'))localStorage.setItem('thuis.zone.v1',JSON.stringify({id:'Asia/Tokyo'}))
         if (!localStorage.getItem('thuis.columns.v2')) {
           localStorage.setItem('thuis.columns.v2', JSON.stringify({
             names:['Mama','Papa','Kind'],childProfiles:[false,false,true],childOptions:true
@@ -56,9 +57,20 @@ async function run() {
       try {
         await page.goto(origin + '/index.html', {waitUntil:'load'})
         await visible('.todayHome')
+        await visible('#homeAwayTime')
+        assert.match(await page.locator('#homeAwayTime').innerText(),/^Tokyo · [0-9]{2}:[0-9]{2}$/)
+        assert.equal(await page.locator('#homeAwayTime').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)<parseFloat(getComputedStyle(document.getElementById('homeTime')).fontSize)),true)
         await page.locator('.rainToggle').click()
         await visible('#hourlyRain')
         assert.equal(await page.locator('#hourlyRain .rainHour').count(),25)
+        assert.match(await page.locator('.rainToggle').innerText(),/5%/)
+        assert.match(await page.locator('#hourlyRain .rainHour').nth(1).innerText(),/60%/)
+        const currentHour=await page.evaluate(()=>new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',hour:'2-digit',hourCycle:'h23'}).format(new Date())+':00')
+        assert.match(await page.locator('#hourlyRain .rainHour').nth(1).innerText(),new RegExp(currentHour))
+        const header=page.locator('#hourlyRain .rainHourHead')
+        assert.equal(await header.evaluate(el=>getComputedStyle(el).position),'sticky')
+        await page.locator('#hourlyRain').evaluate(el=>{el.scrollTop=200})
+        assert.ok(await header.evaluate(el=>Math.abs(el.getBoundingClientRect().top-el.closest('#hourlyRain').getBoundingClientRect().top)<16))
         await page.locator('.weekWeather summary').click()
         await visible('#weekWeatherDays')
         assert.equal(await page.locator('#hourlyRain').isVisible(),false)

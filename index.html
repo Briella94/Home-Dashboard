@@ -1,8 +1,8 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2027.01.02.1"><link rel="manifest" href="./manifest.webmanifest">
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="thuis-version" content="2027.01.02.2"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#365e7d">
 <link rel="icon" href="./thuis-192.png" type="image/png">
 <title>Thuis · Agenda</title>
-<link id="thuisStyle" rel="stylesheet" href="./dashboard.css?v=34">
+<link id="thuisStyle" rel="stylesheet" href="./dashboard.css?v=35">
 <link id="phoneStyles" rel="stylesheet" href="./mobile.css?v=5" media="(max-width: 600px), (orientation: landscape) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse)">
 <style>
 .calendarSourceColumns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;align-items:start}
@@ -68,7 +68,7 @@
 <p><label><input id="outlookWrite" type="checkbox" onchange="disableOutlookWrite()"> Afspraken toevoegen vanuit Thuis</label><small>Verbind opnieuw om schrijven in te schakelen.</small></p>
 <div class="row"><button id="outlookConnect" type="button" class="border" onclick="connectOutlook()">Verbinden met Outlook</button><button id="outlookDisconnect" type="button" class="border" onclick="disconnectOutlook()" hidden>Outlook loskoppelen</button></div>
 </details><details class="settingsBox" id="zonePanel"><summary>Extra tijdzone</summary>
-<p>Toon links in de dagweergave de tijd op een andere plek. Kies een stad in dezelfde tijdzone als je bestemming.</p>
+<p>Toon de tijd op een andere plek onder de dashboardklok en links in de dagweergave. Kies een stad in dezelfde tijdzone als je bestemming.</p>
 <div class="row"><input type="search" id="zoneFilter" aria-label="Zoek een stad" placeholder="Zoek een stad" oninput="zoneOptions()">
 <select id="zoneChoice" aria-label="Extra tijdzone" onchange="saveZone(this.value)"></select>
 <button type="button" class="border" onclick="saveZone('')">Uitzetten</button></div>
@@ -257,5 +257,5 @@ new MutationObserver(changes=>{
 <script src="./first-setup.js?v=1"></script>
 <script src="./energy-meter.js?v=3"></script>
 <script src="./energy-calculator.js?v=2"></script>
-<script id="thuisCode" src="./dashboard-app.js?v=2027.01.02.1"></script></html>
+<script id="thuisCode" src="./dashboard-app.js?v=2027.01.02.2"></script></html>
 
