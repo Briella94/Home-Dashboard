@@ -211,7 +211,7 @@ async function run() {
         await page.getByText('Test Contact', {exact:true}).waitFor({state:'visible'})
         await page.getByRole('button',{name:'Locaties en openingstijden',exact:true}).click()
         await page.getByRole('button',{name:'Alle',exact:true,pressed:true}).waitFor()
-        assert.deepEqual(await page.locator('.addressLocationFilters button').allTextContents(),['Alle','Bedrijven','Winkels','Zorginstellingen','Overig'])
+        assert.deepEqual(await page.locator('.addressLocationFilters button').allTextContents(),['Alle','Bedrijven','Winkels','Zorginstellingen','Restaurants','Overig'])
         assert.ok(await page.locator('.addressLocationFilters').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
         await page.getByRole('button',{name:'Bedrijven',exact:true}).click()
         await page.getByRole('button',{name:'+ Locatie',exact:true}).click()
@@ -330,6 +330,24 @@ async function run() {
         await page.locator('#board').getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
         assert.equal(await page.locator('#board').getByText('Test Contact',{exact:true}).count(),0)
 
+
+        // Restaurants use the same location editor and preserve their category across reloads.
+        await page.getByRole('button',{name:'Restaurants',exact:true}).click()
+        await page.getByText('Voeg je eerste restaurant toe.',{exact:true}).waitFor()
+        await page.getByRole('button',{name:'+ Locatie',exact:true}).click()
+        await visible('#contactDialog[open]')
+        assert.equal(await page.locator('#contactCompanyCategory').inputValue(),'restaurant')
+        await page.locator('#contactCompany').fill('Testrestaurant')
+        await page.locator('[data-opening-day=Za]').fill('17:00 - 23:00')
+        await page.locator('#contactDialog button.primary').click()
+        await page.locator('#board').getByText('Testrestaurant',{exact:true}).waitFor({state:'visible'})
+        assert.equal(await page.locator('#board').getByText('Testwinkel',{exact:true}).count(),0)
+        await page.reload({waitUntil:'load'})
+        await page.getByRole('button',{name:'Restaurants',exact:true,pressed:true}).waitFor()
+        await page.locator('#board').getByText('Testrestaurant',{exact:true}).waitFor({state:'visible'})
+        await page.getByRole('button',{name:'Alle',exact:true}).click()
+        await page.locator('#board').getByText('Testrestaurant',{exact:true}).waitFor({state:'visible'})
+        await page.locator('#board').getByText('Testwinkel',{exact:true}).waitFor({state:'visible'})
 
         // Legacy locations keep their saved type, but no longer show an editable type or badge.
         await page.evaluate(async()=>{

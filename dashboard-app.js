@@ -2329,9 +2329,9 @@ let addressContacts=[],addressIndex=-1,addressView='contacts',addressLocationFil
 const bytesTo64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
 const bytesFrom64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0))
 const parcelServices=['PostNL','DHL','DPD','UPS','Budbee','Homerr','GLS','InPost','Mondial Relay','Vinted Go','De Buren','Amazon Hub','FedEx']
-const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf / winkel / zorg',view:'companies'},location:{name:'Locatie',view:'locations'}}
-const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorginstelling',view:'care'}}
-const addressLocationFilters={all:{label:'Alle',singular:'locatie',type:'company',category:'company'},companies:{label:'Bedrijven',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkels',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorginstellingen',singular:'zorginstelling',type:'company',category:'care'},locations:{label:'Overig',singular:'locatie',type:'location'}}
+const contactTypes={contact:{name:'Contact',view:'contacts'},company:{name:'Bedrijf / winkel / zorg / restaurant',view:'companies'},location:{name:'Locatie',view:'locations'}}
+const companyCategories={company:{name:'Bedrijf',view:'companies'},shop:{name:'Winkel',view:'shops'},care:{name:'Zorginstelling',view:'care'},restaurant:{name:'Restaurant',view:'restaurants'}}
+const addressLocationFilters={all:{label:'Alle',singular:'locatie',type:'company',category:'company'},companies:{label:'Bedrijven',singular:'bedrijf',type:'company',category:'company'},shops:{label:'Winkels',singular:'winkel',type:'company',category:'shop'},care:{label:'Zorginstellingen',singular:'zorginstelling',type:'company',category:'care'},restaurants:{label:'Restaurants',singular:'restaurant',type:'company',category:'restaurant'},locations:{label:'Overig',singular:'locatie',type:'location'}}
 const inferredContactType=({company,location})=>location?'location':typeof company==='string'&&company.trim()?'company':'contact'
 const contactTypeOf=contact=>Object.hasOwn(contactTypes,contact.type)?contact.type:inferredContactType(contact)
 const companyCategoryOf=contact=>typeof contact.companyCategory==='string'&&Object.hasOwn(companyCategories,contact.companyCategory)?contact.companyCategory:'company'

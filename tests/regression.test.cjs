@@ -415,7 +415,7 @@ test('legacy organizations default to Bedrijf and categories preserve the compan
  assert.equal(record.companyCategory,'company')
  const view=contact=>{context.record=contact;return vm.runInContext('contactViewOf(record)',context)}
  assert.equal(view(record),'companies')
- for(const [category,tab] of [['shop','shops'],['care','care'],['company','companies']]){
+ for(const [category,tab] of [['shop','shops'],['care','care'],['restaurant','restaurants'],['company','companies']]){
   const edited=context.normalizeContact({...record,companyCategory:category})
   assert.equal(edited.companyCategory,category)
   assert.equal(view(edited),tab)
