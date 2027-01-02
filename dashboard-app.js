@@ -2134,18 +2134,17 @@ function currentReading(current){
  const iconHeight=code===3?18:code===45||code===48?20:24
  return '<span class="liveReading"><svg class="'+(!night&&code===0?'sunny':'')+'" aria-hidden="true" viewBox="0 0 24 '+iconHeight+'"><path d="'+path+'"/></svg><span><span class="srKind">Nu '+esc(name)+' </span><strong>'+Math.round(current.temperature_2m)+'°</strong></span></span>'
 }
-function weatherHTML(d,day,interactive=false,upcomingRain=null){
+function weatherHTML(d,day,interactive=false){
  const i=d.time.indexOf(day)
  if(i<0)return ''
- const [code,lo,hi,dailyRain]=['weather_code','temperature_2m_min','temperature_2m_max','precipitation_probability_max'].map(k=>d[k]?.[i])
+ const [code,lo,hi,rain]=['weather_code','temperature_2m_min','temperature_2m_max','precipitation_probability_max'].map(k=>d[k]?.[i])
  if(![code,lo,hi].every(Number.isFinite))return ''
  const [name,path]=weatherSymbol(code)
  const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'
  const temperatures=svg(path)+'<span>'+Math.round(lo)+'° / '+Math.round(hi)+'°</span>'
  const rainIcon=svg('M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z')
- const rain=interactive?upcomingRain:dailyRain
  const rainValue=Number.isFinite(rain)?rainIcon+Math.round(rain)+'%':interactive?rainIcon+'—':''
- const rainMarkup=!rainValue?'':interactive?'<button type="button" class="rain rainToggle" aria-label="Neerslag komende 24 uur'+(Number.isFinite(rain)?', '+Math.round(rain)+' procent':'')+'" aria-expanded="'+hourlyRainOpen+'" aria-controls="hourlyRain" onclick="toggleHourlyRain(this)">'+rainValue+'</button>':'<span class="rain">'+rainValue+'</span>'
+ const rainMarkup=!rainValue?'':interactive?'<button type="button" class="rain rainToggle" aria-label="Neerslagkans vandaag'+(Number.isFinite(rain)?', '+Math.round(rain)+' procent':'')+'; bekijk komende 24 uur" aria-expanded="'+hourlyRainOpen+'" aria-controls="hourlyRain" onclick="toggleHourlyRain(this)">'+rainValue+'</button>':'<span class="rain">'+rainValue+'</span>'
  return '<span class="srKind">'+name+' </span><span class="rangeTemps">'+temperatures+'</span>'+rainMarkup
 }
 let forecastCache,weekWeatherOpen=false,hourlyRainOpen=false
@@ -2218,15 +2217,14 @@ async function renderWeather(){
   if(!target.isConnected)return
   const range=target.querySelector('.dailyRange')
   const rainRows=hourlyRainRows(hourly)
-  const probabilities=rainRows.map(r=>r.chance).filter(Number.isFinite)
-  range.innerHTML=weatherHTML(daily,day,true,probabilities.length?Math.max(...probabilities):null)
+  range.innerHTML=weatherHTML(daily,day,true)
   const hourlyPanel=target.querySelector('#hourlyRain')
   if(hourlyPanel)hourlyPanel.innerHTML=renderHourlyRain(rainRows)
   if(!range.innerHTML)throw Error()
   target.querySelector('.liveReading')?.remove()
   target.insertAdjacentHTML('afterbegin',currentReading(current))
   if(weekTarget)weekTarget.innerHTML=renderWeekWeather(daily)
-  range.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans in de komende 24 uur'
+  range.title=p.name+' · '+weatherSymbol(daily.weather_code[daily.time.indexOf(day)])[0]+' · Minimum / maximum · Hoogste neerslagkans per uur vandaag; klik voor de komende 24 uur'
  }catch{
   if(forecastCache?.id===id)forecastCache.until=Math.min(forecastCache.until,Date.now()+60000)
   if(!target.isConnected)return
